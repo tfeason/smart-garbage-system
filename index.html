@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>智慧垃圾清理系統 - 第三組互動原型 v11.1</title>
+  <title>智慧垃圾清理系統 - 第三組互動原型 v11.2</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
@@ -14,13 +14,12 @@
       --primary-light: #ccfbf1;
       --primary-dark: #115e59;
       --accent: #f59e0b;
-      --accent-light: #fef3c7;
       --danger: #dc2626;
       --danger-light: #fee2e2;
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
-      --shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      --shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -45,10 +44,30 @@
     }
     .app-shell.tablet-wide { max-width: 960px; }
 
+    /* 站名單行＋視窗比例縮放 */
+    .stop-oneline {
+      display: block;
+      width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      font-size: clamp(11px, 3.4vw, 14px);
+      letter-spacing: -0.02em;
+    }
+    .stop-oneline-sm {
+      display: block;
+      width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      font-size: clamp(10.5px, 3.0vw, 12px);
+      letter-spacing: -0.02em;
+    }
+    .app-shell.tablet-wide .stop-oneline { font-size: 14px; }
+    .app-shell.tablet-wide .stop-oneline-sm { font-size: 12px; }
+
     .topbar {
       background: linear-gradient(135deg, var(--primary-dark), var(--primary));
       color: #fff;
-      padding: 12px 16px;
+      padding: 11px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -56,14 +75,13 @@
       top: 0;
       z-index: 1000;
     }
-    .topbar-title { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
-    .topbar-sub { font-size: 11px; opacity: 0.88; }
+    .topbar-title { font-size: 16px; font-weight: 800; }
     .topbar-actions { display: flex; gap: 6px; }
     .btn-top {
       background: rgba(255,255,255,0.18);
       border: 1px solid rgba(255,255,255,0.35);
       color: #fff;
-      padding: 7px 11px;
+      padding: 6px 10px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
@@ -79,30 +97,31 @@
       font-size: 11px;
       font-weight: 800;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .demo-drawer {
       display: none;
       background: #1e293b;
       color: #f8fafc;
-      padding: 12px 16px;
+      padding: 10px 14px;
       border-bottom: 2px solid #334155;
       font-size: 12px;
       z-index: 999;
     }
     .demo-drawer.open { display: block; }
-    .demo-group-lbl { font-size: 11px; color: #94a3b8; margin: 8px 0 4px; font-weight: 700; }
+    .demo-group-lbl { font-size: 11px; color: #94a3b8; margin: 7px 0 4px; font-weight: 700; }
     .demo-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 7px;
+      gap: 6px;
     }
     .btn-demo {
       background: #334155;
       color: #fff;
       border: 1px solid #475569;
-      padding: 9px 10px;
-      border-radius: 9px;
+      padding: 8px 9px;
+      border-radius: 8px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
@@ -111,60 +130,82 @@
     .btn-demo.on { background: #0f766e; border-color: #2dd4bf; }
     .btn-demo.warn { background: #991b1b; border-color: #f87171; }
 
-    .content { flex: 1; padding: 14px; padding-bottom: 80px; overflow-y: auto; }
+    .content { flex: 1; padding: 12px; padding-bottom: 76px; overflow-y: auto; }
     .page { display: none; }
     .page.active { display: block; }
 
     .card {
       background: var(--card);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 12px;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
       box-shadow: var(--shadow);
       border: 1px solid var(--border);
     }
     .card-header {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: center;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
-    .city-picker-card {
+    /* 縣市＋搜尋精簡整合區 */
+    .search-hub {
       background: #fff;
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 11px 13px;
+      border-radius: 14px;
+      padding: 10px 12px;
       margin-bottom: 10px;
       box-shadow: var(--shadow);
     }
-    .city-picker-top {
+    .hub-top-row {
       display: flex;
-      justify-content: space-between;
+      gap: 6px;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
     }
     .city-select {
-      flex: 1;
-      padding: 8px 10px;
-      border-radius: 10px;
+      width: 108px;
+      flex-shrink: 0;
+      padding: 8px 6px;
+      border-radius: 9px;
       border: 1.5px solid var(--primary);
       font-size: 13px;
       font-weight: 800;
       color: var(--text);
       background: #f0fdfa;
     }
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      font-size: 13px;
+      background: #fff;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--primary); }
+    .btn-search {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
     .region-row {
       display: flex;
-      gap: 5px;
+      gap: 4px;
       overflow-x: auto;
-      padding-bottom: 4px;
+      margin-top: 7px;
     }
     .region-chip {
       flex-shrink: 0;
-      padding: 5px 10px;
+      padding: 4px 8px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: #f8fafc;
@@ -178,52 +219,19 @@
       color: #fff;
       border-color: var(--primary-dark);
     }
-
-    .area-search-card {
-      background: linear-gradient(180deg, #ffffff, #f8fafc);
-      border: 1.5px solid #99f6e4;
-      border-radius: 16px;
-      padding: 12px 14px;
-      margin-bottom: 12px;
-      box-shadow: var(--shadow);
-    }
-    .area-search-row {
-      display: flex;
-      gap: 6px;
-      margin-top: 6px;
-    }
-    .search-input {
-      flex: 1;
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid #cbd5e1;
-      font-size: 13px;
-      background: #fff;
-      outline: none;
-    }
-    .search-input:focus { border-color: var(--primary); }
-    .btn-search {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 0 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-    }
     .quick-area-tags {
       display: flex;
       gap: 5px;
-      flex-wrap: wrap;
-      margin-top: 8px;
+      align-items: center;
+      overflow-x: auto;
+      margin-top: 7px;
     }
     .area-tag {
+      flex-shrink: 0;
       background: #f1f5f9;
       color: #334155;
       border: 1px solid #e2e8f0;
-      padding: 4px 8px;
+      padding: 3px 8px;
       border-radius: 6px;
       font-size: 11px;
       font-weight: 700;
@@ -231,46 +239,39 @@
     }
     .area-tag:hover { background: var(--primary-light); color: var(--primary-dark); }
 
-    .weather-strip {
+    /* 天氣與路況精簡單列 */
+    .env-bar {
       background: linear-gradient(135deg, #0284c7, #0369a1);
       color: #fff;
-      border-radius: 14px;
-      padding: 11px 14px;
+      border-radius: 12px;
+      padding: 8px 12px;
       margin-bottom: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      box-shadow: var(--shadow);
-    }
-    .weather-main { display: flex; align-items: center; gap: 10px; }
-    .weather-temp { font-size: 24px; font-weight: 900; line-height: 1; }
-    .weather-meta { font-size: 11px; opacity: 0.94; text-align: right; line-height: 1.45; }
-
-    .traffic-strip {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 9px 12px;
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
       gap: 8px;
-      box-shadow: var(--shadow);
       font-size: 12px;
+      font-weight: 700;
+      box-shadow: var(--shadow);
     }
-    .traffic-dots { display: flex; gap: 8px; align-items: center; font-weight: 700; }
+    .env-traffic-pill {
+      background: rgba(255, 255, 255, 0.18);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      white-space: nowrap;
+    }
 
     .filter-row {
       display: flex;
       gap: 6px;
       overflow-x: auto;
-      padding-bottom: 6px;
+      padding-bottom: 4px;
       margin-bottom: 8px;
     }
     .filter-chip {
       flex-shrink: 0;
-      padding: 7px 12px;
+      padding: 6px 11px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: #fff;
@@ -288,19 +289,20 @@
     .badge {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 4px 9px;
+      gap: 3px;
+      padding: 4px 8px;
       border-radius: 999px;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
       white-space: nowrap;
+      flex-shrink: 0;
     }
     .badge-ok { background: var(--primary-light); color: var(--primary-dark); }
-    .badge-scheduled { background: #e0e7ff; color: #3730a3; border: 1px solid #c7d2fe; }
-    .badge-collect { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
-    .badge-redlight { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
-    .badge-jam { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
-    .badge-heavy-jam { background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; }
+    .badge-scheduled { background: #e0e7ff; color: #3730a3; }
+    .badge-collect { background: #dcfce7; color: #15803d; }
+    .badge-redlight { background: #fee2e2; color: #b91c1c; }
+    .badge-jam { background: #fef3c7; color: #b45309; }
+    .badge-heavy-jam { background: #fee2e2; color: #dc2626; }
     .badge-soon { background: #ffedd5; color: #c2410c; animation: pulse 1.2s infinite; }
     .badge-danger { background: var(--danger-light); color: var(--danger); animation: pulse 1s infinite; }
     .badge-dispatch { background: #dbeafe; color: #1d4ed8; }
@@ -311,33 +313,51 @@
       50% { transform: scale(1.04); }
     }
 
-    .schedule-pill-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
-    .sched-tag { background: #f1f5f9; color: #334155; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; }
-
-    .bus-card { transition: border-color 0.15s ease; }
     .bus-card.selected { border: 2px solid var(--primary); }
+
+    /* 重點下一站視覺塊 */
     .next-stop-box {
-      background: #f8fafc;
+      background: #f0fdfa;
       border-left: 4px solid var(--primary);
-      padding: 9px 11px;
+      padding: 9px 10px;
       border-radius: 8px;
-      margin-top: 8px;
+      margin-top: 6px;
     }
     .next-stop-box.scheduled { background: #eef2ff; border-left-color: #4f46e5; }
     .next-stop-box.soon { background: #fff7ed; border-left-color: #ea580c; }
     .next-stop-box.collecting { background: #f0fdf4; border-left-color: #16a34a; }
     .next-stop-box.jammed { background: #fffbeb; border-left-color: #d97706; }
-    .next-stop-title { font-size: 14px; font-weight: 800; color: var(--text); }
-    .next-stop-meta { font-size: 12px; color: var(--muted); margin-top: 3px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px; }
-    .passed-note { font-size: 11px; color: #475569; margin-top: 5px; display: flex; align-items: center; gap: 4px; }
 
-    .load-bar-bg { width: 100%; height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .next-stop-title {
+      font-weight: 900;
+      color: var(--text);
+    }
+    .next-stop-meta {
+      font-size: 12px;
+      color: #334155;
+      margin-top: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .eta-highlight {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--primary-dark);
+    }
+    .passed-note {
+      color: #475569;
+      margin-top: 2px;
+    }
+
+    .load-bar-bg { width: 100%; height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 5px; }
     .load-bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
 
-    .card-quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .card-quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; }
     .btn-quick {
-      padding: 9px 10px;
-      border-radius: 10px;
+      padding: 8px;
+      border-radius: 9px;
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
@@ -348,21 +368,21 @@
     }
     .btn-quick.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    .metrics-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+    .metrics-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
     .metric-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 8px; text-align: center; }
-    .metric-val { font-size: 16px; font-weight: 800; color: var(--text); }
+    .metric-val { font-size: 16px; font-weight: 900; color: var(--text); }
     .metric-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
-    .truck-visual { background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 14px; padding: 14px; text-align: center; margin: 10px 0; }
+    .truck-visual { background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 12px; padding: 10px; text-align: center; margin: 8px 0; }
     .btn-primary {
       width: 100%;
       background: var(--primary);
       color: #fff;
       border: none;
-      padding: 13px;
-      border-radius: 12px;
-      font-size: 15px;
-      font-weight: 700;
+      padding: 12px;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 800;
       cursor: pointer;
       margin-top: 8px;
     }
@@ -370,7 +390,7 @@
     .bus-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
     .pill {
       flex-shrink: 0;
-      padding: 7px 12px;
+      padding: 6px 11px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: #fff;
@@ -383,7 +403,7 @@
     .map-wrap {
       position: relative;
       width: 100%;
-      height: 360px;
+      height: 350px;
       background: #e2e8f0;
       border-radius: 14px;
       overflow: hidden;
@@ -392,8 +412,8 @@
     #realMap { width: 100%; height: 100%; z-index: 1; }
     .map-controls { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 6px; z-index: 500; }
     .map-ctrl-btn {
-      padding: 7px 10px;
-      border-radius: 9px;
+      padding: 6px 9px;
+      border-radius: 8px;
       border: 1px solid #cbd5e1;
       background: rgba(255,255,255,0.96);
       font-size: 12px;
@@ -408,28 +428,15 @@
       z-index: 500;
       background: rgba(15, 23, 42, 0.85);
       color: #fff;
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-    }
-    .map-weather-pill {
-      position: absolute;
-      left: 10px;
-      bottom: 24px;
-      z-index: 500;
-      background: rgba(255, 255, 255, 0.95);
-      color: #0f172a;
       padding: 4px 10px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
     }
-    .ext-maps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .ext-maps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; }
     .btn-ext {
-      padding: 10px;
-      border-radius: 10px;
+      padding: 9px;
+      border-radius: 9px;
       border: 1px solid var(--border);
       background: #fff;
       font-size: 12px;
@@ -450,7 +457,7 @@
       border-top: 1px solid var(--border);
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      padding: 8px 0;
+      padding: 7px 0;
       z-index: 1000;
     }
     .app-shell.tablet-wide .bottom-nav { max-width: 960px; }
@@ -460,7 +467,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
+      gap: 2px;
       font-size: 11px;
       font-weight: 700;
       color: var(--muted);
@@ -473,84 +480,69 @@
 <body>
 <div class="app-shell" id="appShell">
   <div class="topbar">
-    <div>
-      <div class="topbar-title">🚛 智慧垃圾清理系統</div>
-      <div class="topbar-sub">v11.1｜全台 22 縣市・錯峰發車・區域位置搜尋</div>
-    </div>
+    <div class="topbar-title">🚛 智慧垃圾清理系統</div>
     <div class="topbar-actions">
-      <button class="btn-top" id="btnLayout" onclick="toggleLayout()">寬版檢視</button>
-      <button class="btn-top" id="btnDemoToggle" onclick="toggleDemo()">🎛️ 演示控制</button>
+      <button class="btn-top" id="btnLayout" onclick="toggleLayout()">寬版</button>
+      <button class="btn-top" id="btnDemoToggle" onclick="toggleDemo()">🎛️ 演示</button>
     </div>
   </div>
 
   <div class="demo-drawer" id="demoDrawer">
-    <div class="demo-group-lbl">⏱️ 行車模擬節奏與錯峰發車</div>
+    <div class="demo-group-lbl">⏱️ 行車節奏與錯峰發車</div>
     <div class="demo-grid">
-      <button class="btn-demo on" id="btnRun" onclick="toggleRunning()">⏸️ 暫停／繼續行駛</button>
-      <button class="btn-demo" id="btnSpeed" onclick="toggleSpeed()">⚡ 速度：1x（點此切換 4x）</button>
-      <button class="btn-demo" id="btnLaunchNow" onclick="launchWaitingBuses()" style="grid-column: span 2;">🚀 讓本縣市「待發車」班次立即提前發車</button>
+      <button class="btn-demo on" id="btnRun" onclick="toggleRunning()">⏸️ 暫停／繼續</button>
+      <button class="btn-demo" id="btnSpeed" onclick="toggleSpeed()">⚡ 速度：1x（切 4x）</button>
+      <button class="btn-demo" id="btnLaunchNow" onclick="launchWaitingBuses()" style="grid-column: span 2;">🚀 讓本縣市「待發車」班次立即發車</button>
     </div>
-    <div class="demo-group-lbl">🚦 塞車路況、天候與路口號誌</div>
+    <div class="demo-group-lbl">🚦 路況、天候與紅綠燈</div>
     <div class="demo-grid">
-      <button class="btn-demo" id="btnRushHour" onclick="toggleRushHour()">🚗 模擬尖峰塞車潮</button>
-      <button class="btn-demo" id="btnToggleSignals" onclick="forceAllRedLights()">🚦 切換路口紅綠燈號誌</button>
-      <button class="btn-demo" id="btnWeather" onclick="cycleWeather()" style="grid-column: span 2;">🌦️ 切換天氣（現實即時／高溫／雷雨）</button>
+      <button class="btn-demo" id="btnRushHour" onclick="toggleRushHour()">🚗 模擬尖峰塞車</button>
+      <button class="btn-demo" id="btnToggleSignals" onclick="forceAllRedLights()">🚦 切換紅綠燈號誌</button>
+      <button class="btn-demo" id="btnWeather" onclick="cycleWeather()" style="grid-column: span 2;">🌦️ 切換天氣（即時／高溫／雷雨）</button>
     </div>
-    <div class="demo-group-lbl">🚨 突發事件與自動加派接管演示</div>
+    <div class="demo-group-lbl">🚨 突發事件與自動加派接管</div>
     <div class="demo-grid">
-      <button class="btn-demo" id="btnFire" onclick="triggerIncident('fire')">🔥 示範：失火接管（0.0002%）</button>
-      <button class="btn-demo" id="btnCrash" onclick="triggerIncident('crash')">💥 示範：車禍接管（0.00001%）</button>
-      <button class="btn-demo" id="btnFullDemo" onclick="triggerIncident('full')" style="grid-column: span 2;">📦 示範：載量 100% 滿載・自動加派新車接管</button>
+      <button class="btn-demo" id="btnFire" onclick="triggerIncident('fire')">🔥 失火接管（0.0002%）</button>
+      <button class="btn-demo" id="btnCrash" onclick="triggerIncident('crash')">💥 車禍接管（0.00001%）</button>
+      <button class="btn-demo" id="btnFullDemo" onclick="triggerIncident('full')" style="grid-column: span 2;">📦 載量 100% 滿載・自動加派新車接管</button>
     </div>
   </div>
 
   <div class="content">
     <div class="page active" id="page-home">
-      <div class="city-picker-card">
-        <div class="city-picker-top">
-          <span style="font-size:12px; font-weight:800; color:var(--primary-dark);">🗺️ 縣市（22 縣市）：</span>
+      <div class="search-hub">
+        <div class="hub-top-row">
           <select class="city-select" id="citySelect" onchange="switchCity(this.value)"></select>
+          <input type="text" class="search-input" id="areaSearchInput" placeholder="輸入區名或地標（如：燕巢、逢甲）" onkeydown="if(event.key==='Enter') runAreaSearch()" />
+          <button class="btn-search" onclick="runAreaSearch()">查詢</button>
+          <button class="btn-sm" onclick="useRealGPS()" title="GPS定位">📍</button>
         </div>
         <div class="region-row" id="regionRow">
-          <button class="region-chip active" data-region="all" onclick="filterRegion('all')">全部</button>
+          <button class="region-chip active" data-region="all" onclick="filterRegion('all')">全台</button>
           <button class="region-chip" data-region="north" onclick="filterRegion('north')">北北基桃竹</button>
           <button class="region-chip" data-region="central" onclick="filterRegion('central')">中彰投苗雲</button>
           <button class="region-chip" data-region="south" onclick="filterRegion('south')">嘉南高屏</button>
           <button class="region-chip" data-region="east" onclick="filterRegion('east')">宜花東</button>
           <button class="region-chip" data-region="islands" onclick="filterRegion('islands')">澎金馬</button>
         </div>
-      </div>
-
-      <div class="area-search-card">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-size:12px; font-weight:800; color:var(--primary-dark);">🔍 大概位置搜尋（輸入全台縣市／區名／地標）</span>
-          <button class="btn-sm" onclick="useRealGPS()">📍 GPS</button>
-        </div>
-        <div class="area-search-row">
-          <input type="text" class="search-input" id="areaSearchInput" placeholder="例：燕巢、逢甲、信義、新竹、台南、花蓮、金門..." onkeydown="if(event.key==='Enter') runAreaSearch()" />
-          <button class="btn-search" onclick="runAreaSearch()">查詢</button>
-        </div>
         <div class="quick-area-tags">
+          <span style="font-size:11px; color:var(--muted); font-weight:700; flex-shrink:0;">快搜：</span>
           <span class="area-tag" onclick="quickSearchArea('燕巢高科大')">燕巢高科大</span>
           <span class="area-tag" onclick="quickSearchArea('新竹園區')">新竹園區</span>
           <span class="area-tag" onclick="quickSearchArea('台中逢甲')">台中逢甲</span>
-          <span class="area-tag" onclick="quickSearchArea('台南安平')">台南安平</span>
-          <span class="area-tag" onclick="quickSearchArea('花蓮市區')">花蓮市區</span>
           <span class="area-tag" onclick="quickSearchArea('台北信義')">台北信義</span>
-          <span class="area-tag" onclick="quickSearchArea('澎湖馬公')">澎湖馬公</span>
         </div>
-        <div id="areaSearchResultBox" style="margin-top:8px; font-size:12px; color:#334155;"></div>
+        <div id="areaSearchResultBox" style="margin-top:7px; font-size:12px;"></div>
       </div>
 
-      <div class="weather-strip" id="weatherBanner"></div>
-      <div class="traffic-strip" id="trafficBanner"></div>
+      <div class="env-bar" id="envBanner"></div>
 
       <div class="filter-row" id="filterRow">
-        <button class="filter-chip active" data-filter="all" onclick="setFilter('all')">全部班次</button>
-        <button class="filter-chip" data-filter="running" onclick="setFilter('running')">🚛 已發車執勤中</button>
-        <button class="filter-chip" data-filter="scheduled" onclick="setFilter('scheduled')">⏳ 待發車班表</button>
-        <button class="filter-chip" data-filter="nearest" onclick="setFilter('nearest')">📍 離搜尋點最近</button>
-        <button class="filter-chip" data-filter="jam" onclick="setFilter('jam')">🚗 塞車受影響</button>
+        <button class="filter-chip active" data-filter="all" onclick="setFilter('all')">全部</button>
+        <button class="filter-chip" data-filter="running" onclick="setFilter('running')">🚛 執勤中</button>
+        <button class="filter-chip" data-filter="scheduled" onclick="setFilter('scheduled')">⏳ 待發車</button>
+        <button class="filter-chip" data-filter="nearest" onclick="setFilter('nearest')">📍 離我最近</button>
+        <button class="filter-chip" data-filter="jam" onclick="setFilter('jam')">🚗 塞車中</button>
       </div>
 
       <div id="busListContainer"></div>
@@ -565,11 +557,10 @@
       <div class="bus-pills" id="mapBusPills"></div>
 
       <div class="map-wrap">
-        <div class="map-mode-badge" id="mapModeLabel">真實道路軌跡＋塞車熱區</div>
-        <div class="map-weather-pill" id="mapWeatherPill">☀️ 載入現實氣象中...</div>
+        <div class="map-mode-badge" id="mapModeLabel">道路軌跡＋塞車熱區</div>
         <div class="map-controls">
-          <button class="map-ctrl-btn" onclick="centerSelectedBus()" title="對焦目前車輛">🎯 對焦車輛</button>
-          <button class="map-ctrl-btn" id="btnAllVehicles" onclick="toggleAllVehicles()" title="本市全路線總覽">🌐 本市總覽</button>
+          <button class="map-ctrl-btn" onclick="centerSelectedBus()">🎯 對焦車輛</button>
+          <button class="map-ctrl-btn" id="btnAllVehicles" onclick="toggleAllVehicles()">🌐 本市總覽</button>
         </div>
         <div id="realMap"></div>
       </div>
@@ -581,11 +572,11 @@
   <div class="bottom-nav">
     <button class="nav-item active" id="nav-home" onclick="switchTab('home')">
       <span class="nav-icon">🏠</span>
-      <span>班次與搜尋</span>
+      <span>班次搜尋</span>
     </button>
     <button class="nav-item" id="nav-map" onclick="switchTab('map')">
       <span class="nav-icon">🗺️</span>
-      <span>真實地圖</span>
+      <span>即時地圖</span>
     </button>
     <button class="nav-item" id="nav-detail" onclick="switchTab('detail')">
       <span class="nav-icon">🚛</span>
@@ -596,85 +587,85 @@
 
 <script>
   const CITIES = {
-    taipei:     { name: "台北市", region: "north", districtLabel: "信義・大安・士林區", center: [25.0480, 121.5450], zoom: 13 },
-    newtaipei:  { name: "新北市", region: "north", districtLabel: "板橋・新莊・中和區", center: [25.0145, 121.4650], zoom: 13 },
-    keelung:    { name: "基隆市", region: "north", districtLabel: "仁愛・中正・信義區", center: [25.1315, 121.7420], zoom: 14 },
-    taoyuan:    { name: "桃園市", region: "north", districtLabel: "桃園・中壢・平鎮區", center: [24.9850, 121.2650], zoom: 13 },
-    hsinchu_c:  { name: "新竹市", region: "north", districtLabel: "東區・北區・香山區", center: [24.8035, 120.9715], zoom: 13 },
-    hsinchu_co: { name: "新竹縣", region: "north", districtLabel: "竹北・湖口・竹東鎮", center: [24.8320, 121.0150], zoom: 13 },
+    taipei:     { name: "台北市", region: "north", center: [25.0480, 121.5450], zoom: 13 },
+    newtaipei:  { name: "新北市", region: "north", center: [25.0145, 121.4650], zoom: 13 },
+    keelung:    { name: "基隆市", region: "north", center: [25.1315, 121.7420], zoom: 14 },
+    taoyuan:    { name: "桃園市", region: "north", center: [24.9850, 121.2650], zoom: 13 },
+    hsinchu_c:  { name: "新竹市", region: "north", center: [24.8035, 120.9715], zoom: 13 },
+    hsinchu_co: { name: "新竹縣", region: "north", center: [24.8320, 121.0150], zoom: 13 },
 
-    taichung:   { name: "台中市", region: "central", districtLabel: "西屯・北屯・北區", center: [24.1680, 120.6650], zoom: 13 },
-    changhua:   { name: "彰化縣", region: "central", districtLabel: "彰化市・員林・鹿港鎮", center: [24.0750, 120.5420], zoom: 13 },
-    nantou:     { name: "南投縣", region: "central", districtLabel: "南投市・草屯・埔里鎮", center: [23.9120, 120.6850], zoom: 13 },
-    miaoli:     { name: "苗栗縣", region: "central", districtLabel: "苗栗市・頭份・竹南鎮", center: [24.5680, 120.8220], zoom: 13 },
-    yunlin:     { name: "雲林縣", region: "central", districtLabel: "斗六市・虎尾・西螺鎮", center: [23.7080, 120.5430], zoom: 13 },
+    taichung:   { name: "台中市", region: "central", center: [24.1680, 120.6650], zoom: 13 },
+    changhua:   { name: "彰化縣", region: "central", center: [24.0750, 120.5420], zoom: 13 },
+    nantou:     { name: "南投縣", region: "central", center: [23.9120, 120.6850], zoom: 13 },
+    miaoli:     { name: "苗栗縣", region: "central", center: [24.5680, 120.8220], zoom: 13 },
+    yunlin:     { name: "雲林縣", region: "central", center: [23.7080, 120.5430], zoom: 13 },
 
-    chiayi_c:   { name: "嘉義市", region: "south", districtLabel: "東區・西區生活圈", center: [23.4800, 120.4495], zoom: 14 },
-    chiayi_co:  { name: "嘉義縣", region: "south", districtLabel: "太保・民雄・朴子市", center: [23.4620, 120.2950], zoom: 13 },
-    tainan:     { name: "台南市", region: "south", districtLabel: "中西區・永康・安平區", center: [22.9995, 120.2050], zoom: 13 },
-    kaohsiung:  { name: "高雄市", region: "south", districtLabel: "燕巢・楠梓・大社・仁武區", center: [22.7960, 120.3760], zoom: 13 },
-    pingtung:   { name: "屏東縣", region: "south", districtLabel: "屏東市・潮州・恆春鎮", center: [22.6730, 120.4880], zoom: 13 },
+    chiayi_c:   { name: "嘉義市", region: "south", center: [23.4800, 120.4495], zoom: 14 },
+    chiayi_co:  { name: "嘉義縣", region: "south", center: [23.4620, 120.2950], zoom: 13 },
+    tainan:     { name: "台南市", region: "south", center: [22.9995, 120.2050], zoom: 13 },
+    kaohsiung:  { name: "高雄市", region: "south", center: [22.7960, 120.3760], zoom: 13 },
+    pingtung:   { name: "屏東縣", region: "south", center: [22.6730, 120.4880], zoom: 13 },
 
-    yilan:      { name: "宜蘭縣", region: "east", districtLabel: "宜蘭市・羅東・礁溪鄉", center: [24.7580, 121.7530], zoom: 13 },
-    hualien:    { name: "花蓮縣", region: "east", districtLabel: "花蓮市・吉安・新城鄉", center: [23.9870, 121.6015], zoom: 13 },
-    taitung:    { name: "台東縣", region: "east", districtLabel: "台東市・卑南・知本區", center: [22.7580, 121.1445], zoom: 13 },
+    yilan:      { name: "宜蘭縣", region: "east", center: [24.7580, 121.7530], zoom: 13 },
+    hualien:    { name: "花蓮縣", region: "east", center: [23.9870, 121.6015], zoom: 13 },
+    taitung:    { name: "台東縣", region: "east", center: [22.7580, 121.1445], zoom: 13 },
 
-    penghu:     { name: "澎湖縣", region: "islands", districtLabel: "馬公市・湖西・白沙鄉", center: [23.5680, 119.5665], zoom: 14 },
-    kinmen:     { name: "金門縣", region: "islands", districtLabel: "金城鎮・金湖・金沙鎮", center: [24.4320, 118.3185], zoom: 14 },
-    lienchiang: { name: "連江縣", region: "islands", districtLabel: "南竿鄉・北竿鄉", center: [26.1505, 119.9495], zoom: 14 }
+    penghu:     { name: "澎湖縣", region: "islands", center: [23.5680, 119.5665], zoom: 14 },
+    kinmen:     { name: "金門縣", region: "islands", center: [24.4320, 118.3185], zoom: 14 },
+    lienchiang: { name: "連江縣", region: "islands", center: [26.1505, 119.9495], zoom: 14 }
   };
 
   const AREA_DIRECTORY = [
-    { keywords: ["燕巢", "高科大", "深水", "中民"], city: "kaohsiung", label: "高雄市燕巢區（高科大燕巢校區周邊）", lat: 22.7988, lng: 120.3748 },
-    { keywords: ["樹德", "橫山", "瓊林"], city: "kaohsiung", label: "高雄市燕巢區（樹德科技大學周邊）", lat: 22.7970, lng: 120.3548 },
-    { keywords: ["大社", "觀音山", "翠屏"], city: "kaohsiung", label: "高雄市大社區（觀音山・翠屏路商圈）", lat: 22.7815, lng: 120.4022 },
-    { keywords: ["信義", "101", "松仁"], city: "taipei", label: "台北市信義區（台北101・松仁路周邊）", lat: 25.0339, lng: 121.5645 },
-    { keywords: ["士林", "夜市", "劍潭"], city: "taipei", label: "台北市士林區（士林夜市・文林路周邊）", lat: 25.0882, lng: 121.5252 },
-    { keywords: ["板橋", "新北", "新莊"], city: "newtaipei", label: "新北市板橋區（縣民大道・板橋車站周邊）", lat: 25.0142, lng: 121.4638 },
-    { keywords: ["基隆", "廟口", "仁愛"], city: "keelung", label: "基隆市仁愛區（基隆廟口・仁一路周邊）", lat: 25.1285, lng: 121.7418 },
-    { keywords: ["桃園", "中壢", "青埔"], city: "taoyuan", label: "桃園市桃園區（中正路・桃園火車站周邊）", lat: 24.9895, lng: 121.3135 },
-    { keywords: ["新竹", "園區", "竹科", "交大", "清大"], city: "hsinchu_c", label: "新竹市東區（光復路・新竹科學園區周邊）", lat: 24.7845, lng: 121.0005 },
-    { keywords: ["竹北", "高鐵新竹"], city: "hsinchu_co", label: "新竹縣竹北市（光明六路・竹北生活圈）", lat: 24.8325, lng: 121.0125 },
-    { keywords: ["逢甲", "西屯", "台中"], city: "taichung", label: "台中市西屯區（逢甲商圈・福星路周邊）", lat: 24.1788, lng: 120.6465 },
-    { keywords: ["一中", "北區", "崇德"], city: "taichung", label: "台中市北區（一中商圈・三民路周邊）", lat: 24.1512, lng: 120.6848 },
-    { keywords: ["彰化", "員林", "鹿港"], city: "changhua", label: "彰化縣彰化市（中正路・彰化火車站周邊）", lat: 24.0815, lng: 120.5385 },
-    { keywords: ["南投", "草屯", "埔里"], city: "nantou", label: "南投縣南投市（中興路・南投市中心）", lat: 23.9125, lng: 120.6855 },
-    { keywords: ["苗栗", "頭份", "竹南"], city: "miaoli", label: "苗栗縣苗栗市（中正路・苗栗市區）", lat: 24.5655, lng: 120.8215 },
-    { keywords: ["雲林", "斗六", "虎尾"], city: "yunlin", label: "雲林縣斗六市（民生南路・斗六市中心）", lat: 23.7085, lng: 120.5435 },
-    { keywords: ["嘉義市", "文化路", "嘉義"], city: "chiayi_c", label: "嘉義市東區（垂楊路・文化路商圈）", lat: 23.4795, lng: 120.4515 },
-    { keywords: ["嘉義縣", "太保", "民雄"], city: "chiayi_co", label: "嘉義縣太保市（祥和一路・縣府特區）", lat: 23.4615, lng: 120.2955 },
-    { keywords: ["台南", "安平", "永康", "中西"], city: "tainan", label: "台南市中西區（民生路・安平／中西區）", lat: 22.9995, lng: 120.2055 },
-    { keywords: ["屏東", "潮州"], city: "pingtung", label: "屏東縣屏東市（自由路・屏東市中心）", lat: 22.6735, lng: 120.4885 },
-    { keywords: ["宜蘭", "羅東", "礁溪"], city: "yilan", label: "宜蘭縣宜蘭市（中山路・宜蘭市中心）", lat: 24.7585, lng: 121.7535 },
-    { keywords: ["花蓮", "吉安"], city: "hualien", label: "花蓮縣花蓮市（中山路・花蓮市中心）", lat: 23.9875, lng: 121.6015 },
-    { keywords: ["台東", "知本"], city: "taitung", label: "台東縣台東市（中華路・台東市中心）", lat: 22.7585, lng: 121.1445 },
-    { keywords: ["澎湖", "馬公"], city: "penghu", label: "澎湖縣馬公市（中正路・馬公市中心）", lat: 23.5685, lng: 119.5665 },
-    { keywords: ["金門", "金城", "金湖"], city: "kinmen", label: "金門縣金城鎮（民生路・金城鎮中心）", lat: 24.4325, lng: 118.3185 },
-    { keywords: ["馬祖", "連江", "南竿"], city: "lienchiang", label: "連江縣南竿鄉（介壽村・南竿生活圈）", lat: 26.1505, lng: 119.9495 }
+    { keywords: ["燕巢", "高科大", "深水", "中民"], city: "kaohsiung", label: "高雄燕巢・高科大周邊", lat: 22.7988, lng: 120.3748 },
+    { keywords: ["樹德", "橫山", "瓊林"], city: "kaohsiung", label: "高雄燕巢・樹德科大周邊", lat: 22.7970, lng: 120.3548 },
+    { keywords: ["大社", "觀音山", "翠屏"], city: "kaohsiung", label: "高雄大社・觀音山商圈", lat: 22.7815, lng: 120.4022 },
+    { keywords: ["信義", "101", "松仁"], city: "taipei", label: "台北信義・101松仁周邊", lat: 25.0339, lng: 121.5645 },
+    { keywords: ["士林", "夜市", "劍潭"], city: "taipei", label: "台北士林・夜市文林周邊", lat: 25.0882, lng: 121.5252 },
+    { keywords: ["板橋", "新北", "新莊"], city: "newtaipei", label: "新北板橋・板橋車站周邊", lat: 25.0142, lng: 121.4638 },
+    { keywords: ["基隆", "廟口", "仁愛"], city: "keelung", label: "基隆仁愛・廟口仁一周邊", lat: 25.1285, lng: 121.7418 },
+    { keywords: ["桃園", "中壢", "青埔"], city: "taoyuan", label: "桃園市區・桃園車站周邊", lat: 24.9895, lng: 121.3135 },
+    { keywords: ["新竹", "園區", "竹科", "交大", "清大"], city: "hsinchu_c", label: "新竹東區・科學園區周邊", lat: 24.7845, lng: 121.0005 },
+    { keywords: ["竹北", "高鐵新竹"], city: "hsinchu_co", label: "新竹竹北・光明六路周邊", lat: 24.8325, lng: 121.0125 },
+    { keywords: ["逢甲", "西屯", "台中"], city: "taichung", label: "台中西屯・逢甲商圈周邊", lat: 24.1788, lng: 120.6465 },
+    { keywords: ["一中", "北區", "崇德"], city: "taichung", label: "台中北區・一中商圈周邊", lat: 24.1512, lng: 120.6848 },
+    { keywords: ["彰化", "員林", "鹿港"], city: "changhua", label: "彰化市區・彰化車站周邊", lat: 24.0815, lng: 120.5385 },
+    { keywords: ["南投", "草屯", "埔里"], city: "nantou", label: "南投市區・中興路周邊", lat: 23.9125, lng: 120.6855 },
+    { keywords: ["苗栗", "頭份", "竹南"], city: "miaoli", label: "苗栗市區・中正路周邊", lat: 24.5655, lng: 120.8215 },
+    { keywords: ["雲林", "斗六", "虎尾"], city: "yunlin", label: "雲林斗六・民生南路周邊", lat: 23.7085, lng: 120.5435 },
+    { keywords: ["嘉義市", "文化路", "嘉義"], city: "chiayi_c", label: "嘉義市區・文化路商圈", lat: 23.4795, lng: 120.4515 },
+    { keywords: ["嘉義縣", "太保", "民雄"], city: "chiayi_co", label: "嘉義太保・縣府特區", lat: 23.4615, lng: 120.2955 },
+    { keywords: ["台南", "安平", "永康", "中西"], city: "tainan", label: "台南中西・安平民生周邊", lat: 22.9995, lng: 120.2055 },
+    { keywords: ["屏東", "潮州"], city: "pingtung", label: "屏東市區・自由路周邊", lat: 22.6735, lng: 120.4885 },
+    { keywords: ["宜蘭", "羅東", "礁溪"], city: "yilan", label: "宜蘭市區・中山路周邊", lat: 24.7585, lng: 121.7535 },
+    { keywords: ["花蓮", "吉安"], city: "hualien", label: "花蓮市區・中山路周邊", lat: 23.9875, lng: 121.6015 },
+    { keywords: ["台東", "知本"], city: "taitung", label: "台東市區・中華路周邊", lat: 22.7585, lng: 121.1445 },
+    { keywords: ["澎湖", "馬公"], city: "penghu", label: "澎湖馬公・中正路商圈", lat: 23.5685, lng: 119.5665 },
+    { keywords: ["金門", "金城", "金湖"], city: "kinmen", label: "金門金城・民生路周邊", lat: 24.4325, lng: 118.3185 },
+    { keywords: ["馬祖", "連江", "南竿"], city: "lienchiang", label: "連江南竿・介壽村周邊", lat: 26.1505, lng: 119.9495 }
   ];
 
   const WEATHER_PRESETS = [
-    { icon: "☀️", condition: "晴時多雲（本地備援）", outdoorTemp: 27, humidity: 64, rainProb: 10, wind: "微風 2 級", advice: "適合出門倒垃圾，車斗密閉溫差正常", isLive: false },
-    { icon: "🔥", condition: "晴朗高溫模擬（日照強）", outdoorTemp: 34, humidity: 58, rainProb: 15, wind: "南風 2 級", advice: "室外高溫！系統已加強監控車斗蓄熱與鋰電池自燃風險", isLive: false },
-    { icon: "⛈️", condition: "午後雷陣雨模擬（路面濕滑）", outdoorTemp: 24, humidity: 88, rainProb: 80, wind: "陣風 4 級", advice: "雨天易造成幹道壅塞，系統已自動納入塞車延誤估算", isLive: false }
+    { icon: "☀️", condition: "晴時多雲", outdoorTemp: 27, isLive: false },
+    { icon: "🔥", condition: "高溫警示", outdoorTemp: 34, isLive: false },
+    { icon: "⛈️", condition: "雷陣雨", outdoorTemp: 24, isLive: false }
   ];
 
   const TRAFFIC_ZONES = [
-    { id: "TZ-KH1", city: "kaohsiung", name: "台22線旗楠路・燕巢交流道段", level: 2, speedKmh: 16, delayMin: 5, radiusMeters: 420, coords: [[22.7832, 120.3665], [22.7855, 120.3712], [22.7872, 120.3755]] },
-    { id: "TZ-KH2", city: "kaohsiung", name: "深水路一段・高科大校門周邊", level: 1, speedKmh: 26, delayMin: 2, radiusMeters: 380, coords: [[22.7972, 120.3710], [22.7988, 120.3748], [22.8005, 120.3782]] },
-    { id: "TZ-TP1", city: "taipei", name: "信義松仁路・市府轉運周邊", level: 2, speedKmh: 13, delayMin: 6, radiusMeters: 420, coords: [[25.0339, 121.5645], [25.0375, 121.5668], [25.0408, 121.5675]] },
-    { id: "TZ-TC1", city: "taichung", name: "西屯福星路・逢甲夜市外圍", level: 2, speedKmh: 14, delayMin: 6, radiusMeters: 420, coords: [[24.1765, 120.6445], [24.1788, 120.6465], [24.1812, 120.6485]] },
-    { id: "TZ-TN1", city: "tainan", name: "安平永華路・中華西路幹道", level: 1, speedKmh: 24, delayMin: 3, radiusMeters: 400, coords: [[22.9925, 120.1885], [22.9955, 120.1945], [22.9985, 120.2005]] },
-    { id: "TZ-HC1", city: "hsinchu_c", name: "光復路二段・新竹科學園區口", level: 2, speedKmh: 15, delayMin: 5, radiusMeters: 420, coords: [[24.7795, 120.9925], [24.7845, 121.0005], [24.7895, 121.0085]] }
+    { id: "TZ-KH1", city: "kaohsiung", name: "台22線旗楠路", level: 2, speedKmh: 16, delayMin: 5, radiusMeters: 420, coords: [[22.7832, 120.3665], [22.7855, 120.3712], [22.7872, 120.3755]] },
+    { id: "TZ-KH2", city: "kaohsiung", name: "深水路一段", level: 1, speedKmh: 26, delayMin: 2, radiusMeters: 380, coords: [[22.7972, 120.3710], [22.7988, 120.3748], [22.8005, 120.3782]] },
+    { id: "TZ-TP1", city: "taipei", name: "信義松仁路", level: 2, speedKmh: 13, delayMin: 6, radiusMeters: 420, coords: [[25.0339, 121.5645], [25.0375, 121.5668], [25.0408, 121.5675]] },
+    { id: "TZ-TC1", city: "taichung", name: "西屯福星路", level: 2, speedKmh: 14, delayMin: 6, radiusMeters: 420, coords: [[24.1765, 120.6445], [24.1788, 120.6465], [24.1812, 120.6485]] },
+    { id: "TZ-TN1", city: "tainan", name: "安平永華路", level: 1, speedKmh: 24, delayMin: 3, radiusMeters: 400, coords: [[22.9925, 120.1885], [22.9955, 120.1945], [22.9985, 120.2005]] },
+    { id: "TZ-HC1", city: "hsinchu_c", name: "光復路二段", level: 2, speedKmh: 15, delayMin: 5, radiusMeters: 420, coords: [[24.7795, 120.9925], [24.7845, 121.0005], [24.7895, 121.0085]] }
   ];
 
   const TRAFFIC_LIGHTS = [
-    { id: "TL-KH1", city: "kaohsiung", name: "中民路・中華路口", lat: 22.7948, lng: 120.3665, offset: 0 },
-    { id: "TL-KH2", city: "kaohsiung", name: "深水路・橫山路口", lat: 22.8018, lng: 120.3805, offset: 5 },
-    { id: "TL-TP1", city: "taipei", name: "松仁路・信義路口", lat: 25.0339, lng: 121.5668, offset: 4 },
-    { id: "TL-TC1", city: "taichung", name: "福星路・河南路口", lat: 24.1775, lng: 120.6455, offset: 2 },
-    { id: "TL-TN1", city: "tainan", name: "永華路・建平路口", lat: 22.9945, lng: 120.1845, offset: 7 },
-    { id: "TL-HC1", city: "hsinchu_c", name: "光復路・園區二路口", lat: 24.7825, lng: 120.9975, offset: 3 }
+    { id: "TL-KH1", city: "kaohsiung", name: "中民中華路口", lat: 22.7948, lng: 120.3665, offset: 0 },
+    { id: "TL-KH2", city: "kaohsiung", name: "深水橫山路口", lat: 22.8018, lng: 120.3805, offset: 5 },
+    { id: "TL-TP1", city: "taipei", name: "松仁信義路口", lat: 25.0339, lng: 121.5668, offset: 4 },
+    { id: "TL-TC1", city: "taichung", name: "福星河南路口", lat: 24.1775, lng: 120.6455, offset: 2 },
+    { id: "TL-TN1", city: "tainan", name: "永華建平路口", lat: 22.9945, lng: 120.1845, offset: 7 },
+    { id: "TL-HC1", city: "hsinchu_c", name: "光復園區二路口", lat: 24.7825, lng: 120.9975, offset: 3 }
   ];
 
   function isTrafficLightRed(tl, tick) {
@@ -690,9 +681,9 @@
     return d.toTimeString().slice(0, 5);
   }
 
-  function createBus(id, city, areaTag, name, roadNote, departOffsetMin, startsInSec, load, progress, speedPerSec, color, stops) {
+  function createBus(id, city, areaTag, name, departOffsetMin, startsInSec, load, progress, speedPerSec, color, stops) {
     return {
-      id, baseId: id, city, areaTag, name, roadNote,
+      id, baseId: id, city, areaTag, name,
       departOffsetMin, startsInSec, load, temp: 29.5,
       progress, speedPerSec, delayMin: 0,
       incidentType: null, isFullReturning: false, isRetired: false, returnCountdown: 0,
@@ -703,172 +694,172 @@
   }
 
   const ROUTES = [
-    createBus("KEA-8821", "kaohsiung", "燕巢區", "燕巢線 A・深水路大學城主線", "中民路 → 深水路 → 橫山路 → 義大路", -18, 0, 64, 3.4, 0.08, "#0f766e", [
-      makeStop("1. 燕巢區公所清潔隊", 22.7932, 120.3622),
-      makeStop("2. 中民路・燕巢農會前", 22.7945, 120.3658),
-      makeStop("3. 中華路・燕巢國小側門", 22.7962, 120.3695),
-      makeStop("4. 深水路・高科大燕巢校區", 22.7988, 120.3748),
-      makeStop("5. 橫山路・橫山社區站", 22.8035, 120.3845),
-      makeStop("6. 義大路・義大醫院聯絡口", 22.7995, 120.3882),
-      makeStop("7. 終點・南區資源轉運站", 22.7842, 120.4048)
+    createBus("KEA-8821", "kaohsiung", "燕巢", "燕巢大學城主線", -18, 0, 64, 3.4, 0.08, "#0f766e", [
+      makeStop("1. 燕巢清潔隊", 22.7932, 120.3622),
+      makeStop("2. 燕巢農會前", 22.7945, 120.3658),
+      makeStop("3. 燕巢國小側門", 22.7962, 120.3695),
+      makeStop("4. 高科大燕巢校區", 22.7988, 120.3748),
+      makeStop("5. 橫山社區站", 22.8035, 120.3845),
+      makeStop("6. 義大醫院聯絡口", 22.7995, 120.3882),
+      makeStop("7. 南區資源轉運站", 22.7842, 120.4048)
     ]),
-    createBus("KEB-3095", "kaohsiung", "大社區", "大社線 B・觀音山翠屏路班次", "大社清潔隊 → 中山路 → 翠屏路", 1, 25, 0, 0, 0.075, "#2563eb", [
-      makeStop("1. 大社清潔隊出發站", 22.7740, 120.3885),
-      makeStop("2. 三民路・大社公有市場", 22.7768, 120.3945),
-      makeStop("3. 中山路・大社商圈站", 22.7775, 120.3952),
-      makeStop("4. 翠屏路・大社國小側門", 22.7798, 120.3995),
+    createBus("KEB-3095", "kaohsiung", "大社", "大社觀音山班次", 1, 25, 0, 0, 0.075, "#2563eb", [
+      makeStop("1. 大社清潔隊", 22.7740, 120.3885),
+      makeStop("2. 大社公有市場", 22.7768, 120.3945),
+      makeStop("3. 中山路商圈站", 22.7775, 120.3952),
+      makeStop("4. 大社國小側門", 22.7798, 120.3995),
       makeStop("5. 觀音山風景區口", 22.7832, 120.4050),
-      makeStop("6. 終點・大社資源回收中心", 22.7838, 120.3865)
+      makeStop("6. 大社資源中心", 22.7838, 120.3865)
     ]),
-    createBus("KEC-7142", "kaohsiung", "楠梓・台22線", "楠梓線 C・台22旗楠快線", "高楠公路 → 旗楠路 → 創新路", -12, 0, 36, 2.3, 0.085, "#7c3aed", [
-      makeStop("1. 楠梓都會公園站", 22.7745, 120.3490),
-      makeStop("2. 旗楠路・清豐路口", 22.7768, 120.3538),
-      makeStop("3. 旗楠路・創新路口", 22.7832, 120.3665),
-      makeStop("4. 創新路・第一校區側", 22.7842, 120.3680),
-      makeStop("5. 終點・楠梓環保資源站", 22.7775, 120.3738)
+    createBus("KEC-7142", "kaohsiung", "楠梓", "楠梓台22旗楠線", -12, 0, 36, 2.3, 0.085, "#7c3aed", [
+      makeStop("1. 楠梓都會公園", 22.7745, 120.3490),
+      makeStop("2. 旗楠清豐路口", 22.7768, 120.3538),
+      makeStop("3. 旗楠創新路口", 22.7832, 120.3665),
+      makeStop("4. 第一校區側門", 22.7842, 120.3680),
+      makeStop("5. 楠梓環保站", 22.7775, 120.3738)
     ]),
-    createBus("TPA-5102", "taipei", "信義區", "信義線 A・松仁101主線", "吳興街 → 松仁路 → 信義路五段", -16, 0, 61, 2.2, 0.08, "#0f766e", [
-      makeStop("1. 信義區吳興街調度站", 25.0265, 121.5635),
-      makeStop("2. 松仁路・信義威秀側", 25.0339, 121.5668),
-      makeStop("3. 信義路五段・101世貿站", 25.0335, 121.5638),
-      makeStop("4. 忠孝東路五段・永春站", 25.0408, 121.5762),
-      makeStop("5. 終點・內湖轉運聯絡站", 25.0550, 121.5850)
+    createBus("TPA-5102", "taipei", "信義", "信義101松仁線", -16, 0, 61, 2.2, 0.08, "#0f766e", [
+      makeStop("1. 吳興街調度站", 25.0265, 121.5635),
+      makeStop("2. 松仁信義威秀側", 25.0339, 121.5668),
+      makeStop("3. 101世貿捷運站", 25.0335, 121.5638),
+      makeStop("4. 永春捷運站前", 25.0408, 121.5762),
+      makeStop("5. 內湖轉運聯絡站", 25.0550, 121.5850)
     ]),
-    createBus("TPB-6209", "taipei", "士林區", "士林線 B・文林夜市夜間班次", "承德路 → 基河路 → 文林路 → 中正路", 1, 30, 0, 0, 0.078, "#d97706", [
-      makeStop("1. 士林承德路調度場", 25.0835, 121.5215),
-      makeStop("2. 基河路・劍潭捷運站", 25.0852, 121.5245),
-      makeStop("3. 文林路・士林夜市口", 25.0882, 121.5252),
-      makeStop("4. 中正路・士林捷運站", 25.0935, 121.5265),
-      makeStop("5. 終點・北投回收轉運廠", 25.1020, 121.5220)
+    createBus("TPB-6209", "taipei", "士林", "士林夜市夜間線", 1, 30, 0, 0, 0.078, "#d97706", [
+      makeStop("1. 承德路調度場", 25.0835, 121.5215),
+      makeStop("2. 劍潭捷運站前", 25.0852, 121.5245),
+      makeStop("3. 士林夜市文林口", 25.0882, 121.5252),
+      makeStop("4. 士林捷運站前", 25.0935, 121.5265),
+      makeStop("5. 北投回收轉運廠", 25.1020, 121.5220)
     ]),
-    createBus("NBA-1101", "newtaipei", "板橋區", "板橋線 A・縣民大道清運線", "板橋清潔隊 → 文化路 → 縣民大道", -14, 0, 52, 1.9, 0.08, "#0f766e", [
-      makeStop("1. 板橋區清潔隊出發站", 25.0085, 121.4565),
-      makeStop("2. 文化路・新埔捷運站", 25.0235, 121.4685),
-      makeStop("3. 縣民大道・板橋車站前", 25.0142, 121.4638),
-      makeStop("4. 府中路・府中商圈站", 25.0082, 121.4595),
-      makeStop("5. 終點・樹林轉運處理站", 24.9920, 121.4280)
+    createBus("NBA-1101", "newtaipei", "板橋", "板橋縣民大道線", -14, 0, 52, 1.9, 0.08, "#0f766e", [
+      makeStop("1. 板橋清潔隊", 25.0085, 121.4565),
+      makeStop("2. 新埔捷運站前", 25.0235, 121.4685),
+      makeStop("3. 板橋車站前", 25.0142, 121.4638),
+      makeStop("4. 府中商圈站", 25.0082, 121.4595),
+      makeStop("5. 樹林轉運處理站", 24.9920, 121.4280)
     ]),
-    createBus("KLA-2201", "keelung", "仁愛區", "基隆線 A・廟口仁一路清運線", "信義路 → 仁一路 → 忠一路", -11, 0, 44, 1.5, 0.075, "#2563eb", [
-      makeStop("1. 基隆信義調度站", 25.1255, 121.7485),
-      makeStop("2. 仁一路・基隆廟口周邊", 25.1285, 121.7418),
-      makeStop("3. 忠一路・基隆火車站前", 25.1315, 121.7395),
-      makeStop("4. 終點・基隆港東岸轉運站", 25.1355, 121.7480)
+    createBus("KLA-2201", "keelung", "仁愛", "基隆廟口仁一線", -11, 0, 44, 1.5, 0.075, "#2563eb", [
+      makeStop("1. 信義調度站", 25.1255, 121.7485),
+      makeStop("2. 基隆廟口仁一", 25.1285, 121.7418),
+      makeStop("3. 基隆火車站前", 25.1315, 121.7395),
+      makeStop("4. 東岸轉運站", 25.1355, 121.7480)
     ]),
-    createBus("TYA-3301", "taoyuan", "桃園・中壢", "桃園線 A・中正路中壢幹線", "桃園區 → 中正路 → 環中東路", -15, 0, 67, 2.1, 0.08, "#7c3aed", [
-      makeStop("1. 桃園區清潔隊起點", 24.9965, 121.3085),
-      makeStop("2. 中正路・桃園夜市口", 24.9985, 121.3025),
-      makeStop("3. 省道台1線・內壢交流道側", 24.9725, 121.2585),
-      makeStop("4. 中壢火車站・中正商圈站", 24.9535, 121.2255),
-      makeStop("5. 終點・桃園資源回收中心", 24.9680, 121.2420)
+    createBus("TYA-3301", "taoyuan", "桃園", "桃園中壢幹線", -15, 0, 67, 2.1, 0.08, "#7c3aed", [
+      makeStop("1. 桃園清潔隊", 24.9965, 121.3085),
+      makeStop("2. 桃園夜市口", 24.9985, 121.3025),
+      makeStop("3. 內壢交流道側", 24.9725, 121.2585),
+      makeStop("4. 中壢車站商圈", 24.9535, 121.2255),
+      makeStop("5. 桃園回收中心", 24.9680, 121.2420)
     ]),
-    createBus("HCA-4401", "hsinchu_c", "東區・竹科", "新竹市線 A・光復路園區清運線", "市區 → 光復路 → 園區二路", -13, 0, 59, 1.8, 0.082, "#0f766e", [
-      makeStop("1. 新竹市清潔隊出發站", 24.8065, 120.9685),
-      makeStop("2. 光復路一段・清交路口", 24.7965, 120.9925),
-      makeStop("3. 光復路二段・科學園區口", 24.7845, 121.0005),
-      makeStop("4. 終點・新竹焚化資源廠", 24.8320, 120.9220)
+    createBus("HCA-4401", "hsinchu_c", "東區", "新竹光復園區線", -13, 0, 59, 1.8, 0.082, "#0f766e", [
+      makeStop("1. 新竹清潔隊", 24.8065, 120.9685),
+      makeStop("2. 光復清交路口", 24.7965, 120.9925),
+      makeStop("3. 科學園區大門口", 24.7845, 121.0005),
+      makeStop("4. 新竹焚化資源廠", 24.8320, 120.9220)
     ]),
-    createBus("HBA-4501", "hsinchu_co", "竹北市", "竹北線 A・光明六路生活圈線", "竹北清潔隊 → 光明六路 → 自強北路", 1, 20, 0, 0, 0.078, "#0891b2", [
-      makeStop("1. 竹北清潔隊起點", 24.8365, 121.0085),
-      makeStop("2. 光明六路・縣府商圈站", 24.8325, 121.0125),
-      makeStop("3. 自強北路・高鐵聯絡站", 24.8125, 121.0365),
-      makeStop("4. 終點・竹北資源回收站", 24.8420, 120.9950)
+    createBus("HBA-4501", "hsinchu_co", "竹北", "竹北光明六路線", 1, 20, 0, 0, 0.078, "#0891b2", [
+      makeStop("1. 竹北清潔隊", 24.8365, 121.0085),
+      makeStop("2. 縣府商圈站", 24.8325, 121.0125),
+      makeStop("3. 高鐵聯絡站", 24.8125, 121.0365),
+      makeStop("4. 竹北回收站", 24.8420, 120.9950)
     ]),
-    createBus("TCA-1024", "taichung", "西屯・逢甲", "西屯線 A・逢甲商圈福星路主線", "西屯清潔隊 → 河南路 → 福星路 → 台灣大道", -14, 0, 58, 2.5, 0.08, "#0f766e", [
-      makeStop("1. 西屯區清潔隊起點", 24.1835, 120.6380),
-      makeStop("2. 河南路二段・至善路口", 24.1795, 120.6425),
-      makeStop("3. 福星路・逢甲夜市西門站", 24.1788, 120.6465),
-      makeStop("4. 台灣大道三段・秋紅谷側", 24.1678, 120.6395),
-      makeStop("5. 終點・文山資源回收廠聯絡站", 24.1610, 120.6320)
+    createBus("TCA-1024", "taichung", "西屯", "西屯逢甲商圈線", -14, 0, 58, 2.5, 0.08, "#0f766e", [
+      makeStop("1. 西屯清潔隊", 24.1835, 120.6380),
+      makeStop("2. 河南至善路口", 24.1795, 120.6425),
+      makeStop("3. 逢甲夜市西門", 24.1788, 120.6465),
+      makeStop("4. 台灣大道秋紅谷", 24.1678, 120.6395),
+      makeStop("5. 文山資源回收廠", 24.1610, 120.6320)
     ]),
-    createBus("TCB-2088", "taichung", "北區・一中", "北區線 B・一中商圈三民路清運線", "北區調度場 → 崇德路 → 三民路三段", 1, 35, 0, 0, 0.075, "#2563eb", [
-      makeStop("1. 北區進化北路調度站", 24.1625, 120.6815),
-      makeStop("2. 崇德路一段・新民高中前", 24.1585, 120.6838),
-      makeStop("3. 三民路三段・一中商圈站", 24.1512, 120.6848),
-      makeStop("4. 終點・東區轉運處理站", 24.1410, 120.6965)
+    createBus("TCB-2088", "taichung", "北區", "北區一中商圈線", 1, 35, 0, 0, 0.075, "#2563eb", [
+      makeStop("1. 進化北調度站", 24.1625, 120.6815),
+      makeStop("2. 新民高中前", 24.1585, 120.6838),
+      makeStop("3. 一中商圈站", 24.1512, 120.6848),
+      makeStop("4. 東區轉運站", 24.1410, 120.6965)
     ]),
-    createBus("CHA-5501", "changhua", "彰化市", "彰化線 A・中正路火車站清運線", "彰化清潔隊 → 中正路 → 中華路", -12, 0, 49, 1.7, 0.078, "#d97706", [
-      makeStop("1. 彰化市清潔隊起點", 24.0785, 120.5485),
-      makeStop("2. 中正路・彰化火車站前", 24.0815, 120.5385),
-      makeStop("3. 中華路・永樂商圈站", 24.0765, 120.5425),
-      makeStop("4. 終點・溪州資源回收廠聯絡站", 23.8580, 120.4980)
+    createBus("CHA-5501", "changhua", "彰化", "彰化中正車站線", -12, 0, 49, 1.7, 0.078, "#d97706", [
+      makeStop("1. 彰化清潔隊", 24.0785, 120.5485),
+      makeStop("2. 彰化火車站前", 24.0815, 120.5385),
+      makeStop("3. 永樂商圈站", 24.0765, 120.5425),
+      makeStop("4. 溪州回收聯絡站", 23.8580, 120.4980)
     ]),
-    createBus("NTA-5601", "nantou", "南投市", "南投線 A・中興路市區清運線", "南投清潔隊 → 中興路 → 彰南路", -10, 0, 38, 1.4, 0.075, "#059669", [
-      makeStop("1. 南投市清潔隊起點", 23.9085, 120.6825),
-      makeStop("2. 中興路・中興新村牌樓", 23.9425, 120.7025),
-      makeStop("3. 彰南路・南投市中心站", 23.9125, 120.6855),
-      makeStop("4. 終點・南投資源回收站", 23.8980, 120.6780)
+    createBus("NTA-5601", "nantou", "南投", "南投中興市區線", -10, 0, 38, 1.4, 0.075, "#059669", [
+      makeStop("1. 南投清潔隊", 23.9085, 120.6825),
+      makeStop("2. 中興新村牌樓", 23.9425, 120.7025),
+      makeStop("3. 南投市中心站", 23.9125, 120.6855),
+      makeStop("4. 南投回收站", 23.8980, 120.6780)
     ]),
-    createBus("MLA-5701", "miaoli", "苗栗市", "苗栗線 A・中正路市區幹線", "苗栗清潔隊 → 中正路 → 國華路", -9, 0, 41, 1.2, 0.076, "#7c3aed", [
-      makeStop("1. 苗栗市清潔隊起點", 24.5685, 120.8245),
-      makeStop("2. 中正路・苗栗市中心站", 24.5655, 120.8215),
-      makeStop("3. 國華路・社區集運點", 24.5615, 120.8185),
-      makeStop("4. 終點・苗栗環保轉運站", 24.5580, 120.8120)
+    createBus("MLA-5701", "miaoli", "苗栗", "苗栗中正幹線", -9, 0, 41, 1.2, 0.076, "#7c3aed", [
+      makeStop("1. 苗栗清潔隊", 24.5685, 120.8245),
+      makeStop("2. 苗栗市中心站", 24.5655, 120.8215),
+      makeStop("3. 國華集運點", 24.5615, 120.8185),
+      makeStop("4. 苗栗環保轉運站", 24.5580, 120.8120)
     ]),
-    createBus("YLA-5801", "yunlin", "斗六市", "斗六線 A・民生南路市區線", "斗六清潔隊 → 民生南路 → 大同路", -14, 0, 55, 2.0, 0.078, "#db2777", [
-      makeStop("1. 斗六市清潔隊起點", 23.7115, 120.5465),
-      makeStop("2. 民生南路・斗六圓環站", 23.7085, 120.5435),
-      makeStop("3. 大同路・社區清運點", 23.7045, 120.5395),
-      makeStop("4. 終點・斗六資源回收廠", 23.6980, 120.5320)
+    createBus("YLA-5801", "yunlin", "斗六", "斗六民生市區線", -14, 0, 55, 2.0, 0.078, "#db2777", [
+      makeStop("1. 斗六清潔隊", 23.7115, 120.5465),
+      makeStop("2. 斗六圓環站", 23.7085, 120.5435),
+      makeStop("3. 大同清運點", 23.7045, 120.5395),
+      makeStop("4. 斗六回收廠", 23.6980, 120.5320)
     ]),
-    createBus("CYA-6601", "chiayi_c", "東・西區", "嘉義市線 A・垂楊文化路主線", "嘉義清潔隊 → 垂楊路 → 文化路", -12, 0, 47, 1.6, 0.08, "#0f766e", [
-      makeStop("1. 嘉義市清潔隊起點", 23.4755, 120.4425),
-      makeStop("2. 垂楊路・新光遠東商圈", 23.4735, 120.4465),
-      makeStop("3. 文化路・文化夜市路口", 23.4795, 120.4515),
-      makeStop("4. 終點・嘉義市環保轉運站", 23.4850, 120.4220)
+    createBus("CYA-6601", "chiayi_c", "嘉義市", "嘉義文化垂楊線", -12, 0, 47, 1.6, 0.08, "#0f766e", [
+      makeStop("1. 嘉義清潔隊", 23.4755, 120.4425),
+      makeStop("2. 新光遠東商圈", 23.4735, 120.4465),
+      makeStop("3. 文化夜市路口", 23.4795, 120.4515),
+      makeStop("4. 嘉義環保轉運站", 23.4850, 120.4220)
     ]),
-    createBus("CGA-6701", "chiayi_co", "太保・民雄", "嘉義縣線 A・祥和一路縣府線", "太保調度場 → 祥和一路 → 嘉朴公路", -11, 0, 43, 1.5, 0.076, "#2563eb", [
-      makeStop("1. 太保清潔隊起點", 23.4585, 120.2985),
-      makeStop("2. 祥和一路・嘉義縣府站", 23.4615, 120.2955),
-      makeStop("3. 嘉朴公路・蒜頭糖廠口", 23.4685, 120.2855),
-      makeStop("4. 終點・鹿草資源回收廠", 23.4120, 120.3080)
+    createBus("CGA-6701", "chiayi_co", "太保", "嘉義縣府祥和線", -11, 0, 43, 1.5, 0.076, "#2563eb", [
+      makeStop("1. 太保清潔隊", 23.4585, 120.2985),
+      makeStop("2. 嘉義縣府站", 23.4615, 120.2955),
+      makeStop("3. 蒜頭糖廠口", 23.4685, 120.2855),
+      makeStop("4. 鹿草回收廠", 23.4120, 120.3080)
     ]),
-    createBus("TNA-7701", "tainan", "中西・安平", "台南線 A・民生安平清運主線", "中西區調度站 → 民生路 → 安平路", -16, 0, 66, 2.2, 0.08, "#0f766e", [
-      makeStop("1. 台南中西區調度站", 22.9965, 120.2025),
-      makeStop("2. 民生路二段・海安商圈站", 22.9995, 120.1965),
-      makeStop("3. 安平路・安平老街口", 22.9995, 120.1655),
-      makeStop("4. 終點・城西資源回收廠", 23.0280, 120.1250)
+    createBus("TNA-7701", "tainan", "安平", "台南民生安平線", -16, 0, 66, 2.2, 0.08, "#0f766e", [
+      makeStop("1. 中西調度站", 22.9965, 120.2025),
+      makeStop("2. 海安商圈站", 22.9995, 120.1965),
+      makeStop("3. 安平老街口", 22.9995, 120.1655),
+      makeStop("4. 城西回收廠", 23.0280, 120.1250)
     ]),
-    createBus("PTA-8801", "pingtung", "屏東市", "屏東線 A・自由路市區清運線", "屏東清潔隊 → 自由路 → 民生路", -10, 0, 39, 1.3, 0.078, "#d97706", [
-      makeStop("1. 屏東市清潔隊起點", 22.6685, 120.4925),
-      makeStop("2. 自由路・屏東市中心站", 22.6735, 120.4885),
-      makeStop("3. 民生路・屏商校區站", 22.6645, 120.5125),
-      makeStop("4. 終點・屏東環保轉運站", 22.6580, 120.4720)
+    createBus("PTA-8801", "pingtung", "屏東", "屏東自由市區線", -10, 0, 39, 1.3, 0.078, "#d97706", [
+      makeStop("1. 屏東清潔隊", 22.6685, 120.4925),
+      makeStop("2. 屏東市中心站", 22.6735, 120.4885),
+      makeStop("3. 屏商校區站", 22.6645, 120.5125),
+      makeStop("4. 屏東環保轉運站", 22.6580, 120.4720)
     ]),
-    createBus("ILA-9101", "yilan", "宜蘭・羅東", "宜蘭線 A・中山路市區幹線", "宜蘭清潔隊 → 中山路 → 宜興路", -13, 0, 51, 1.8, 0.078, "#0891b2", [
-      makeStop("1. 宜蘭市清潔隊起點", 24.7545, 121.7565),
-      makeStop("2. 中山路・宜蘭市中心站", 24.7585, 121.7535),
-      makeStop("3. 宜興路・宜蘭火車站前", 24.7548, 121.7595),
-      makeStop("4. 終點・利澤資源回收廠", 24.6480, 121.8250)
+    createBus("ILA-9101", "yilan", "宜蘭", "宜蘭中山市區線", -13, 0, 51, 1.8, 0.078, "#0891b2", [
+      makeStop("1. 宜蘭清潔隊", 24.7545, 121.7565),
+      makeStop("2. 宜蘭市中心站", 24.7585, 121.7535),
+      makeStop("3. 宜蘭火車站前", 24.7548, 121.7595),
+      makeStop("4. 利澤回收廠", 24.6480, 121.8250)
     ]),
-    createBus("HLA-9201", "hualien", "花蓮・吉安", "花蓮線 A・中山路市區清運線", "花蓮清潔隊 → 中山路 → 中正路", -12, 0, 46, 1.6, 0.076, "#059669", [
-      makeStop("1. 花蓮市清潔隊起點", 23.9825, 121.5985),
-      makeStop("2. 中山路・花蓮市中心站", 23.9875, 121.6015),
-      makeStop("3. 中正路・東大門夜市側", 23.9925, 121.6065),
-      makeStop("4. 終點・花蓮環保轉運站", 23.9720, 121.5880)
+    createBus("HLA-9201", "hualien", "花蓮", "花蓮中山市區線", -12, 0, 46, 1.6, 0.076, "#059669", [
+      makeStop("1. 花蓮清潔隊", 23.9825, 121.5985),
+      makeStop("2. 花蓮市中心站", 23.9875, 121.6015),
+      makeStop("3. 東大門夜市側", 23.9925, 121.6065),
+      makeStop("4. 花蓮環保轉運站", 23.9720, 121.5880)
     ]),
-    createBus("TTA-9301", "taitung", "台東市", "台東線 A・中華路市區清運線", "台東清潔隊 → 中華路 → 更生路", -9, 0, 35, 1.1, 0.075, "#7c3aed", [
-      makeStop("1. 台東市清潔隊起點", 22.7545, 121.1485),
-      makeStop("2. 中華路・台東市中心站", 22.7585, 121.1445),
-      makeStop("3. 更生路・市區集運點", 22.7625, 121.1395),
-      makeStop("4. 終點・台東資源回收廠", 22.7480, 121.1520)
+    createBus("TTA-9301", "taitung", "台東", "台東中華市區線", -9, 0, 35, 1.1, 0.075, "#7c3aed", [
+      makeStop("1. 台東清潔隊", 22.7545, 121.1485),
+      makeStop("2. 台東市中心站", 22.7585, 121.1445),
+      makeStop("3. 更生集運點", 22.7625, 121.1395),
+      makeStop("4. 台東回收廠", 22.7480, 121.1520)
     ]),
-    createBus("PHA-9601", "penghu", "馬公市", "澎湖線 A・中正路馬公市區線", "馬公清潔隊 → 中正路 → 民權路", -8, 0, 32, 1.2, 0.075, "#0284c7", [
-      makeStop("1. 馬公市清潔隊起點", 23.5645, 119.5685),
-      makeStop("2. 中正路・馬公商圈站", 23.5685, 119.5665),
-      makeStop("3. 民權路・市區集運點", 23.5715, 119.5625),
-      makeStop("4. 終點・馬公環保轉運站", 23.5580, 119.5750)
+    createBus("PHA-9601", "penghu", "馬公", "澎湖中正馬公線", -8, 0, 32, 1.2, 0.075, "#0284c7", [
+      makeStop("1. 馬公清潔隊", 23.5645, 119.5685),
+      makeStop("2. 馬公商圈站", 23.5685, 119.5665),
+      makeStop("3. 民權集運點", 23.5715, 119.5625),
+      makeStop("4. 馬公環保轉運站", 23.5580, 119.5750)
     ]),
-    createBus("KMA-9701", "kinmen", "金城鎮", "金門線 A・民生路金城幹線", "金城清潔隊 → 民生路 → 民族路", -10, 0, 37, 1.4, 0.075, "#d97706", [
-      makeStop("1. 金城鎮清潔隊起點", 24.4295, 118.3215),
-      makeStop("2. 民生路・金城鎮中心站", 24.4325, 118.3185),
-      makeStop("3. 民族路・社區清運點", 24.4355, 118.3155),
-      makeStop("4. 終點・金門資源回收場", 24.4420, 118.3380)
+    createBus("KMA-9701", "kinmen", "金城", "金門民生幹線", -10, 0, 37, 1.4, 0.075, "#d97706", [
+      makeStop("1. 金城清潔隊", 24.4295, 118.3215),
+      makeStop("2. 金城鎮中心站", 24.4325, 118.3185),
+      makeStop("3. 民族清運點", 24.4355, 118.3155),
+      makeStop("4. 金門回收場", 24.4420, 118.3380)
     ]),
-    createBus("LCA-9801", "lienchiang", "南竿鄉", "馬祖線 A・南竿介壽村清運線", "南竿清潔隊 → 介壽村 → 清水村", -8, 0, 28, 1.1, 0.072, "#4f46e5", [
-      makeStop("1. 南竿鄉清潔隊起點", 26.1535, 119.9525),
-      makeStop("2. 介壽村・南竿中心站", 26.1505, 119.9495),
-      makeStop("3. 清水村・聚落清運點", 26.1565, 119.9425),
-      makeStop("4. 終點・南竿環保轉運站", 26.1480, 119.9450)
+    createBus("LCA-9801", "lienchiang", "南竿", "馬祖南竿清運線", -8, 0, 28, 1.1, 0.072, "#4f46e5", [
+      makeStop("1. 南竿清潔隊", 26.1535, 119.9525),
+      makeStop("2. 介壽中心站", 26.1505, 119.9495),
+      makeStop("3. 清水聚落點", 26.1565, 119.9425),
+      makeStop("4. 南竿環保轉運站", 26.1480, 119.9450)
     ])
   ];
 
@@ -877,7 +868,7 @@
     currentCity: "kaohsiung",
     regionFilter: "all",
     selectedBusId: "KEA-8821",
-    userPos: { name: "高雄市燕巢區（高科大燕巢校區周邊）", lat: 22.7988, lng: 120.3748 },
+    userPos: { name: "高雄燕巢・高科大周邊", lat: 22.7988, lng: 120.3748 },
     weatherIdx: 0,
     filterMode: "all",
     rushHourMode: false,
@@ -1013,14 +1004,13 @@
     const nearestEtaStr = new Date(Date.now() + secToNearest * 1000).toTimeString().slice(0, 5);
 
     const hasPassedNearest = !isScheduled && clamped > nearestIdx + 0.05 && bus.collectingCountdown === 0;
-    const passedAgoMin = hasPassedNearest ? Math.max(1, Math.round((clamped - nearestIdx) * 2.5)) : 0;
 
     return {
       curLat, curLng, segIdx, frac, tz, totalDelayMin,
       isScheduled, departTimeStr, isFinished, nextStopIdx, nextStop,
       remainSecToNext, remainMetersToNext, isArrivingSoon,
       etaStr, nearestIdx, nearestStop, walkMeters, nearestEtaStr,
-      hasPassedNearest, passedAgoMin
+      hasPassedNearest
     };
   }
 
@@ -1028,12 +1018,12 @@
     if (sec <= 0) return "已到站";
     const m = Math.floor(sec / 60);
     const s = sec % 60;
-    return m === 0 ? `${s} 秒` : `${m} 分 ${s.toString().padStart(2, "0")} 秒`;
+    return m === 0 ? `${s}秒` : `${m}分${s.toString().padStart(2, "0")}秒`;
   }
 
   async function fetchRealWeather() {
     try {
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${state.userPos.lat}&longitude=${state.userPos.lng}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=Asia%2FTaipei`;
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${state.userPos.lat}&longitude=${state.userPos.lng}&current=temperature_2m,weather_code&timezone=Asia%2FTaipei`;
       const res = await fetch(url);
       if (!res.ok) return;
       const data = await res.json();
@@ -1041,19 +1031,13 @@
       if (!cur) return;
 
       const temp = Math.round(cur.temperature_2m);
-      const humidity = Math.round(cur.relative_humidity_2m);
       const isRain = cur.weather_code >= 51;
       const isHot = !isRain && temp >= 31;
-      const cityName = CITIES[state.currentCity].name;
 
       WEATHER_PRESETS[0] = {
         icon: isRain ? "⛈️" : (isHot ? "🔥" : "☀️"),
-        condition: isRain ? "即時降雨（現實氣象）" : (isHot ? "即時晴朗高溫（現實氣象）" : "即時晴時多雲（現實氣象）"),
+        condition: isRain ? "即時降雨" : (isHot ? "即時高溫" : "即時晴朗"),
         outdoorTemp: temp,
-        humidity: humidity,
-        rainProb: isRain ? 80 : 15,
-        wind: `風速 ${Math.round(cur.wind_speed_10m)} km/h`,
-        advice: isRain ? `偵測到${cityName}降雨，自動微調行車節奏` : (isHot ? `偵測到${cityName}高溫，加強車斗蓄熱監測` : `已即時同步${cityName}室外氣溫與濕度`),
         isLive: true
       };
       state.weatherIdx = 0;
@@ -1121,14 +1105,14 @@
       for (const r of ROUTES) {
         const hitStop = r.stops.find(s => s.name.toLowerCase().includes(q) || r.areaTag.toLowerCase().includes(q) || r.name.toLowerCase().includes(q));
         if (hitStop) {
-          matchedArea = { city: r.city, label: `${CITIES[r.city].name}・${hitStop.name} 周邊`, lat: hitStop.lat, lng: hitStop.lng };
+          matchedArea = { city: r.city, label: `${CITIES[r.city].name}・${hitStop.name}`, lat: hitStop.lat, lng: hitStop.lng };
           break;
         }
       }
     }
 
     if (!matchedArea) {
-      state.areaSearchSummary = `<div style="background:#fef2f2; color:#991b1b; padding:8px 10px; border-radius:8px; font-weight:700;">找不到「${raw}」相關區域，試試輸入：燕巢、逢甲、信義、新竹、台南、花蓮、金門。</div>`;
+      state.areaSearchSummary = `<div style="background:#fef2f2; color:#991b1b; padding:6px 9px; border-radius:8px; font-weight:700;">找不到「${raw}」，試試輸入區名或地標</div>`;
       renderHome();
       return;
     }
@@ -1146,20 +1130,20 @@
       state.selectedBusId = cityBuses[0].bus.id;
     }
 
-    const summaryLines = cityBuses.slice(0, 2).map(({ bus, t }) => {
-      const statusText = t.isScheduled
-        ? `⏳ <b>${t.departTimeStr} 發車</b>（${formatCountdown(t.remainSecToNext)}後出發）`
-        : (t.hasPassedNearest ? `✅ ${t.departTimeStr} 已發車（已過站）` : `🚛 ${t.departTimeStr} 已發車・預計 <b>${t.nearestEtaStr}</b> 抵「${t.nearestStop.name}」`);
-      return `<div style="margin-top:4px;">• <b>${bus.id}</b>（${bus.areaTag}）：${statusText}</div>`;
-    }).join("");
+    const top = cityBuses[0];
+    const quickLine = top
+      ? (top.t.isScheduled
+          ? `最近班次 <b>${top.bus.id}</b>（${top.t.departTimeStr}發車）`
+          : (top.t.hasPassedNearest ? `最近班次 <b>${top.bus.id}</b> 已過站` : `最近 <b>${top.bus.id}</b> 預計 <b>${top.t.nearestEtaStr}</b> 抵「${top.t.nearestStop.name}」`))
+      : "";
 
     state.areaSearchSummary = `
-      <div style="background:#ecfdf5; border:1px solid #6ee7b7; padding:8px 10px; border-radius:9px; color:#065f46;">
+      <div style="background:#ecfdf5; border:1px solid #6ee7b7; padding:7px 9px; border-radius:8px; color:#065f46;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-          <span style="font-weight:800;">📍 搜尋位置：${matchedArea.label}</span>
+          <span class="stop-oneline-sm" style="font-weight:800;">📍 ${matchedArea.label}</span>
           <button class="btn-sm" onclick="focusSearchedLocationOnMap()">地圖定位</button>
         </div>
-        ${summaryLines}
+        <div class="stop-oneline-sm" style="margin-top:3px;">${quickLine}</div>
       </div>
     `;
     setFilter("nearest");
@@ -1177,8 +1161,8 @@
       }
     });
     state.systemAlert = count > 0
-      ? `🚀 已觸發提前調度：${CITIES[state.currentCity].name}共有 ${count} 班待發車班次已提前發車進入路線！`
-      : `ℹ️ ${CITIES[state.currentCity].name}目前所有班次皆已發車執勤中。`;
+      ? `🚀 ${CITIES[state.currentCity].name} ${count} 班待發車班次已提前發車！`
+      : `ℹ️ ${CITIES[state.currentCity].name}所有班次皆已執勤中。`;
     renderAll();
   }
 
@@ -1189,7 +1173,7 @@
     const newId = `${problemBus.baseId}-接管${problemBus.dispatchCount}`;
     const newBus = createBus(
       newId, problemBus.city, problemBus.areaTag,
-      `${problemBus.name}（緊急加派接管車）`, problemBus.roadNote,
+      `${problemBus.name}（接管車）`,
       0, 0, reason === "full" ? 6 : Math.min(45, Math.round(problemBus.load * 0.4)),
       reason === "full" ? 0 : Math.max(0, problemBus.progress),
       problemBus.speedPerSec, "#0284c7",
@@ -1202,15 +1186,15 @@
     ROUTES.splice(idx + 1, 0, newBus);
     state.selectedBusId = newId;
 
-    if (reason === "fire") state.systemAlert = `🔥 緊急警報（0.0002% 失火事件）：${problemBus.id} 車斗達 65°C！已自動停駛並加派 ${newId} 接管路線。`;
-    else if (reason === "crash") state.systemAlert = `💥 緊急警報（0.00001% 車禍事件）：${problemBus.id} 發生車禍！已自動加派 ${newId} 接管後續清運任務。`;
-    else state.systemAlert = `📦 滿載調度：${problemBus.id} 載量達 100%！已加派 ${newId} 從起點重跑接管路線。`;
+    if (reason === "fire") state.systemAlert = `🔥 失火警報（65°C）：${problemBus.id} 停駛，已加派 ${newId} 接管！`;
+    else if (reason === "crash") state.systemAlert = `💥 車禍通報：${problemBus.id} 停駛，已加派 ${newId} 接管！`;
+    else state.systemAlert = `📦 滿載 100%：${problemBus.id} 返場，已加派 ${newId} 接管！`;
   }
 
   function triggerIncident(type) {
     const cityRoutes = ROUTES.filter(b => b.city === state.currentCity && !b.isFullReturning && !b.isRetired && !b.incidentType && b.startsInSec === 0);
     const bus = cityRoutes.find(b => b.id === state.selectedBusId) || cityRoutes[0];
-    if (!bus) { alert("本縣市目前執勤車輛皆已處於事故／滿載調度中，或尚未發車。"); return; }
+    if (!bus) { alert("目前執勤車輛皆已處於調度中或尚未發車。"); return; }
     if (type === "full") bus.load = 100;
     else { bus.incidentType = type; if (type === "fire") bus.temp = 65.0; }
     dispatchReplacementVehicle(bus, type);
@@ -1223,53 +1207,24 @@
     renderHome();
   }
 
-  function renderWeatherAndTrafficBanners() {
+  function renderEnvBanner() {
     const w = WEATHER_PRESETS[state.weatherIdx];
     const cityObj = CITIES[state.currentCity];
-    const liveTag = w.isLive ? "🟢 現實氣象連線中" : "🟡 模擬氣象情境";
-    const banner = document.getElementById("weatherBanner");
-    if (banner) {
-      banner.innerHTML = `
-        <div class="weather-main">
-          <div style="font-size:32px;">${w.icon}</div>
-          <div>
-            <div style="font-size:11px; opacity:0.95; font-weight:700;">${cityObj.name}（${cityObj.districtLabel}）・${liveTag}</div>
-            <div style="display:flex; align-items:baseline; gap:6px; margin-top:2px;">
-              <span class="weather-temp">${w.outdoorTemp}°C</span>
-              <span style="font-size:13px; font-weight:700;">${w.condition}</span>
-            </div>
-            <div style="font-size:11px; opacity:0.9; margin-top:3px;">${w.advice}</div>
-          </div>
-        </div>
-        <div class="weather-meta">
-          <div>💧 濕度 ${w.humidity}%</div>
-          <div>☔ 降雨 ${w.rainProb}%</div>
-          <div>🍃 ${w.wind}</div>
-        </div>
-      `;
-    }
-
     const cityZones = TRAFFIC_ZONES.filter(z => z.city === state.currentCity);
     const heavyCount = cityZones.filter(z => z.level === 2).length;
     const slowCount = cityZones.filter(z => z.level === 1).length;
-    const tBanner = document.getElementById("trafficBanner");
-    if (tBanner) {
-      tBanner.innerHTML = `
-        <div style="font-weight:800; color:var(--text);">🚦 ${cityObj.name}即時路況</div>
-        <div class="traffic-dots">
-          <span style="color:#dc2626;">🔴 塞車 ${heavyCount} 段</span>
-          <span style="color:#d97706;">🟡 緩行 ${slowCount} 段</span>
-          <span style="color:#0f766e;">🟢 順暢 ${Math.max(0, cityZones.length - heavyCount - slowCount)} 段</span>
-        </div>
+
+    const banner = document.getElementById("envBanner");
+    if (banner) {
+      banner.innerHTML = `
+        <span>${w.icon} ${cityObj.name} ${w.outdoorTemp}°C（${w.condition}）</span>
+        <span class="env-traffic-pill">🚦 塞車 ${heavyCount}・緩行 ${slowCount}</span>
       `;
     }
-
-    const pill = document.getElementById("mapWeatherPill");
-    if (pill) pill.textContent = `${cityObj.name} ${w.icon}${w.outdoorTemp}°C ｜ 🔴塞車${heavyCount} 🟡緩行${slowCount}`;
   }
 
   function renderHome() {
-    renderWeatherAndTrafficBanners();
+    renderEnvBanner();
     document.getElementById("areaSearchResultBox").innerHTML = state.areaSearchSummary;
 
     const cityRoutes = ROUTES.filter(b => b.city === state.currentCity);
@@ -1285,90 +1240,76 @@
 
     const container = document.getElementById("busListContainer");
     const bannerHtml = state.systemAlert
-      ? `<div class="card" style="background:#fef2f2; border-color:#fca5a5; font-size:12px; font-weight:700; color:#991b1b;">${state.systemAlert}</div>`
+      ? `<div class="card" style="background:#fef2f2; border-color:#fca5a5; font-size:12px; font-weight:800; color:#991b1b; padding:9px 11px;">${state.systemAlert}</div>`
       : "";
 
     if (listWithTelemetry.length === 0) {
-      container.innerHTML = bannerHtml + `<div class="card" style="text-align:center; color:var(--muted); font-size:13px;">此篩選條件下目前沒有班次，請點「全部班次」查看。</div>`;
+      container.innerHTML = bannerHtml + `<div class="card" style="text-align:center; color:var(--muted); font-size:13px;">無符合篩選的班次，請切回「全部」。</div>`;
       return;
     }
 
-    const w = WEATHER_PRESETS[state.weatherIdx];
     container.innerHTML = bannerHtml + listWithTelemetry.map(({ bus, t }) => {
       const isSelected = bus.id === state.selectedBusId;
       const loadColor = (bus.load >= 100 || bus.incidentType || bus.isRetired) ? "#dc2626" : (bus.load >= 85 ? "#f59e0b" : "#0f766e");
 
       let statusBadge = `<span class="badge badge-ok">● 行駛順暢</span>`;
-      if (bus.isRetired) statusBadge = `<span class="badge badge-retired">⏹️ 已停駛／返場完成</span>`;
-      else if (t.isScheduled) statusBadge = `<span class="badge badge-scheduled">⏳ 待發車（${t.departTimeStr} 出發）</span>`;
-      else if (bus.incidentType === "fire") statusBadge = `<span class="badge badge-danger">🔥 失火 65°C・已接管</span>`;
-      else if (bus.incidentType === "crash") statusBadge = `<span class="badge badge-danger">💥 發生車禍・已接管</span>`;
-      else if (bus.isFullReturning) statusBadge = `<span class="badge badge-danger">🛑 100% 滿載返場</span>`;
-      else if (bus.collectingCountdown > 0) statusBadge = `<span class="badge badge-collect">♻️ 到站收運中 (${bus.collectingCountdown}s)</span>`;
+      if (bus.isRetired) statusBadge = `<span class="badge badge-retired">⏹️ 已停駛</span>`;
+      else if (t.isScheduled) statusBadge = `<span class="badge badge-scheduled">⏳ ${t.departTimeStr} 發車</span>`;
+      else if (bus.incidentType === "fire") statusBadge = `<span class="badge badge-danger">🔥 失火已接管</span>`;
+      else if (bus.incidentType === "crash") statusBadge = `<span class="badge badge-danger">💥 車禍已接管</span>`;
+      else if (bus.isFullReturning) statusBadge = `<span class="badge badge-danger">🛑 滿載返場</span>`;
+      else if (bus.collectingCountdown > 0) statusBadge = `<span class="badge badge-collect">♻️ 收運中 ${bus.collectingCountdown}s</span>`;
       else if (bus.waitingRedLight) statusBadge = `<span class="badge badge-redlight">🚦 紅燈停等</span>`;
-      else if (t.tz && t.tz.level === 2) statusBadge = `<span class="badge badge-heavy-jam">🔴 嚴重塞車 +${t.tz.delayMin}分</span>`;
-      else if (t.tz && t.tz.level === 1) statusBadge = `<span class="badge badge-jam">🟡 車多緩行 +${t.tz.delayMin}分</span>`;
+      else if (t.tz && t.tz.level === 2) statusBadge = `<span class="badge badge-heavy-jam">🔴 塞車 +${t.tz.delayMin}分</span>`;
+      else if (t.tz && t.tz.level === 1) statusBadge = `<span class="badge badge-jam">🟡 緩行 +${t.tz.delayMin}分</span>`;
       else if (t.isArrivingSoon) statusBadge = `<span class="badge badge-soon">🔔 即將抵達</span>`;
-      else if (bus.id.includes("接管")) statusBadge = `<span class="badge badge-dispatch">➕ 緊急接管車</span>`;
+      else if (bus.id.includes("接管")) statusBadge = `<span class="badge badge-dispatch">➕ 接管車</span>`;
 
       const nearestNote = t.hasPassedNearest
-        ? `<div class="passed-note">⏭️ 離搜尋點最近站「${t.nearestStop.name}」<b>已離站</b>（約 ${t.passedAgoMin} 分前通過）</div>`
-        : `<div class="passed-note">📍 離搜尋點最近站：${t.nearestStop.name}（距約 <b>${t.walkMeters}m</b>・預估 <b>${t.nearestEtaStr}</b> 抵）</div>`;
-
-      const jamNote = t.tz
-        ? `<div style="font-size:11px; color:${t.tz.level === 2 ? "#dc2626" : "#b45309"}; font-weight:700; margin-top:4px;">🚗 目前行經壅塞區：${t.tz.name}（時速約 ${t.tz.speedKmh} km/h）</div>`
-        : "";
+        ? `<div class="passed-note stop-oneline-sm">⏭️ 最近站「${t.nearestStop.name}」已通過</div>`
+        : `<div class="passed-note stop-oneline-sm">📍 最近：${t.nearestStop.name}（約 ${t.walkMeters}m・${t.nearestEtaStr} 抵）</div>`;
 
       const boxClass = t.isScheduled ? "scheduled" : (bus.collectingCountdown > 0 ? "collecting" : (t.tz ? "jammed" : (t.isArrivingSoon ? "soon" : "")));
+
+      const nextStopHeadline = bus.isRetired
+        ? `任務已由接管車接續`
+        : (t.isScheduled
+          ? `首站：${bus.stops[0].name}`
+          : (bus.collectingCountdown > 0
+            ? `停靠收運：${t.nextStop.name}`
+            : (t.isFinished ? `終點：${t.nextStop.name}` : `下一站（${t.nextStopIdx + 1}/${bus.stops.length}）：${t.nextStop.name}`)));
 
       return `
         <div class="card bus-card ${isSelected ? "selected" : ""}">
           <div class="card-header">
-            <div>
-              <div style="font-size:16px; font-weight:900;">${bus.id} <span style="font-size:12px; font-weight:700; color:var(--primary);">[${bus.areaTag}]</span></div>
-              <div style="font-size:12px; font-weight:700; color:var(--text); margin-top:1px;">${bus.name}</div>
-              <div class="schedule-pill-row">
-                <span class="sched-tag">🕒 表定發車：${t.departTimeStr}</span>
-                <span class="sched-tag">🛣️ 共 ${bus.stops.length} 站</span>
-              </div>
+            <div style="min-width:0; flex:1;">
+              <div style="font-size:16px; font-weight:900;">${bus.id} <span style="font-size:12px; color:var(--primary);">[${bus.areaTag}]</span></div>
+              <div class="stop-oneline-sm" style="color:var(--muted); font-weight:700;">${bus.name}・表定 ${t.departTimeStr}</div>
             </div>
-            <div>${statusBadge}</div>
+            ${statusBadge}
           </div>
 
           ${nearestNote}
-          ${jamNote}
 
           <div class="next-stop-box ${boxClass}">
-            <div class="next-stop-title">
-              ${bus.isRetired
-                ? `已交由接管車接續（最後位置：${t.nextStop.name}）`
-                : (t.isScheduled
-                  ? `首站待發：${bus.stops[0].name}`
-                  : (bus.collectingCountdown > 0
-                    ? `正在停靠收垃圾：${t.nextStop.name}`
-                    : (t.isFinished ? `終點站：${t.nextStop.name}` : `下一站（第 ${t.nextStopIdx + 1}/${bus.stops.length} 站）：${t.nextStop.name}`)))}
-            </div>
+            <div class="next-stop-title stop-oneline">${nextStopHeadline}</div>
             <div class="next-stop-meta">
-              <span>${t.isScheduled ? `發車時刻：<b>${t.departTimeStr}</b>` : `預計抵達：<b>${t.etaStr}</b>`}</span>
-              <span>${bus.isRetired
-                ? "本車任務已結束"
-                : (t.isScheduled
-                  ? `距離發車倒數 <b>${formatCountdown(t.remainSecToNext)}</b>`
-                  : (bus.collectingCountdown > 0 ? "停等倒垃圾中（完成增容 +2%~6%）" : (t.isFinished ? "今日清運完成" : `剩 <b>${formatCountdown(t.remainSecToNext)}</b>（約 ${t.remainMetersToNext}m）`)))}</span>
+              <span>${t.isScheduled ? `發車 <b>${t.departTimeStr}</b>` : `預計 <b>${t.etaStr}</b> 抵`}</span>
+              <span class="eta-highlight">${bus.isRetired ? "已結束" : (t.isScheduled ? `倒數 ${formatCountdown(t.remainSecToNext)}` : (bus.collectingCountdown > 0 ? "倒垃圾中" : (t.isFinished ? "清運完成" : `剩 ${formatCountdown(t.remainSecToNext)}`)))}</span>
             </div>
           </div>
 
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:9px; font-size:12px; color:var(--muted);">
-            <span>車斗載量：<b>${bus.load}%</b>（僅到站增加）</span>
-            <span>車斗 <b>${bus.temp.toFixed(1)}°C</b> ｜ 室外 <b>${w.outdoorTemp}°C</b></span>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; font-size:12px; color:var(--muted);">
+            <span>載量 <b>${bus.load}%</b></span>
+            <span>車斗 <b>${bus.temp.toFixed(1)}°C</b></span>
           </div>
           <div class="load-bar-bg">
             <div class="load-bar-fill" style="width:${Math.min(bus.load, 100)}%; background:${loadColor};"></div>
           </div>
 
           <div class="card-quick-actions">
-            <button class="btn-quick" onclick="selectBusAndOpenDetail('${bus.id}')">🚛 車輛載量與時程</button>
-            <button class="btn-quick primary" onclick="selectBusAndOpenMap('${bus.id}')">🗺️ 地圖即時追蹤</button>
+            <button class="btn-quick" onclick="selectBusAndOpenDetail('${bus.id}')">🚛 載量與時刻</button>
+            <button class="btn-quick primary" onclick="selectBusAndOpenMap('${bus.id}')">🗺️ 地圖追蹤</button>
           </div>
         </div>
       `;
@@ -1387,15 +1328,15 @@
     const w = WEATHER_PRESETS[state.weatherIdx];
     const fillColor = (bus.load >= 100 || bus.incidentType || bus.isRetired) ? "#dc2626" : (bus.load >= 85 ? "#f59e0b" : "#0f766e");
 
-    let alertTag = `<span class="badge badge-ok">✅ 路況順暢・溫控正常</span>`;
-    if (bus.isRetired) alertTag = `<span class="badge badge-retired">⏹️ 已停駛／已派車接管</span>`;
-    else if (t.isScheduled) alertTag = `<span class="badge badge-scheduled">⏳ 調度場待發車（${t.departTimeStr} 出發）</span>`;
-    else if (bus.incidentType === "fire") alertTag = `<span class="badge badge-danger">🔥 失火警報 65°C・已派車接管</span>`;
-    else if (bus.incidentType === "crash") alertTag = `<span class="badge badge-danger">💥 交通事故停駛・已派車接管</span>`;
-    else if (bus.load >= 100) alertTag = `<span class="badge badge-danger">🛑 載量 100% 滿載・已派車接管</span>`;
-    else if (bus.collectingCountdown > 0) alertTag = `<span class="badge badge-collect">♻️ 到站停等倒垃圾中</span>`;
-    else if (bus.waitingRedLight) alertTag = `<span class="badge badge-redlight">🚦 紅燈停等中</span>`;
-    else if (t.tz) alertTag = `<span class="badge ${t.tz.level === 2 ? "badge-heavy-jam" : "badge-jam"}">🚗 ${t.tz.level === 2 ? "嚴重塞車" : "車多緩行"} +${t.tz.delayMin}分</span>`;
+    let alertTag = `<span class="badge badge-ok">✅ 順暢・溫控正常</span>`;
+    if (bus.isRetired) alertTag = `<span class="badge badge-retired">⏹️ 已停駛</span>`;
+    else if (t.isScheduled) alertTag = `<span class="badge badge-scheduled">⏳ ${t.departTimeStr} 發車</span>`;
+    else if (bus.incidentType === "fire") alertTag = `<span class="badge badge-danger">🔥 失火已接管</span>`;
+    else if (bus.incidentType === "crash") alertTag = `<span class="badge badge-danger">💥 車禍已接管</span>`;
+    else if (bus.load >= 100) alertTag = `<span class="badge badge-danger">🛑 滿載已接管</span>`;
+    else if (bus.collectingCountdown > 0) alertTag = `<span class="badge badge-collect">♻️ 收運中</span>`;
+    else if (bus.waitingRedLight) alertTag = `<span class="badge badge-redlight">🚦 紅燈停等</span>`;
+    else if (t.tz) alertTag = `<span class="badge ${t.tz.level === 2 ? "badge-heavy-jam" : "badge-jam"}">🚗 塞車 +${t.tz.delayMin}分</span>`;
 
     const currentProgress = t.isScheduled ? 0 : bus.progress;
     const stopRows = bus.stops.map((st, idx) => {
@@ -1403,25 +1344,24 @@
       const secOffset = (t.isScheduled ? bus.startsInSec : 0) + Math.round(segDiff * 140 + t.totalDelayMin * 60);
       const stopEta = new Date(Date.now() + secOffset * 1000).toTimeString().slice(0, 5);
       const isPassed = !t.isScheduled && idx < Math.floor(bus.progress);
-      return `<div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed #e2e8f0; font-size:12px; color:${isPassed ? "#94a3b8" : "#0f172a"};">
-        <span>${st.name}</span>
-        <b>${isPassed ? "已通過" : (bus.isRetired ? "已接管" : stopEta)}</b>
+      return `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 0; border-bottom:1px dashed #e2e8f0; color:${isPassed ? "#94a3b8" : "#0f172a"};">
+        <span class="stop-oneline-sm" style="flex:1; min-width:0; font-weight:700;">${st.name}</span>
+        <b style="font-size:12px; white-space:nowrap;">${isPassed ? "已通過" : (bus.isRetired ? "已接管" : stopEta)}</b>
       </div>`;
     }).join("");
 
     document.getElementById("detailContainer").innerHTML = `
       <div class="card">
         <div class="card-header">
-          <div>
-            <div style="font-size:11px; color:var(--muted); font-weight:700;">${CITIES[bus.city].name}・${bus.areaTag}（表定 ${t.departTimeStr} 發車）</div>
-            <div style="font-size:20px; font-weight:900;">${bus.id}</div>
-            <div style="font-size:12px; color:var(--muted);">${bus.name}</div>
+          <div style="min-width:0; flex:1;">
+            <div style="font-size:19px; font-weight:900;">${bus.id} <span style="font-size:12px; color:var(--primary);">[${CITIES[bus.city].name}・${bus.areaTag}]</span></div>
+            <div class="stop-oneline-sm" style="color:var(--muted);">${bus.name}（表定 ${t.departTimeStr} 發車）</div>
           </div>
           ${alertTag}
         </div>
 
         <div class="truck-visual">
-          <svg width="230" height="105" viewBox="0 0 230 105">
+          <svg width="210" height="92" viewBox="0 0 230 105">
             <rect x="18" y="16" width="132" height="62" rx="8" fill="#ffffff" stroke="#334155" stroke-width="3"/>
             <rect x="21" y="${19 + (56 * (1 - Math.min(bus.load, 100) / 100))}" width="126" height="${56 * (Math.min(bus.load, 100) / 100)}" rx="5" fill="${fillColor}" opacity="0.32"/>
             <text x="84" y="54" text-anchor="middle" font-size="24" font-weight="900" fill="#0f172a">${bus.load}%</text>
@@ -1431,21 +1371,20 @@
             <circle cx="122" cy="84" r="12" fill="#1e293b"/>
             <circle cx="180" cy="84" r="12" fill="#1e293b"/>
           </svg>
-          <div style="font-size:11px; color:var(--muted);">行駛途中載量固定；僅在到站停等倒垃圾結束時增加 2%~6%</div>
         </div>
 
         <div class="metrics-row">
-          <div class="metric-box"><div class="metric-val" style="color:${bus.incidentType === "fire" ? "#dc2626" : "#0f172a"};">🌡️ ${bus.temp.toFixed(1)}°C</div><div class="metric-lbl">車斗溫度（每 6 秒微幅更新）</div></div>
-          <div class="metric-box"><div class="metric-val" style="color:#0284c7;">${w.icon} ${w.outdoorTemp}°C</div><div class="metric-lbl">室外氣溫・${w.condition}</div></div>
-          <div class="metric-box"><div class="metric-val">🕒 ${t.departTimeStr}</div><div class="metric-lbl">本班次首站發車時間</div></div>
-          <div class="metric-box"><div class="metric-val" style="color:${t.tz ? "#dc2626" : "#0f766e"};">${bus.isRetired ? "已停駛" : (t.isScheduled ? "調度場待機" : (t.tz ? `${t.tz.speedKmh} km/h` : "42 km/h"))}</div><div class="metric-lbl">${t.tz ? `🚗 ${t.tz.name}` : "🟢 路況通行狀態"}</div></div>
+          <div class="metric-box"><div class="metric-val" style="color:${bus.incidentType === "fire" ? "#dc2626" : "#0f172a"};">🌡️ ${bus.temp.toFixed(1)}°C</div><div class="metric-lbl">車斗溫度</div></div>
+          <div class="metric-box"><div class="metric-val" style="color:#0284c7;">${w.icon} ${w.outdoorTemp}°C</div><div class="metric-lbl">室外氣溫</div></div>
+          <div class="metric-box"><div class="metric-val">🕒 ${t.departTimeStr}</div><div class="metric-lbl">首站發車</div></div>
+          <div class="metric-box"><div class="metric-val" style="color:${t.tz ? "#dc2626" : "#0f766e"};">${bus.isRetired ? "已停駛" : (t.isScheduled ? "待機中" : (t.tz ? `${t.tz.speedKmh} km/h` : "42 km/h"))}</div><div class="metric-lbl">${t.tz ? t.tz.name : "通行順暢"}</div></div>
         </div>
 
-        <button class="btn-primary" onclick="selectBusAndOpenMap('${bus.id}')">🗺️ 切換至真實地圖追蹤此車</button>
+        <button class="btn-primary" onclick="selectBusAndOpenMap('${bus.id}')">🗺️ 切換至真實地圖追蹤</button>
       </div>
 
       <div class="card">
-        <div style="font-size:13px; font-weight:800; margin-bottom:6px;">📋 本班次各站動態預估時刻表（錯峰到站）</div>
+        <div style="font-size:13px; font-weight:800; margin-bottom:4px;">📋 各站動態預估時刻表</div>
         ${stopRows}
       </div>
     `;
@@ -1472,7 +1411,7 @@
 
     TRAFFIC_ZONES.filter(tz => tz.city === state.currentCity && tz.level > 0).forEach(tz => {
       L.polyline(tz.coords, { color: tz.level === 2 ? "#ef4444" : "#f59e0b", weight: 10, opacity: 0.55, lineCap: "round" })
-        .bindTooltip(`🚗 ${tz.name}（時速 ${tz.speedKmh} km/h）`).addTo(trafficLayerGroup);
+        .bindTooltip(`🚗 ${tz.name}（${tz.speedKmh} km/h）`).addTo(trafficLayerGroup);
     });
 
     TRAFFIC_LIGHTS.filter(tl => tl.city === state.currentCity).forEach(tl => {
@@ -1537,7 +1476,7 @@
       }
 
       const truckBg = bus.isRetired ? "#64748b" : (t.isScheduled ? "#4f46e5" : ((bus.load >= 100 || bus.incidentType) ? "#dc2626" : (bus.collectingCountdown > 0 ? "#16a34a" : (t.tz ? "#d97706" : bus.color))));
-      const statusTxt = bus.isRetired ? "⏹️已停駛" : (t.isScheduled ? `⏳${t.departTimeStr}發車` : (bus.incidentType === "fire" ? "🔥失火" : (bus.incidentType === "crash" ? "💥車禍" : (bus.collectingCountdown > 0 ? "♻️收運中" : (bus.waitingRedLight ? "🚦紅燈" : (t.tz ? "🚗塞車" : `${bus.load}%`))))));
+      const statusTxt = bus.isRetired ? "⏹️停駛" : (t.isScheduled ? `⏳${t.departTimeStr}` : (bus.incidentType === "fire" ? "🔥失火" : (bus.incidentType === "crash" ? "💥車禍" : (bus.collectingCountdown > 0 ? "♻️收運" : (bus.waitingRedLight ? "🚦紅燈" : (t.tz ? "🚗塞車" : `${bus.load}%`))))));
       const truckIcon = L.divIcon({
         className: "",
         html: `<div style="background:${truckBg}; color:#fff; border:2px solid #fff; border-radius:999px; padding:3px 8px; font-size:11px; font-weight:800; white-space:nowrap;">🚛 ${bus.id} ${statusTxt}</div>`,
@@ -1549,7 +1488,6 @@
   }
 
   function renderMapPage() {
-    renderWeatherAndTrafficBanners();
     const cityRoutes = ROUTES.filter(b => b.city === state.currentCity);
     const pills = document.getElementById("mapBusPills");
     pills.innerHTML = cityRoutes.map(bus => {
@@ -1563,8 +1501,8 @@
     const loadColor = (selectedBus.load >= 100 || selectedBus.incidentType || selectedBus.isRetired) ? "#dc2626" : (selectedBus.load >= 85 ? "#f59e0b" : "#0f766e");
 
     document.getElementById("mapModeLabel").textContent = state.showAllVehicles
-      ? `${CITIES[state.currentCity].name}全部 ${cityRoutes.length} 條路線總覽`
-      : `${selectedBus.id}（${selectedBus.areaTag}・${selectedBus.stops.length} 站）`;
+      ? `${CITIES[state.currentCity].name}全路線總覽（${w.icon}${w.outdoorTemp}°C）`
+      : `${selectedBus.id}（${w.icon}${w.outdoorTemp}°C）`;
 
     if (leafletMap) setTimeout(() => leafletMap.invalidateSize(), 50);
     updateRealMapMarkers();
@@ -1573,39 +1511,43 @@
     const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${t.curLat.toFixed(5)},${t.curLng.toFixed(5)}`;
     const appleMapsUrl = `https://maps.apple.com/?ll=${t.curLat.toFixed(5)},${t.curLng.toFixed(5)}&q=${encodeURIComponent(selectedBus.id + " 智慧垃圾車")}`;
 
-    let statusPill = `<span class="badge badge-ok">沿道路順暢行駛</span>`;
-    if (selectedBus.isRetired) statusPill = `<span class="badge badge-retired">⏹️ 已停駛／已派車接管</span>`;
-    else if (t.isScheduled) statusPill = `<span class="badge badge-scheduled">⏳ 待發車（${t.departTimeStr} 出發）</span>`;
-    else if (selectedBus.incidentType === "fire") statusPill = `<span class="badge badge-danger">🔥 失火停駛・已派車接管</span>`;
-    else if (selectedBus.incidentType === "crash") statusPill = `<span class="badge badge-danger">💥 車禍停駛・已派車接管</span>`;
-    else if (selectedBus.collectingCountdown > 0) statusPill = `<span class="badge badge-collect">♻️ 到站收垃圾（${selectedBus.collectingCountdown}s 後增容）</span>`;
-    else if (selectedBus.waitingRedLight) statusPill = `<span class="badge badge-redlight">🚦 紅燈停等中</span>`;
-    else if (t.tz) statusPill = `<span class="badge ${t.tz.level === 2 ? "badge-heavy-jam" : "badge-jam"}">🚗 ${t.tz.level === 2 ? "嚴重塞車" : "車多緩行"} +${t.tz.delayMin}分</span>`;
+    let statusPill = `<span class="badge badge-ok">順暢行駛</span>`;
+    if (selectedBus.isRetired) statusPill = `<span class="badge badge-retired">⏹️ 已停駛</span>`;
+    else if (t.isScheduled) statusPill = `<span class="badge badge-scheduled">⏳ ${t.departTimeStr} 發車</span>`;
+    else if (selectedBus.incidentType === "fire") statusPill = `<span class="badge badge-danger">🔥 失火已接管</span>`;
+    else if (selectedBus.incidentType === "crash") statusPill = `<span class="badge badge-danger">💥 車禍已接管</span>`;
+    else if (selectedBus.collectingCountdown > 0) statusPill = `<span class="badge badge-collect">♻️ 收運中 ${selectedBus.collectingCountdown}s</span>`;
+    else if (selectedBus.waitingRedLight) statusPill = `<span class="badge badge-redlight">🚦 紅燈停等</span>`;
+    else if (t.tz) statusPill = `<span class="badge ${t.tz.level === 2 ? "badge-heavy-jam" : "badge-jam"}">🚗 塞車 +${t.tz.delayMin}分</span>`;
+
+    const mapNextHeadline = selectedBus.isRetired
+      ? `任務已由接管車接續`
+      : (t.isScheduled
+        ? `首站：${selectedBus.stops[0].name}`
+        : (selectedBus.collectingCountdown > 0
+          ? `停靠收運：${t.nextStop.name}`
+          : `下一站（${t.nextStopIdx + 1}/${selectedBus.stops.length}）：${t.nextStop.name}`));
 
     document.getElementById("mapInfoCard").innerHTML = `
       <div class="card" style="margin-bottom:0;">
         <div class="card-header">
           <div>
             <span style="font-size:15px; font-weight:900;">${selectedBus.id}</span>
-            <span style="font-size:12px; color:var(--muted); margin-left:6px;">發車 ${t.departTimeStr}・車斗 ${selectedBus.temp.toFixed(1)}°C（室外 ${w.outdoorTemp}°C）</span>
+            <span style="font-size:12px; color:var(--muted); margin-left:6px;">載量 <b>${selectedBus.load}%</b>・車斗 <b>${selectedBus.temp.toFixed(1)}°C</b></span>
           </div>
           ${statusPill}
         </div>
-        <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted);">
-          <span>目前車斗載量：<b>${selectedBus.load}%</b>（僅到站增加）</span>
-          <span style="color:var(--primary); font-weight:700; cursor:pointer;" onclick="selectBusAndOpenDetail('${selectedBus.id}')">展開時刻表與車斗圖 ＞</span>
-        </div>
         <div class="load-bar-bg"><div class="load-bar-fill" style="width:${Math.min(selectedBus.load, 100)}%; background:${loadColor};"></div></div>
         <div class="next-stop-box ${t.isScheduled ? "scheduled" : (selectedBus.collectingCountdown > 0 ? "collecting" : (t.tz ? "jammed" : ""))}">
-          <div class="next-stop-title">${selectedBus.isRetired ? `已交由接管車接續（${t.nextStop.name}）` : (t.isScheduled ? `首站待發：${selectedBus.stops[0].name}` : (selectedBus.collectingCountdown > 0 ? `停靠收垃圾：${t.nextStop.name}` : `下一站（第 ${t.nextStopIdx + 1}/${selectedBus.stops.length} 站）：${t.nextStop.name}`))}</div>
+          <div class="next-stop-title stop-oneline">${mapNextHeadline}</div>
           <div class="next-stop-meta">
-            <span>${t.isScheduled ? `表定發車：<b>${t.departTimeStr}</b>` : `預計抵達：<b>${t.etaStr}</b>`}</span>
-            <span>${selectedBus.isRetired ? "已停駛" : (t.isScheduled ? `距離發車倒數 <b>${formatCountdown(t.remainSecToNext)}</b>` : (selectedBus.collectingCountdown > 0 ? `收運中 ${selectedBus.collectingCountdown} 秒` : `剩 <b>${formatCountdown(t.remainSecToNext)}</b>（${t.remainMetersToNext}m）`))}</span>
+            <span>${t.isScheduled ? `發車 <b>${t.departTimeStr}</b>` : `預計 <b>${t.etaStr}</b> 抵`}</span>
+            <span class="eta-highlight">${selectedBus.isRetired ? "已停駛" : (t.isScheduled ? `倒數 ${formatCountdown(t.remainSecToNext)}` : (selectedBus.collectingCountdown > 0 ? "倒垃圾中" : `剩 ${formatCountdown(t.remainSecToNext)}`))}</span>
           </div>
         </div>
         <div class="ext-maps">
-          <a class="btn-ext" href="${gmapsUrl}" target="_blank" rel="noopener">📍 在 Google Maps 開啟真實街景</a>
-          <a class="btn-ext" href="${appleMapsUrl}" target="_blank" rel="noopener">🍎 在 Apple 地圖開啟</a>
+          <a class="btn-ext" href="${gmapsUrl}" target="_blank" rel="noopener">📍 Google Maps 街景</a>
+          <a class="btn-ext" href="${appleMapsUrl}" target="_blank" rel="noopener">🍎 Apple 地圖</a>
         </div>
       </div>
     `;
@@ -1650,7 +1592,7 @@
   }
 
   function useRealGPS() {
-    if (!navigator.geolocation) { alert("此裝置瀏覽器不支援 GPS 定位，請直接輸入大概位置查詢。"); return; }
+    if (!navigator.geolocation) { alert("不支援 GPS 定位，請直接輸入區名查詢。"); return; }
     navigator.geolocation.getCurrentPosition(pos => {
       const { latitude: lat, longitude: lng } = pos.coords;
       let closestCity = "kaohsiung", minD = Infinity;
@@ -1658,15 +1600,15 @@
         const d = calcGeoMeters(lat, lng, CITIES[k].center[0], CITIES[k].center[1]);
         if (d < minD) { minD = d; closestCity = k; }
       });
-      state.userPos = { name: `手機即時 GPS (${lat.toFixed(4)}, ${lng.toFixed(4)})`, lat, lng };
+      state.userPos = { name: `GPS 定位 (${lat.toFixed(3)}, ${lng.toFixed(3)})`, lat, lng };
       switchCity(closestCity, true);
-    }, () => alert("未取得定位權限，可直接在上方搜尋欄輸入縣市或地標。"));
+    }, () => alert("未取得定位權限，請直接輸入區名或地標。"));
   }
 
   function toggleLayout() { document.getElementById("appShell").classList.toggle("tablet-wide"); if (leafletMap) setTimeout(() => leafletMap.invalidateSize(), 260); }
   function toggleDemo() { document.getElementById("demoDrawer").classList.toggle("open"); document.getElementById("btnDemoToggle").classList.toggle("active"); }
-  function toggleRunning() { state.running = !state.running; document.getElementById("btnRun").textContent = state.running ? "⏸️ 暫停／繼續行駛" : "▶️ 已暫停（點此繼續）"; }
-  function toggleSpeed() { state.speedMultiplier = state.speedMultiplier === 1 ? 4 : 1; document.getElementById("btnSpeed").textContent = `⚡ 速度：${state.speedMultiplier}x（點此切換）`; }
+  function toggleRunning() { state.running = !state.running; document.getElementById("btnRun").textContent = state.running ? "⏸️ 暫停／繼續" : "▶️ 已暫停（繼續）"; }
+  function toggleSpeed() { state.speedMultiplier = state.speedMultiplier === 1 ? 4 : 1; document.getElementById("btnSpeed").textContent = `⚡ 速度：${state.speedMultiplier}x（切換）`; }
   function cycleWeather() { state.weatherIdx = (state.weatherIdx + 1) % WEATHER_PRESETS.length; renderAll(); }
   function forceAllRedLights() { state.tickCount += 8; renderAll(); }
 
@@ -1674,7 +1616,7 @@
     state.rushHourMode = !state.rushHourMode;
     const btn = document.getElementById("btnRushHour");
     btn.classList.toggle("warn", state.rushHourMode);
-    btn.textContent = state.rushHourMode ? "🚗 尖峰塞車潮：開啟中（點此解除）" : "🚗 模擬尖峰塞車潮";
+    btn.textContent = state.rushHourMode ? "🚗 尖峰塞車：開啟中" : "🚗 模擬尖峰塞車";
     TRAFFIC_ZONES.forEach((tz, idx) => {
       tz.level = state.rushHourMode ? (idx % 2 === 0 ? 2 : 1) : (idx % 3 === 0 ? 2 : 1);
       tz.speedKmh = tz.level === 2 ? 14 : 23;
