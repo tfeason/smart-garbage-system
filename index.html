@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>智慧垃圾清理系統 - 第三組互動原型 v12.3</title>
+  <title>智慧垃圾清理系統 - 第三組互動原型 v12.4</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
@@ -41,8 +41,8 @@
       position: relative;
       box-shadow: 0 0 30px rgba(0,0,0,0.15);
       transition: max-width 0.25s ease;
+      overflow-x: hidden;
     }
-    /* 平板橫向或開啟寬版時自動放大容器與地圖 */
     @media (min-width: 768px) {
       .app-shell { max-width: 820px; }
       .bottom-nav { max-width: 820px !important; }
@@ -84,7 +84,69 @@
       position: sticky;
       top: 0;
       z-index: 1000;
+      transition: background 0.3s ease;
     }
+    /* 節日主題頂部配色 */
+    .app-shell.theme-xmas .topbar {
+      background: linear-gradient(135deg, #991b1b, #15803d);
+    }
+    .app-shell.theme-midautumn .topbar {
+      background: linear-gradient(135deg, #1e1b4b, #4338ca);
+    }
+    .app-shell.theme-cny .topbar {
+      background: linear-gradient(135deg, #b91c1c, #d97706);
+    }
+
+    /* 節日全螢幕飄落特效層（不擋滑鼠與平板觸控） */
+    .holiday-fx-layer {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 960px;
+      height: 100vh;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1200;
+    }
+    .fx-particle {
+      position: absolute;
+      top: -32px;
+      user-select: none;
+      animation: fxFall linear infinite;
+    }
+    @keyframes fxFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 0.95; }
+      85% { opacity: 0.9; }
+      100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* 中秋小兔子跟車跳躍動畫 */
+    @keyframes bunnyHop {
+      0%, 100% { transform: translateY(0px); }
+      45% { transform: translateY(-13px); }
+    }
+    .bunny-hop-group {
+      animation: bunnyHop 0.72s ease-in-out infinite;
+    }
+
+    .holiday-banner {
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: var(--shadow);
+    }
+    .holiday-banner.xmas { background: #fef2f2; border: 1.5px solid #fca5a5; color: #991b1b; }
+    .holiday-banner.midautumn { background: #eef2ff; border: 1.5px solid #a5b4fc; color: #312e81; }
+    .holiday-banner.cny { background: #fffbeb; border: 1.5px solid #fcd34d; color: #92400e; }
+
     .brand-group { display: flex; align-items: center; gap: 9px; cursor: pointer; }
     .brand-logo {
       width: 36px;
@@ -506,13 +568,15 @@
   </style>
 </head>
 <body>
+<div class="holiday-fx-layer" id="holidayFxLayer"></div>
+
 <div class="app-shell" id="appShell">
   <div class="topbar">
     <div class="brand-group" onclick="cycleLogoStyle()" title="點此切換標誌樣式">
       <div class="brand-logo" id="brandLogoBox" aria-hidden="true"></div>
       <div>
-        <div class="topbar-title">智慧垃圾清理系統</div>
-        <div class="topbar-sub" id="topbarSub">v12.3｜點左上標誌可切換 A/B/C 款式</div>
+        <div class="topbar-title" id="topbarTitle">智慧垃圾清理系統</div>
+        <div class="topbar-sub" id="topbarSub">v12.4｜點「🎛️ 演示」可切換節日彩蛋</div>
       </div>
     </div>
     <div class="topbar-actions">
@@ -522,7 +586,14 @@
   </div>
 
   <div class="demo-drawer" id="demoDrawer">
-    <div class="demo-group-lbl">🎨 代表標誌樣式即時切換（預覽比較）</div>
+    <div class="demo-group-lbl">🎉 節日彩蛋模式（即時視覺與車輛特效）</div>
+    <div class="demo-grid" style="grid-template-columns: repeat(4, 1fr);">
+      <button class="btn-demo on" id="btnHolidayNone" onclick="setHolidayMode('none')">日常模式</button>
+      <button class="btn-demo" id="btnHolidayXmas" onclick="setHolidayMode('xmas')">🎄 聖誕雪橇</button>
+      <button class="btn-demo" id="btnHolidayMidautumn" onclick="setHolidayMode('midautumn')">🌕 中秋跳兔</button>
+      <button class="btn-demo" id="btnHolidayCny" onclick="setHolidayMode('cny')">🧧 過年紅包雨</button>
+    </div>
+    <div class="demo-group-lbl">🎨 代表標誌樣式切換</div>
     <div class="demo-grid" style="grid-template-columns: repeat(3, 1fr);">
       <button class="btn-demo on" id="btnLogoA" onclick="setLogoStyle('A')">A. 定位＋打勾</button>
       <button class="btn-demo" id="btnLogoB" onclick="setLogoStyle('B')">B. 智慧垃圾車</button>
@@ -550,6 +621,7 @@
 
   <div class="content">
     <div class="page active" id="page-home">
+      <div id="holidayBannerBox"></div>
       <div id="bookingStatusBanner"></div>
 
       <div class="search-hub">
@@ -664,7 +736,6 @@
     if (!LOGO_SVGS[key]) return;
     currentLogoKey = key;
     document.getElementById("brandLogoBox").innerHTML = LOGO_SVGS[key].svg;
-    document.getElementById("topbarSub").textContent = `v12.3｜目前標誌：${LOGO_SVGS[key].name}（點擊切換）`;
     ["A", "B", "C"].forEach(k => {
       const btn = document.getElementById(`btnLogo${k}`);
       if (btn) btn.classList.toggle("on", k === key);
@@ -962,6 +1033,7 @@
     bookedBusId: null,
     loadingBusId: null,
     bookingMessage: "",
+    holidayMode: "none",
     userPos: { name: "高雄燕巢・高科大周邊", lat: 22.7988, lng: 120.3748 },
     weatherIdx: 0,
     filterMode: "all",
@@ -973,6 +1045,141 @@
     areaSearchSummary: "",
     tickCount: 0
   };
+
+  function setHolidayMode(mode) {
+    state.holidayMode = mode;
+    const shell = document.getElementById("appShell");
+    shell.classList.remove("theme-xmas", "theme-midautumn", "theme-cny");
+    if (mode !== "none") shell.classList.add(`theme-${mode}`);
+
+    const mapBtn = {
+      none: "btnHolidayNone",
+      xmas: "btnHolidayXmas",
+      midautumn: "btnHolidayMidautumn",
+      cny: "btnHolidayCny"
+    };
+    Object.keys(mapBtn).forEach(k => {
+      const btn = document.getElementById(mapBtn[k]);
+      if (btn) btn.classList.toggle("on", k === mode);
+    });
+
+    const titleEl = document.getElementById("topbarTitle");
+    if (mode === "xmas") titleEl.textContent = "🎅 智慧垃圾清理系統・聖誕特輯";
+    else if (mode === "midautumn") titleEl.textContent = "🌕 智慧垃圾清理系統・中秋月圓";
+    else if (mode === "cny") titleEl.textContent = "🧧 智慧垃圾清理系統・新春清運";
+    else titleEl.textContent = "智慧垃圾清理系統";
+
+    spawnHolidayParticles(mode);
+    renderAll();
+  }
+
+  function spawnHolidayParticles(mode) {
+    const layer = document.getElementById("holidayFxLayer");
+    if (!layer) return;
+    layer.innerHTML = "";
+    if (mode !== "xmas" && mode !== "cny") return;
+
+    const count = mode === "xmas" ? 26 : 22;
+    for (let i = 0; i < count; i++) {
+      const item = document.createElement("div");
+      item.className = "fx-particle";
+      item.textContent = mode === "xmas" ? (i % 3 === 0 ? "❄️" : "❅") : (i % 4 === 0 ? "🧧" : "🧧");
+      item.style.left = `${Math.random() * 96}%`;
+      item.style.fontSize = mode === "xmas" ? `${13 + Math.random() * 11}px` : `${18 + Math.random() * 9}px`;
+      item.style.animationDuration = `${4.2 + Math.random() * 4.5}s`;
+      item.style.animationDelay = `${-Math.random() * 6}s`;
+      if (mode === "xmas") item.style.color = "#ffffff";
+      layer.appendChild(item);
+    }
+  }
+
+  function renderHolidayBanner() {
+    const el = document.getElementById("holidayBannerBox");
+    if (!el) return;
+    if (state.holidayMode === "xmas") {
+      el.innerHTML = `<div class="holiday-banner xmas"><span>🎄 聖誕彩蛋啟動：飄雪特效中・詳情頁已變身聖誕老人拉雪橇！</span><button class="btn-sm" onclick="switchTab('detail')">看雪橇</button></div>`;
+    } else if (state.holidayMode === "midautumn") {
+      el.innerHTML = `<div class="holiday-banner midautumn"><span>🌕 中秋彩蛋啟動：烤肉炭灰請先澆熄冷卻・詳情頁有小兔子跟車跳躍！</span><button class="btn-sm" onclick="switchTab('detail')">看跳兔</button></div>`;
+    } else if (state.holidayMode === "cny") {
+      el.innerHTML = `<div class="holiday-banner cny"><span>🧧 農曆過年彩蛋啟動：新春紅包雨祝您馬到成功・年終大掃除請做好分類！</span><button class="btn-sm" onclick="setHolidayMode('none')">關閉</button></div>`;
+    } else {
+      el.innerHTML = "";
+    }
+  }
+
+  function buildVehicleIllustrationSvg(bus, fillColor) {
+    const pct = Math.min(bus.load, 100);
+    if (state.holidayMode === "xmas") {
+      const sledFillH = 38 * (pct / 100);
+      const sledFillY = 42 + (38 - sledFillH);
+      return `
+        <svg width="265" height="104" viewBox="0 0 280 110">
+          <!-- 雪橇貨斗與容量水位 -->
+          <path d="M22 40 H126 V74 Q126 82 116 82 H32 Q22 82 22 74 Z" fill="#ffffff" stroke="#b91c1c" stroke-width="3"/>
+          <rect x="25" y="${sledFillY}" width="98" height="${sledFillH}" rx="4" fill="${fillColor}" opacity="0.36"/>
+          <text x="74" y="67" text-anchor="middle" font-size="22" font-weight="900" fill="#991b1b">${bus.load}%</text>
+          <!-- 雪橇滑軌 -->
+          <path d="M12 90 H134 Q146 90 148 80" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+          <!-- 聖誕老公公 -->
+          <circle cx="112" cy="27" r="9" fill="#fed7aa" stroke="#991b1b" stroke-width="2"/>
+          <path d="M103 24 L112 11 L121 24 Z" fill="#dc2626"/>
+          <circle cx="112" cy="10" r="3" fill="#ffffff"/>
+          <path d="M104 31 Q112 39 120 31" fill="#ffffff"/>
+          <!-- 韁繩 -->
+          <line x1="126" y1="54" x2="184" y2="56" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="4 3"/>
+          <!-- 馴鹿 -->
+          <rect x="184" y="48" width="44" height="22" rx="9" fill="#92400e"/>
+          <circle cx="232" cy="40" r="11" fill="#92400e"/>
+          <circle cx="243" cy="41" r="4" fill="#ef4444"/>
+          <path d="M228 29 L223 17 M225 22 L219 20 M235 29 L240 17 M238 22 L244 20" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="192" y1="70" x2="188" y2="90" stroke="#78350f" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="220" y1="70" x2="225" y2="90" stroke="#78350f" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+        <div style="font-size:11px; color:#991b1b; font-weight:800;">🎅 聖誕老人拉雪橇清運中・雪橇貨斗容量即時同步</div>
+      `;
+    }
+
+    if (state.holidayMode === "midautumn") {
+      return `
+        <svg width="265" height="104" viewBox="0 0 280 110">
+          <!-- 中秋滿月背景 -->
+          <circle cx="246" cy="24" r="16" fill="#fef08a" opacity="0.85"/>
+          <!-- 跟車跳躍小兔子 -->
+          <g class="bunny-hop-group">
+            <ellipse cx="26" cy="44" rx="4" ry="12" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+            <ellipse cx="35" cy="44" rx="4" ry="12" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+            <circle cx="31" cy="60" r="11" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+            <ellipse cx="28" cy="76" rx="12" ry="10" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+            <circle cx="16" cy="77" r="4" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+            <circle cx="35" cy="58" r="2" fill="#dc2626"/>
+          </g>
+          <!-- 智慧垃圾車 -->
+          <rect x="58" y="18" width="132" height="62" rx="8" fill="#ffffff" stroke="#334155" stroke-width="3"/>
+          <rect x="61" y="${21 + (56 * (1 - pct / 100))}" width="126" height="${56 * (pct / 100)}" rx="5" fill="${fillColor}" opacity="0.32"/>
+          <text x="124" y="56" text-anchor="middle" font-size="24" font-weight="900" fill="#0f172a">${bus.load}%</text>
+          <path d="M194 34 H228 L242 54 V80 H194 Z" fill="#e2e8f0" stroke="#334155" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="204" y="40" width="22" height="14" rx="2" fill="#bae6fd" stroke="#334155" stroke-width="2"/>
+          <circle cx="92" cy="86" r="12" fill="#1e293b"/>
+          <circle cx="162" cy="86" r="12" fill="#1e293b"/>
+          <circle cx="220" cy="86" r="12" fill="#1e293b"/>
+        </svg>
+        <div style="font-size:11px; color:#312e81; font-weight:800;">🌕 中秋月兔護送清運・車斗載量與炭灰溫控監測中</div>
+      `;
+    }
+
+    return `
+      <svg width="210" height="92" viewBox="0 0 230 105">
+        <rect x="18" y="16" width="132" height="62" rx="8" fill="#ffffff" stroke="#334155" stroke-width="3"/>
+        <rect x="21" y="${19 + (56 * (1 - pct / 100))}" width="126" height="${56 * (pct / 100)}" rx="5" fill="${fillColor}" opacity="0.32"/>
+        <text x="84" y="54" text-anchor="middle" font-size="24" font-weight="900" fill="#0f172a">${bus.load}%</text>
+        <path d="M154 32 H188 L202 52 V78 H154 Z" fill="#e2e8f0" stroke="#334155" stroke-width="3" stroke-linejoin="round"/>
+        <rect x="164" y="38" width="22" height="14" rx="2" fill="#bae6fd" stroke="#334155" stroke-width="2"/>
+        <circle cx="52" cy="84" r="12" fill="#1e293b"/>
+        <circle cx="122" cy="84" r="12" fill="#1e293b"/>
+        <circle cx="180" cy="84" r="12" fill="#1e293b"/>
+      </svg>
+    `;
+  }
 
   function bookVehicleWithLoading(busId) {
     if (state.loadingBusId) return;
@@ -1385,6 +1592,7 @@
   }
 
   function renderHome() {
+    renderHolidayBanner();
     renderBookingBanner();
     renderWeatherAndTrafficBanners();
     document.getElementById("areaSearchResultBox").innerHTML = state.areaSearchSummary;
@@ -1445,6 +1653,7 @@
             : (t.isFinished ? `終點：${t.nextStop.name}` : `下一站（${t.nextStopIdx + 1}/${bus.stops.length}）：${t.nextStop.name}`)));
 
       const bookBtnLabel = isLoading ? "載入中..." : (isBooked ? "★ 已預約" : "📍 預約鎖定");
+      const detailBtnLabel = state.holidayMode === "xmas" ? "🎅 雪橇容量" : (state.holidayMode === "midautumn" ? "🐇 載量時刻" : "🚛 載量時刻");
 
       return `
         <div class="card bus-card ${isSelected ? "selected" : ""}">
@@ -1473,7 +1682,7 @@
 
           <div class="card-quick-actions">
             <button class="btn-quick ${isBooked ? "booked" : ""}" onclick="bookVehicleWithLoading('${bus.id}')">${bookBtnLabel}</button>
-            <button class="btn-quick" onclick="selectBusAndOpenDetail('${bus.id}')">🚛 載量時刻</button>
+            <button class="btn-quick" onclick="selectBusAndOpenDetail('${bus.id}')">${detailBtnLabel}</button>
             <button class="btn-quick primary" onclick="selectBusAndOpenMap('${bus.id}')">🗺️ 地圖追蹤</button>
           </div>
         </div>
@@ -1526,16 +1735,7 @@
         </div>
 
         <div class="truck-visual">
-          <svg width="210" height="92" viewBox="0 0 230 105">
-            <rect x="18" y="16" width="132" height="62" rx="8" fill="#ffffff" stroke="#334155" stroke-width="3"/>
-            <rect x="21" y="${19 + (56 * (1 - Math.min(bus.load, 100) / 100))}" width="126" height="${56 * (Math.min(bus.load, 100) / 100)}" rx="5" fill="${fillColor}" opacity="0.32"/>
-            <text x="84" y="54" text-anchor="middle" font-size="24" font-weight="900" fill="#0f172a">${bus.load}%</text>
-            <path d="M154 32 H188 L202 52 V78 H154 Z" fill="#e2e8f0" stroke="#334155" stroke-width="3" stroke-linejoin="round"/>
-            <rect x="164" y="38" width="22" height="14" rx="2" fill="#bae6fd" stroke="#334155" stroke-width="2"/>
-            <circle cx="52" cy="84" r="12" fill="#1e293b"/>
-            <circle cx="122" cy="84" r="12" fill="#1e293b"/>
-            <circle cx="180" cy="84" r="12" fill="#1e293b"/>
-          </svg>
+          ${buildVehicleIllustrationSvg(bus, fillColor)}
         </div>
 
         <div class="metrics-row">
@@ -1642,9 +1842,10 @@
 
       const truckBg = bus.isRetired ? "#64748b" : (t.isScheduled ? "#4f46e5" : ((bus.load >= 100 || bus.incidentType) ? "#dc2626" : (bus.collectingCountdown > 0 ? "#16a34a" : (t.tz ? "#d97706" : bus.color))));
       const statusTxt = bus.isRetired ? "⏹️停駛" : (t.isScheduled ? `⏳${t.departTimeStr}` : (bus.incidentType === "fire" ? "🔥失火" : (bus.incidentType === "crash" ? "💥車禍" : (bus.collectingCountdown > 0 ? "♻️收運" : (bus.waitingRedLight ? "🚦紅燈" : (t.tz ? "🚗塞車" : `${bus.load}%`))))));
+      const vehicleEmoji = state.holidayMode === "xmas" ? "🎅" : (state.holidayMode === "midautumn" ? "🐇🚛" : (state.holidayMode === "cny" ? "🧧🚛" : "🚛"));
       const truckIcon = L.divIcon({
         className: "",
-        html: `<div style="background:${truckBg}; color:#fff; border:2px solid #fff; border-radius:999px; padding:3px 8px; font-size:11px; font-weight:800; white-space:nowrap;">🚛 ${bus.id} ${statusTxt}</div>`,
+        html: `<div style="background:${truckBg}; color:#fff; border:2px solid #fff; border-radius:999px; padding:3px 8px; font-size:11px; font-weight:800; white-space:nowrap;">${vehicleEmoji} ${bus.id} ${statusTxt}</div>`,
         iconAnchor: [52, 14]
       });
       const marker = L.marker([t.curLat, t.curLng], { icon: truckIcon }).addTo(vehicleLayerGroup);
