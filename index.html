@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>智慧垃圾清理系統 - 第三組互動原型 v12.4</title>
+  <title>智慧垃圾清理系統 - 第三組互動原型 v12.5</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
@@ -86,7 +86,6 @@
       z-index: 1000;
       transition: background 0.3s ease;
     }
-    /* 節日主題頂部配色 */
     .app-shell.theme-xmas .topbar {
       background: linear-gradient(135deg, #991b1b, #15803d);
     }
@@ -97,7 +96,7 @@
       background: linear-gradient(135deg, #b91c1c, #d97706);
     }
 
-    /* 節日全螢幕飄落特效層（不擋滑鼠與平板觸控） */
+    /* 高質感微幅飄落特效層（不擋觸控與視覺閱讀） */
     .holiday-fx-layer {
       position: fixed;
       top: 0;
@@ -112,17 +111,19 @@
     }
     .fx-particle {
       position: absolute;
-      top: -32px;
+      top: -28px;
       user-select: none;
-      animation: fxFall linear infinite;
+      will-change: transform, opacity;
+      animation: fxGentleFall ease-in-out infinite;
     }
-    @keyframes fxFall {
-      0% { transform: translateY(-20px) rotate(0deg); opacity: 0.95; }
-      85% { opacity: 0.9; }
-      100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+    @keyframes fxGentleFall {
+      0% { transform: translate3d(0, -16px, 0) rotate(0deg); opacity: 0; }
+      15% { opacity: var(--fx-opacity, 0.65); }
+      50% { transform: translate3d(var(--fx-sway, 16px), 50vh, 0) rotate(140deg); }
+      85% { opacity: var(--fx-opacity, 0.65); }
+      100% { transform: translate3d(calc(var(--fx-sway, 16px) * -0.6), 104vh, 0) rotate(280deg); opacity: 0; }
     }
 
-    /* 中秋小兔子跟車跳躍動畫 */
     @keyframes bunnyHop {
       0%, 100% { transform: translateY(0px); }
       45% { transform: translateY(-13px); }
@@ -576,7 +577,7 @@
       <div class="brand-logo" id="brandLogoBox" aria-hidden="true"></div>
       <div>
         <div class="topbar-title" id="topbarTitle">智慧垃圾清理系統</div>
-        <div class="topbar-sub" id="topbarSub">v12.4｜點「🎛️ 演示」可切換節日彩蛋</div>
+        <div class="topbar-sub" id="topbarSub">v12.5｜全台 22 縣市各 3+ 路線（共 66 班次）</div>
       </div>
     </div>
     <div class="topbar-actions">
@@ -586,7 +587,7 @@
   </div>
 
   <div class="demo-drawer" id="demoDrawer">
-    <div class="demo-group-lbl">🎉 節日彩蛋模式（即時視覺與車輛特效）</div>
+    <div class="demo-group-lbl">🎉 節日彩蛋模式（細緻輕量特效）</div>
     <div class="demo-grid" style="grid-template-columns: repeat(4, 1fr);">
       <button class="btn-demo on" id="btnHolidayNone" onclick="setHolidayMode('none')">日常模式</button>
       <button class="btn-demo" id="btnHolidayXmas" onclick="setHolidayMode('xmas')">🎄 聖誕雪橇</button>
@@ -749,24 +750,24 @@
   }
 
   const CITIES = {
-    taipei:     { name: "台北市", region: "north", districtLabel: "信義・大安・士林區", center: [25.0480, 121.5450], zoom: 13 },
-    newtaipei:  { name: "新北市", region: "north", districtLabel: "板橋・新莊・中和區", center: [25.0145, 121.4650], zoom: 13 },
-    keelung:    { name: "基隆市", region: "north", districtLabel: "仁愛・中正・信義區", center: [25.1315, 121.7420], zoom: 14 },
-    taoyuan:    { name: "桃園市", region: "north", districtLabel: "桃園・中壢・平鎮區", center: [24.9850, 121.2650], zoom: 13 },
+    taipei:     { name: "台北市", region: "north", districtLabel: "信義・士林・大安區", center: [25.0480, 121.5450], zoom: 13 },
+    newtaipei:  { name: "新北市", region: "north", districtLabel: "板橋・新莊・三重區", center: [25.0250, 121.4650], zoom: 13 },
+    keelung:    { name: "基隆市", region: "north", districtLabel: "仁愛・中正・安樂區", center: [25.1315, 121.7420], zoom: 14 },
+    taoyuan:    { name: "桃園市", region: "north", districtLabel: "桃園・中壢・八德區", center: [24.9850, 121.2650], zoom: 13 },
     hsinchu_c:  { name: "新竹市", region: "north", districtLabel: "東區・北區・香山區", center: [24.8035, 120.9715], zoom: 13 },
-    hsinchu_co: { name: "新竹縣", region: "north", districtLabel: "竹北・湖口・竹東鎮", center: [24.8320, 121.0150], zoom: 13 },
+    hsinchu_co: { name: "新竹縣", region: "north", districtLabel: "竹北・竹東・湖口鄉", center: [24.8320, 121.0150], zoom: 13 },
 
-    taichung:   { name: "台中市", region: "central", districtLabel: "西屯・北屯・北區", center: [24.1680, 120.6650], zoom: 13 },
+    taichung:   { name: "台中市", region: "central", districtLabel: "西屯・北區・南屯區", center: [24.1680, 120.6650], zoom: 13 },
     changhua:   { name: "彰化縣", region: "central", districtLabel: "彰化市・員林・鹿港鎮", center: [24.0750, 120.5420], zoom: 13 },
     nantou:     { name: "南投縣", region: "central", districtLabel: "南投市・草屯・埔里鎮", center: [23.9120, 120.6850], zoom: 13 },
     miaoli:     { name: "苗栗縣", region: "central", districtLabel: "苗栗市・頭份・竹南鎮", center: [24.5680, 120.8220], zoom: 13 },
     yunlin:     { name: "雲林縣", region: "central", districtLabel: "斗六市・虎尾・西螺鎮", center: [23.7080, 120.5430], zoom: 13 },
 
-    chiayi_c:   { name: "嘉義市", region: "south", districtLabel: "東區・西區生活圈", center: [23.4800, 120.4495], zoom: 14 },
+    chiayi_c:   { name: "嘉義市", region: "south", districtLabel: "東區・西區・北區生活圈", center: [23.4800, 120.4495], zoom: 14 },
     chiayi_co:  { name: "嘉義縣", region: "south", districtLabel: "太保・民雄・朴子市", center: [23.4620, 120.2950], zoom: 13 },
-    tainan:     { name: "台南市", region: "south", districtLabel: "中西區・永康・安平區", center: [22.9995, 120.2050], zoom: 13 },
-    kaohsiung:  { name: "高雄市", region: "south", districtLabel: "燕巢・楠梓・大社・仁武區", center: [22.7960, 120.3760], zoom: 13 },
-    pingtung:   { name: "屏東縣", region: "south", districtLabel: "屏東市・潮州・恆春鎮", center: [22.6730, 120.4880], zoom: 13 },
+    tainan:     { name: "台南市", region: "south", districtLabel: "中西・永康・東區", center: [22.9995, 120.2050], zoom: 13 },
+    kaohsiung:  { name: "高雄市", region: "south", districtLabel: "燕巢・大社・楠梓區", center: [22.7960, 120.3760], zoom: 13 },
+    pingtung:   { name: "屏東縣", region: "south", districtLabel: "屏東市・潮州・東港鎮", center: [22.6730, 120.4880], zoom: 13 },
 
     yilan:      { name: "宜蘭縣", region: "east", districtLabel: "宜蘭市・羅東・礁溪鄉", center: [24.7580, 121.7530], zoom: 13 },
     hualien:    { name: "花蓮縣", region: "east", districtLabel: "花蓮市・吉安・新城鄉", center: [23.9870, 121.6015], zoom: 13 },
@@ -774,36 +775,38 @@
 
     penghu:     { name: "澎湖縣", region: "islands", districtLabel: "馬公市・湖西・白沙鄉", center: [23.5680, 119.5665], zoom: 14 },
     kinmen:     { name: "金門縣", region: "islands", districtLabel: "金城鎮・金湖・金沙鎮", center: [24.4320, 118.3185], zoom: 14 },
-    lienchiang: { name: "連江縣", region: "islands", districtLabel: "南竿鄉・北竿鄉", center: [26.1505, 119.9495], zoom: 14 }
+    lienchiang: { name: "連江縣", region: "islands", districtLabel: "南竿鄉・北竿鄉・東引鄉", center: [26.1505, 119.9495], zoom: 14 }
   };
 
   const AREA_DIRECTORY = [
     { keywords: ["燕巢", "高科大", "深水", "中民"], city: "kaohsiung", label: "高雄燕巢・高科大周邊", lat: 22.7988, lng: 120.3748 },
-    { keywords: ["樹德", "橫山", "瓊林"], city: "kaohsiung", label: "高雄燕巢・樹德科大周邊", lat: 22.7970, lng: 120.3548 },
     { keywords: ["大社", "觀音山", "翠屏"], city: "kaohsiung", label: "高雄大社・觀音山商圈", lat: 22.7815, lng: 120.4022 },
+    { keywords: ["楠梓", "旗楠", "第一校區"], city: "kaohsiung", label: "高雄楠梓・第一校區周邊", lat: 22.7832, lng: 120.3665 },
     { keywords: ["信義", "101", "松仁"], city: "taipei", label: "台北信義・101松仁周邊", lat: 25.0339, lng: 121.5645 },
     { keywords: ["士林", "夜市", "劍潭"], city: "taipei", label: "台北士林・夜市文林周邊", lat: 25.0882, lng: 121.5252 },
-    { keywords: ["板橋", "新北", "新莊"], city: "newtaipei", label: "新北板橋・板橋車站周邊", lat: 25.0142, lng: 121.4638 },
+    { keywords: ["大安", "師大", "公館"], city: "taipei", label: "台北大安・師大公館周邊", lat: 25.0262, lng: 121.5285 },
+    { keywords: ["板橋", "新北"], city: "newtaipei", label: "新北板橋・板橋車站周邊", lat: 25.0142, lng: 121.4638 },
+    { keywords: ["新莊", "三重"], city: "newtaipei", label: "新北新莊・中正新泰周邊", lat: 25.0365, lng: 121.4505 },
     { keywords: ["基隆", "廟口", "仁愛"], city: "keelung", label: "基隆仁愛・廟口仁一周邊", lat: 25.1285, lng: 121.7418 },
-    { keywords: ["桃園", "中壢", "青埔"], city: "taoyuan", label: "桃園市區・桃園車站周邊", lat: 24.9895, lng: 121.3135 },
+    { keywords: ["桃園", "中壢", "八德"], city: "taoyuan", label: "桃園市區・桃園車站周邊", lat: 24.9895, lng: 121.3135 },
     { keywords: ["新竹", "園區", "竹科", "交大", "清大"], city: "hsinchu_c", label: "新竹東區・科學園區周邊", lat: 24.7845, lng: 121.0005 },
-    { keywords: ["竹北", "高鐵新竹"], city: "hsinchu_co", label: "新竹竹北・光明六路周邊", lat: 24.8325, lng: 121.0125 },
+    { keywords: ["竹北", "竹東", "湖口"], city: "hsinchu_co", label: "新竹竹北・光明六路周邊", lat: 24.8325, lng: 121.0125 },
     { keywords: ["逢甲", "西屯", "台中"], city: "taichung", label: "台中西屯・逢甲商圈周邊", lat: 24.1788, lng: 120.6465 },
-    { keywords: ["一中", "北區", "崇德"], city: "taichung", label: "台中北區・一中商圈周邊", lat: 24.1512, lng: 120.6848 },
+    { keywords: ["一中", "北區", "南屯"], city: "taichung", label: "台中北區・一中商圈周邊", lat: 24.1512, lng: 120.6848 },
     { keywords: ["彰化", "員林", "鹿港"], city: "changhua", label: "彰化市區・彰化車站周邊", lat: 24.0815, lng: 120.5385 },
     { keywords: ["南投", "草屯", "埔里"], city: "nantou", label: "南投市區・中興路周邊", lat: 23.9125, lng: 120.6855 },
     { keywords: ["苗栗", "頭份", "竹南"], city: "miaoli", label: "苗栗市區・中正路周邊", lat: 24.5655, lng: 120.8215 },
     { keywords: ["雲林", "斗六", "虎尾"], city: "yunlin", label: "雲林斗六・民生南路周邊", lat: 23.7085, lng: 120.5435 },
     { keywords: ["嘉義市", "文化路", "嘉義"], city: "chiayi_c", label: "嘉義市區・文化路商圈", lat: 23.4795, lng: 120.4515 },
-    { keywords: ["嘉義縣", "太保", "民雄"], city: "chiayi_co", label: "嘉義太保・縣府特區", lat: 23.4615, lng: 120.2955 },
+    { keywords: ["嘉義縣", "太保", "民雄", "朴子"], city: "chiayi_co", label: "嘉義太保・縣府特區", lat: 23.4615, lng: 120.2955 },
     { keywords: ["台南", "安平", "永康", "中西"], city: "tainan", label: "台南中西・安平民生周邊", lat: 22.9995, lng: 120.2055 },
-    { keywords: ["屏東", "潮州"], city: "pingtung", label: "屏東市區・自由路周邊", lat: 22.6735, lng: 120.4885 },
+    { keywords: ["屏東", "潮州", "東港"], city: "pingtung", label: "屏東市區・自由路周邊", lat: 22.6735, lng: 120.4885 },
     { keywords: ["宜蘭", "羅東", "礁溪"], city: "yilan", label: "宜蘭市區・中山路周邊", lat: 24.7585, lng: 121.7535 },
-    { keywords: ["花蓮", "吉安"], city: "hualien", label: "花蓮市區・中山路周邊", lat: 23.9875, lng: 121.6015 },
-    { keywords: ["台東", "知本"], city: "taitung", label: "台東市區・中華路周邊", lat: 22.7585, lng: 121.1445 },
-    { keywords: ["澎湖", "馬公"], city: "penghu", label: "澎湖馬公・中正路商圈", lat: 23.5685, lng: 119.5665 },
+    { keywords: ["花蓮", "吉安", "新城"], city: "hualien", label: "花蓮市區・中山路周邊", lat: 23.9875, lng: 121.6015 },
+    { keywords: ["台東", "知本", "卑南"], city: "taitung", label: "台東市區・中華路周邊", lat: 22.7585, lng: 121.1445 },
+    { keywords: ["澎湖", "馬公", "湖西"], city: "penghu", label: "澎湖馬公・中正路商圈", lat: 23.5685, lng: 119.5665 },
     { keywords: ["金門", "金城", "金湖"], city: "kinmen", label: "金門金城・民生路周邊", lat: 24.4325, lng: 118.3185 },
-    { keywords: ["馬祖", "連江", "南竿"], city: "lienchiang", label: "連江南竿・介壽村周邊", lat: 26.1505, lng: 119.9495 }
+    { keywords: ["馬祖", "連江", "南竿", "北竿"], city: "lienchiang", label: "連江南竿・介壽村周邊", lat: 26.1505, lng: 119.9495 }
   ];
 
   const WEATHER_PRESETS = [
@@ -855,7 +858,293 @@
     };
   }
 
+  // 全台 22 縣市：每縣市 3 條路線（共 66 條路線）
   const ROUTES = [
+    // 1. 台北市 (3)
+    createBus("TPA-5102", "taipei", "信義", "信義101松仁線", -16, 0, 61, 2.2, 0.08, "#0f766e", [
+      makeStop("1. 吳興街調度站", 25.0265, 121.5635),
+      makeStop("2. 松仁信義威秀側", 25.0339, 121.5668),
+      makeStop("3. 101世貿捷運站", 25.0335, 121.5638),
+      makeStop("4. 永春捷運站前", 25.0408, 121.5762),
+      makeStop("5. 內湖轉運聯絡站", 25.0550, 121.5850)
+    ]),
+    createBus("TPB-6209", "taipei", "士林", "士林夜市夜間線", 1, 30, 0, 0, 0.078, "#2563eb", [
+      makeStop("1. 承德路調度場", 25.0835, 121.5215),
+      makeStop("2. 劍潭捷運站前", 25.0852, 121.5245),
+      makeStop("3. 士林夜市文林口", 25.0882, 121.5252),
+      makeStop("4. 士林捷運站前", 25.0935, 121.5265),
+      makeStop("5. 北投回收轉運廠", 25.1020, 121.5220)
+    ]),
+    createBus("TPC-7315", "taipei", "大安", "大安師大公館線", -9, 0, 42, 1.3, 0.082, "#7c3aed", [
+      makeStop("1. 建國南路調度點", 25.0335, 121.5375),
+      makeStop("2. 大安森林公園側", 25.0295, 121.5355),
+      makeStop("3. 師大夜市和平口", 25.0262, 121.5285),
+      makeStop("4. 公館羅斯福商圈", 25.0148, 121.5342)
+    ]),
+
+    // 2. 新北市 (3)
+    createBus("NBA-1101", "newtaipei", "板橋", "板橋縣民大道線", -14, 0, 52, 1.9, 0.08, "#0f766e", [
+      makeStop("1. 板橋清潔隊", 25.0085, 121.4565),
+      makeStop("2. 新埔捷運站前", 25.0235, 121.4685),
+      makeStop("3. 板橋車站前", 25.0142, 121.4638),
+      makeStop("4. 府中商圈站", 25.0082, 121.4595),
+      makeStop("5. 樹林轉運處理站", 24.9920, 121.4280)
+    ]),
+    createBus("NBB-1204", "newtaipei", "新莊", "新莊中正新泰線", 1, 25, 0, 0, 0.076, "#2563eb", [
+      makeStop("1. 新莊清潔隊出發", 25.0320, 121.4420),
+      makeStop("2. 新莊廟街中正口", 25.0348, 121.4512),
+      makeStop("3. 幸福路商圈站", 25.0485, 121.4565),
+      makeStop("4. 五股環保轉運站", 25.0720, 121.4410)
+    ]),
+    createBus("NBC-1308", "newtaipei", "三重", "三重正義重新線", -11, 0, 48, 1.4, 0.08, "#7c3aed", [
+      makeStop("1. 三重調度停車場", 25.0585, 121.4845),
+      makeStop("2. 台北橋重新路口", 25.0632, 121.5005),
+      makeStop("3. 正義北路商圈站", 25.0675, 121.4975),
+      makeStop("4. 蘆洲轉運聯絡站", 25.0840, 121.4780)
+    ]),
+
+    // 3. 基隆市 (3)
+    createBus("KLA-2201", "keelung", "仁愛", "基隆廟口仁一線", -11, 0, 44, 1.5, 0.075, "#0f766e", [
+      makeStop("1. 信義調度站", 25.1255, 121.7485),
+      makeStop("2. 基隆廟口仁一", 25.1285, 121.7418),
+      makeStop("3. 基隆火車站前", 25.1315, 121.7395),
+      makeStop("4. 東岸轉運站", 25.1355, 121.7480)
+    ]),
+    createBus("KLB-2205", "keelung", "中正", "中正和平島清運線", 1, 22, 0, 0, 0.076, "#2563eb", [
+      makeStop("1. 中正區公所站", 25.1445, 121.7685),
+      makeStop("2. 正濱漁港色彩屋", 25.1525, 121.7635),
+      makeStop("3. 和平島橋頭站", 25.1585, 121.7645),
+      makeStop("4. 天外天資源廠", 25.1280, 121.7780)
+    ]),
+    createBus("KLC-2209", "keelung", "安樂", "安樂麥金長庚線", -8, 0, 39, 1.1, 0.078, "#7c3aed", [
+      makeStop("1. 安樂調度場", 25.1215, 121.7215),
+      makeStop("2. 基隆長庚醫院前", 25.1228, 121.7245),
+      makeStop("3. 基金一路商圈", 25.1365, 121.7145),
+      makeStop("4. 安樂環保轉運站", 25.1260, 121.7180)
+    ]),
+
+    // 4. 桃園市 (3)
+    createBus("TYA-3301", "taoyuan", "桃園", "桃園中正夜市線", -15, 0, 67, 2.1, 0.08, "#0f766e", [
+      makeStop("1. 桃園清潔隊", 24.9965, 121.3085),
+      makeStop("2. 桃園夜市口", 24.9985, 121.3025),
+      makeStop("3. 內壢交流道側", 24.9725, 121.2585),
+      makeStop("4. 桃園回收中心", 24.9680, 121.2420)
+    ]),
+    createBus("TYB-3304", "taoyuan", "中壢", "中壢火車站商圈線", -10, 0, 51, 1.5, 0.082, "#2563eb", [
+      makeStop("1. 中壢清潔隊起點", 24.9615, 121.2285),
+      makeStop("2. 中壢車站中正口", 24.9535, 121.2255),
+      makeStop("3. 中原大學實踐路", 24.9568, 121.2412),
+      makeStop("4. 觀音環保處理廠", 24.9850, 121.1520)
+    ]),
+    createBus("TYC-3309", "taoyuan", "八德", "八德介壽大湳線", 1, 28, 0, 0, 0.078, "#7c3aed", [
+      makeStop("1. 八德清潔隊起點", 24.9485, 121.2985),
+      makeStop("2. 大湳公有市場前", 24.9625, 121.2995),
+      makeStop("3. 廣豐新天地商圈", 24.9665, 121.3015),
+      makeStop("4. 八德資源轉運站", 24.9380, 121.2880)
+    ]),
+
+    // 5. 新竹市 (3)
+    createBus("HCA-4401", "hsinchu_c", "東區", "新竹光復園區線", -13, 0, 59, 1.8, 0.082, "#0f766e", [
+      makeStop("1. 新竹清潔隊", 24.8065, 120.9685),
+      makeStop("2. 光復清交路口", 24.7965, 120.9925),
+      makeStop("3. 科學園區大門口", 24.7845, 121.0005),
+      makeStop("4. 新竹焚化資源廠", 24.8320, 120.9220)
+    ]),
+    createBus("HCB-4405", "hsinchu_c", "北區", "北區城隍廟南寮線", 1, 24, 0, 0, 0.078, "#2563eb", [
+      makeStop("1. 北區中山調度站", 24.8045, 120.9645),
+      makeStop("2. 新竹城隍廟商圈", 24.8042, 120.9658),
+      makeStop("3. 巨城中央路側", 24.8098, 120.9748),
+      makeStop("4. 南寮環保回收廠", 24.8460, 120.9280)
+    ]),
+    createBus("HCC-4408", "hsinchu_c", "香山", "香山中華大庄線", -9, 0, 41, 1.2, 0.08, "#7c3aed", [
+      makeStop("1. 香山區公所站", 24.7685, 120.9185),
+      makeStop("2. 大庄路商圈站", 24.7885, 120.9345),
+      makeStop("3. 香山火車站前", 24.7632, 120.9138),
+      makeStop("4. 浸水資源回收站", 24.7920, 120.9150)
+    ]),
+
+    // 6. 新竹縣 (3)
+    createBus("HBA-4501", "hsinchu_co", "竹北", "竹北光明六路線", 1, 20, 0, 0, 0.078, "#0891b2", [
+      makeStop("1. 竹北清潔隊", 24.8365, 121.0085),
+      makeStop("2. 縣府商圈站", 24.8325, 121.0125),
+      makeStop("3. 高鐵聯絡站", 24.8125, 121.0365),
+      makeStop("4. 竹北回收站", 24.8420, 120.9950)
+    ]),
+    createBus("HBB-4504", "hsinchu_co", "竹東", "竹東長春市場線", -12, 0, 53, 1.6, 0.078, "#0f766e", [
+      makeStop("1. 竹東清潔隊起點", 24.7385, 121.0885),
+      makeStop("2. 竹東中央市場站", 24.7365, 121.0915),
+      makeStop("3. 工研院中興路口", 24.7745, 121.0445),
+      makeStop("4. 竹東環保轉運站", 24.7450, 121.0820)
+    ]),
+    createBus("HBC-4507", "hsinchu_co", "湖口", "湖口工業區站前線", -8, 0, 38, 1.1, 0.08, "#d97706", [
+      makeStop("1. 湖口清潔隊起點", 24.8985, 121.0425),
+      makeStop("2. 湖口火車站前", 24.9025, 121.0445),
+      makeStop("3. 新竹工業區中華", 24.8725, 121.0125),
+      makeStop("4. 湖口資源回收站", 24.8920, 121.0350)
+    ]),
+
+    // 7. 台中市 (3)
+    createBus("TCA-1024", "taichung", "西屯", "西屯逢甲商圈線", -14, 0, 58, 2.5, 0.08, "#0f766e", [
+      makeStop("1. 西屯清潔隊", 24.1835, 120.6380),
+      makeStop("2. 河南至善路口", 24.1795, 120.6425),
+      makeStop("3. 逢甲夜市西門", 24.1788, 120.6465),
+      makeStop("4. 台灣大道秋紅谷", 24.1678, 120.6395),
+      makeStop("5. 文山資源回收廠", 24.1610, 120.6320)
+    ]),
+    createBus("TCB-2088", "taichung", "北區", "北區一中商圈線", 1, 35, 0, 0, 0.075, "#2563eb", [
+      makeStop("1. 進化北調度站", 24.1625, 120.6815),
+      makeStop("2. 新民高中前", 24.1585, 120.6838),
+      makeStop("3. 一中商圈站", 24.1512, 120.6848),
+      makeStop("4. 東區轉運站", 24.1410, 120.6965)
+    ]),
+    createBus("TCC-3052", "taichung", "南屯", "南屯公益黎明線", -10, 0, 44, 1.4, 0.08, "#7c3aed", [
+      makeStop("1. 南屯清潔隊起點", 24.1425, 120.6385),
+      makeStop("2. 黎明路二段商圈", 24.1515, 120.6355),
+      makeStop("3. 公益路文心路口", 24.1512, 120.6468),
+      makeStop("4. 文山焚化資源廠", 24.1580, 120.6180)
+    ]),
+
+    // 8. 彰化縣 (3)
+    createBus("CHA-5501", "changhua", "彰化市", "彰化中正車站線", -12, 0, 49, 1.7, 0.078, "#d97706", [
+      makeStop("1. 彰化清潔隊", 24.0785, 120.5485),
+      makeStop("2. 彰化火車站前", 24.0815, 120.5385),
+      makeStop("3. 永樂商圈站", 24.0765, 120.5425),
+      makeStop("4. 溪州回收聯絡站", 23.8580, 120.4980)
+    ]),
+    createBus("CHB-5504", "changhua", "員林", "員林中山光明線", 1, 25, 0, 0, 0.076, "#0f766e", [
+      makeStop("1. 員林清潔隊起點", 23.9565, 120.5765),
+      makeStop("2. 員林火車站前", 23.9592, 120.5705),
+      makeStop("3. 光明街商圈站", 23.9575, 120.5725),
+      makeStop("4. 員林環保轉運站", 23.9480, 120.5650)
+    ]),
+    createBus("CHC-5508", "changhua", "鹿港", "鹿港中山老街線", -9, 0, 37, 1.2, 0.078, "#2563eb", [
+      makeStop("1. 鹿港清潔隊起點", 24.0545, 120.4365),
+      makeStop("2. 鹿港天后宮周邊", 24.0595, 120.4325),
+      makeStop("3. 中山路第一市場", 24.0542, 120.4345),
+      makeStop("4. 彰濱資源回收廠", 24.0720, 120.3980)
+    ]),
+
+    // 9. 南投縣 (3)
+    createBus("NTA-5601", "nantou", "南投市", "南投中興市區線", -10, 0, 38, 1.4, 0.075, "#059669", [
+      makeStop("1. 南投清潔隊", 23.9085, 120.6825),
+      makeStop("2. 中興新村牌樓", 23.9425, 120.7025),
+      makeStop("3. 南投市中心站", 23.9125, 120.6855),
+      makeStop("4. 南投回收站", 23.8980, 120.6780)
+    ]),
+    createBus("NTB-5604", "nantou", "草屯", "草屯太平中正線", 1, 22, 0, 0, 0.076, "#2563eb", [
+      makeStop("1. 草屯清潔隊起點", 23.9785, 120.6825),
+      makeStop("2. 草屯大觀市場站", 23.9765, 120.6845),
+      makeStop("3. 中正路商圈站", 23.9815, 120.6865),
+      makeStop("4. 草屯環保轉運站", 23.9880, 120.6750)
+    ]),
+    createBus("NTC-5607", "nantou", "埔里", "埔里中山忠孝線", -8, 0, 34, 1.1, 0.076, "#d97706", [
+      makeStop("1. 埔里清潔隊起點", 23.9665, 120.9685),
+      makeStop("2. 埔里第三市場站", 23.9645, 120.9665),
+      makeStop("3. 埔里酒廠中山路", 23.9685, 120.9615),
+      makeStop("4. 埔里資源回收站", 23.9580, 120.9580)
+    ]),
+
+    // 10. 苗栗縣 (3)
+    createBus("MLA-5701", "miaoli", "苗栗市", "苗栗中正幹線", -9, 0, 41, 1.2, 0.076, "#7c3aed", [
+      makeStop("1. 苗栗清潔隊", 24.5685, 120.8245),
+      makeStop("2. 苗栗市中心站", 24.5655, 120.8215),
+      makeStop("3. 國華集運點", 24.5615, 120.8185),
+      makeStop("4. 苗栗環保轉運站", 24.5580, 120.8120)
+    ]),
+    createBus("MLB-5704", "miaoli", "頭份", "頭份下公園尚順線", -13, 0, 54, 1.7, 0.078, "#0f766e", [
+      makeStop("1. 頭份清潔隊起點", 24.6865, 120.9085),
+      makeStop("2. 頭份下公園站", 24.6875, 120.9112),
+      makeStop("3. 尚順育樂世界口", 24.6895, 120.9055),
+      makeStop("4. 頭份資源回收站", 24.6780, 120.8980)
+    ]),
+    createBus("MLC-5708", "miaoli", "竹南", "竹南博愛站前線", 1, 26, 0, 0, 0.076, "#2563eb", [
+      makeStop("1. 竹南清潔隊起點", 24.6845, 120.8765),
+      makeStop("2. 竹南火車站前", 24.6865, 120.8805),
+      makeStop("3. 博愛街商圈站", 24.6852, 120.8785),
+      makeStop("4. 竹南焚化資源廠", 24.6720, 120.8550)
+    ]),
+
+    // 11. 雲林縣 (3)
+    createBus("YLA-5801", "yunlin", "斗六", "斗六民生市區線", -14, 0, 55, 2.0, 0.078, "#db2777", [
+      makeStop("1. 斗六清潔隊", 23.7115, 120.5465),
+      makeStop("2. 斗六圓環站", 23.7085, 120.5435),
+      makeStop("3. 大同清運點", 23.7045, 120.5395),
+      makeStop("4. 斗六回收廠", 23.6980, 120.5320)
+    ]),
+    createBus("YLB-5804", "yunlin", "虎尾", "虎尾林森中正線", 1, 24, 0, 0, 0.076, "#0f766e", [
+      makeStop("1. 虎尾清潔隊起點", 23.7085, 120.4325),
+      makeStop("2. 虎尾圓環中正路", 23.7072, 120.4345),
+      makeStop("3. 虎科大林森路口", 23.7025, 120.4295),
+      makeStop("4. 虎尾資源轉運站", 23.7150, 120.4220)
+    ]),
+    createBus("YLC-5807", "yunlin", "西螺", "西螺延平大橋線", -9, 0, 36, 1.1, 0.076, "#2563eb", [
+      makeStop("1. 西螺清潔隊起點", 23.7985, 120.4645),
+      makeStop("2. 西螺延平老街口", 23.8012, 120.4615),
+      makeStop("3. 西螺果菜市場側", 23.7925, 120.4585),
+      makeStop("4. 西螺環保轉運站", 23.7880, 120.4520)
+    ]),
+
+    // 12. 嘉義市 (3)
+    createBus("CYA-6601", "chiayi_c", "東區", "嘉義文化垂楊線", -12, 0, 47, 1.6, 0.08, "#0f766e", [
+      makeStop("1. 嘉義清潔隊", 23.4755, 120.4425),
+      makeStop("2. 新光遠東商圈", 23.4735, 120.4465),
+      makeStop("3. 文化夜市路口", 23.4795, 120.4515),
+      makeStop("4. 嘉義環保轉運站", 23.4850, 120.4220)
+    ]),
+    createBus("CYB-6604", "chiayi_c", "西區", "西區友愛北興線", 1, 20, 0, 0, 0.078, "#2563eb", [
+      makeStop("1. 西區調度停車場", 23.4825, 120.4345),
+      makeStop("2. 嘉義火車站前", 23.4792, 120.4412),
+      makeStop("3. 友愛路商圈站", 23.4835, 120.4325),
+      makeStop("4. 湖子內資源廠", 23.4550, 120.4380)
+    ]),
+    createBus("CYC-6607", "chiayi_c", "東區", "嘉基忠孝耐斯線", -8, 0, 39, 1.2, 0.08, "#7c3aed", [
+      makeStop("1. 忠孝路調度站", 23.4925, 120.4525),
+      makeStop("2. 耐斯廣場商圈", 23.4965, 120.4535),
+      makeStop("3. 嘉義基督教醫院", 23.5015, 120.4515),
+      makeStop("4. 嘉義環保轉運站", 23.4850, 120.4220)
+    ]),
+
+    // 13. 嘉義縣 (3)
+    createBus("CGA-6701", "chiayi_co", "太保", "嘉義縣府祥和線", -11, 0, 43, 1.5, 0.076, "#2563eb", [
+      makeStop("1. 太保清潔隊", 23.4585, 120.2985),
+      makeStop("2. 嘉義縣府站", 23.4615, 120.2955),
+      makeStop("3. 蒜頭糖廠口", 23.4685, 120.2855),
+      makeStop("4. 鹿草回收廠", 23.4120, 120.3080)
+    ]),
+    createBus("CGB-6704", "chiayi_co", "民雄", "民雄建國鵝肉線", -14, 0, 56, 1.8, 0.078, "#0f766e", [
+      makeStop("1. 民雄清潔隊起點", 23.5525, 120.4285),
+      makeStop("2. 民雄火車站前", 23.5552, 120.4315),
+      makeStop("3. 中正大學神農路", 23.5585, 120.4715),
+      makeStop("4. 民雄資源轉運站", 23.5450, 120.4220)
+    ]),
+    createBus("CGC-6708", "chiayi_co", "朴子", "朴子海通路配天線", 1, 25, 0, 0, 0.076, "#d97706", [
+      makeStop("1. 朴子清潔隊起點", 23.4645, 120.2465),
+      makeStop("2. 朴子配天宮商圈", 23.4662, 120.2445),
+      makeStop("3. 長庚醫院朴子院", 23.4585, 120.2825),
+      makeStop("4. 鹿草焚化資源廠", 23.4120, 120.3080)
+    ]),
+
+    // 14. 台南市 (3)
+    createBus("TNA-7701", "tainan", "安平", "台南民生安平線", -16, 0, 66, 2.2, 0.08, "#0f766e", [
+      makeStop("1. 中西調度站", 22.9965, 120.2025),
+      makeStop("2. 海安商圈站", 22.9995, 120.1965),
+      makeStop("3. 安平老街口", 22.9995, 120.1655),
+      makeStop("4. 城西回收廠", 23.0280, 120.1250)
+    ]),
+    createBus("TNB-7705", "tainan", "永康", "永康中華奇美線", 1, 24, 0, 0, 0.078, "#2563eb", [
+      makeStop("1. 永康清潔隊起點", 23.0245, 120.2525),
+      makeStop("2. 永康奇美醫院前", 23.0215, 120.2225),
+      makeStop("3. 中華路兵仔市站", 23.0085, 120.2325),
+      makeStop("4. 永康焚化資源廠", 23.0380, 120.2780)
+    ]),
+    createBus("TNC-7709", "tainan", "東區", "東區成大育樂線", -10, 0, 45, 1.4, 0.08, "#7c3aed", [
+      makeStop("1. 東區林森調度站", 22.9885, 120.2225),
+      makeStop("2. 成功大學大學路", 22.9968, 120.2185),
+      makeStop("3. 南紡購物中心側", 22.9912, 120.2335),
+      makeStop("4. 仁德資源轉運站", 22.9680, 120.2480)
+    ]),
+
+    // 15. 高雄市 (3)
     createBus("KEA-8821", "kaohsiung", "燕巢", "燕巢大學城主線", -18, 0, 64, 3.4, 0.08, "#0f766e", [
       makeStop("1. 燕巢清潔隊", 22.7932, 120.3622),
       makeStop("2. 燕巢農會前", 22.7945, 120.3658),
@@ -880,148 +1169,145 @@
       makeStop("4. 第一校區側門", 22.7842, 120.3680),
       makeStop("5. 楠梓環保站", 22.7775, 120.3738)
     ]),
-    createBus("TPA-5102", "taipei", "信義", "信義101松仁線", -16, 0, 61, 2.2, 0.08, "#0f766e", [
-      makeStop("1. 吳興街調度站", 25.0265, 121.5635),
-      makeStop("2. 松仁信義威秀側", 25.0339, 121.5668),
-      makeStop("3. 101世貿捷運站", 25.0335, 121.5638),
-      makeStop("4. 永春捷運站前", 25.0408, 121.5762),
-      makeStop("5. 內湖轉運聯絡站", 25.0550, 121.5850)
-    ]),
-    createBus("TPB-6209", "taipei", "士林", "士林夜市夜間線", 1, 30, 0, 0, 0.078, "#d97706", [
-      makeStop("1. 承德路調度場", 25.0835, 121.5215),
-      makeStop("2. 劍潭捷運站前", 25.0852, 121.5245),
-      makeStop("3. 士林夜市文林口", 25.0882, 121.5252),
-      makeStop("4. 士林捷運站前", 25.0935, 121.5265),
-      makeStop("5. 北投回收轉運廠", 25.1020, 121.5220)
-    ]),
-    createBus("NBA-1101", "newtaipei", "板橋", "板橋縣民大道線", -14, 0, 52, 1.9, 0.08, "#0f766e", [
-      makeStop("1. 板橋清潔隊", 25.0085, 121.4565),
-      makeStop("2. 新埔捷運站前", 25.0235, 121.4685),
-      makeStop("3. 板橋車站前", 25.0142, 121.4638),
-      makeStop("4. 府中商圈站", 25.0082, 121.4595),
-      makeStop("5. 樹林轉運處理站", 24.9920, 121.4280)
-    ]),
-    createBus("KLA-2201", "keelung", "仁愛", "基隆廟口仁一線", -11, 0, 44, 1.5, 0.075, "#2563eb", [
-      makeStop("1. 信義調度站", 25.1255, 121.7485),
-      makeStop("2. 基隆廟口仁一", 25.1285, 121.7418),
-      makeStop("3. 基隆火車站前", 25.1315, 121.7395),
-      makeStop("4. 東岸轉運站", 25.1355, 121.7480)
-    ]),
-    createBus("TYA-3301", "taoyuan", "桃園", "桃園中壢幹線", -15, 0, 67, 2.1, 0.08, "#7c3aed", [
-      makeStop("1. 桃園清潔隊", 24.9965, 121.3085),
-      makeStop("2. 桃園夜市口", 24.9985, 121.3025),
-      makeStop("3. 內壢交流道側", 24.9725, 121.2585),
-      makeStop("4. 中壢車站商圈", 24.9535, 121.2255),
-      makeStop("5. 桃園回收中心", 24.9680, 121.2420)
-    ]),
-    createBus("HCA-4401", "hsinchu_c", "東區", "新竹光復園區線", -13, 0, 59, 1.8, 0.082, "#0f766e", [
-      makeStop("1. 新竹清潔隊", 24.8065, 120.9685),
-      makeStop("2. 光復清交路口", 24.7965, 120.9925),
-      makeStop("3. 科學園區大門口", 24.7845, 121.0005),
-      makeStop("4. 新竹焚化資源廠", 24.8320, 120.9220)
-    ]),
-    createBus("HBA-4501", "hsinchu_co", "竹北", "竹北光明六路線", 1, 20, 0, 0, 0.078, "#0891b2", [
-      makeStop("1. 竹北清潔隊", 24.8365, 121.0085),
-      makeStop("2. 縣府商圈站", 24.8325, 121.0125),
-      makeStop("3. 高鐵聯絡站", 24.8125, 121.0365),
-      makeStop("4. 竹北回收站", 24.8420, 120.9950)
-    ]),
-    createBus("TCA-1024", "taichung", "西屯", "西屯逢甲商圈線", -14, 0, 58, 2.5, 0.08, "#0f766e", [
-      makeStop("1. 西屯清潔隊", 24.1835, 120.6380),
-      makeStop("2. 河南至善路口", 24.1795, 120.6425),
-      makeStop("3. 逢甲夜市西門", 24.1788, 120.6465),
-      makeStop("4. 台灣大道秋紅谷", 24.1678, 120.6395),
-      makeStop("5. 文山資源回收廠", 24.1610, 120.6320)
-    ]),
-    createBus("TCB-2088", "taichung", "北區", "北區一中商圈線", 1, 35, 0, 0, 0.075, "#2563eb", [
-      makeStop("1. 進化北調度站", 24.1625, 120.6815),
-      makeStop("2. 新民高中前", 24.1585, 120.6838),
-      makeStop("3. 一中商圈站", 24.1512, 120.6848),
-      makeStop("4. 東區轉運站", 24.1410, 120.6965)
-    ]),
-    createBus("CHA-5501", "changhua", "彰化", "彰化中正車站線", -12, 0, 49, 1.7, 0.078, "#d97706", [
-      makeStop("1. 彰化清潔隊", 24.0785, 120.5485),
-      makeStop("2. 彰化火車站前", 24.0815, 120.5385),
-      makeStop("3. 永樂商圈站", 24.0765, 120.5425),
-      makeStop("4. 溪州回收聯絡站", 23.8580, 120.4980)
-    ]),
-    createBus("NTA-5601", "nantou", "南投", "南投中興市區線", -10, 0, 38, 1.4, 0.075, "#059669", [
-      makeStop("1. 南投清潔隊", 23.9085, 120.6825),
-      makeStop("2. 中興新村牌樓", 23.9425, 120.7025),
-      makeStop("3. 南投市中心站", 23.9125, 120.6855),
-      makeStop("4. 南投回收站", 23.8980, 120.6780)
-    ]),
-    createBus("MLA-5701", "miaoli", "苗栗", "苗栗中正幹線", -9, 0, 41, 1.2, 0.076, "#7c3aed", [
-      makeStop("1. 苗栗清潔隊", 24.5685, 120.8245),
-      makeStop("2. 苗栗市中心站", 24.5655, 120.8215),
-      makeStop("3. 國華集運點", 24.5615, 120.8185),
-      makeStop("4. 苗栗環保轉運站", 24.5580, 120.8120)
-    ]),
-    createBus("YLA-5801", "yunlin", "斗六", "斗六民生市區線", -14, 0, 55, 2.0, 0.078, "#db2777", [
-      makeStop("1. 斗六清潔隊", 23.7115, 120.5465),
-      makeStop("2. 斗六圓環站", 23.7085, 120.5435),
-      makeStop("3. 大同清運點", 23.7045, 120.5395),
-      makeStop("4. 斗六回收廠", 23.6980, 120.5320)
-    ]),
-    createBus("CYA-6601", "chiayi_c", "嘉義市", "嘉義文化垂楊線", -12, 0, 47, 1.6, 0.08, "#0f766e", [
-      makeStop("1. 嘉義清潔隊", 23.4755, 120.4425),
-      makeStop("2. 新光遠東商圈", 23.4735, 120.4465),
-      makeStop("3. 文化夜市路口", 23.4795, 120.4515),
-      makeStop("4. 嘉義環保轉運站", 23.4850, 120.4220)
-    ]),
-    createBus("CGA-6701", "chiayi_co", "太保", "嘉義縣府祥和線", -11, 0, 43, 1.5, 0.076, "#2563eb", [
-      makeStop("1. 太保清潔隊", 23.4585, 120.2985),
-      makeStop("2. 嘉義縣府站", 23.4615, 120.2955),
-      makeStop("3. 蒜頭糖廠口", 23.4685, 120.2855),
-      makeStop("4. 鹿草回收廠", 23.4120, 120.3080)
-    ]),
-    createBus("TNA-7701", "tainan", "安平", "台南民生安平線", -16, 0, 66, 2.2, 0.08, "#0f766e", [
-      makeStop("1. 中西調度站", 22.9965, 120.2025),
-      makeStop("2. 海安商圈站", 22.9995, 120.1965),
-      makeStop("3. 安平老街口", 22.9995, 120.1655),
-      makeStop("4. 城西回收廠", 23.0280, 120.1250)
-    ]),
-    createBus("PTA-8801", "pingtung", "屏東", "屏東自由市區線", -10, 0, 39, 1.3, 0.078, "#d97706", [
+
+    // 16. 屏東縣 (3)
+    createBus("PTA-8801", "pingtung", "屏東市", "屏東自由市區線", -10, 0, 39, 1.3, 0.078, "#d97706", [
       makeStop("1. 屏東清潔隊", 22.6685, 120.4925),
       makeStop("2. 屏東市中心站", 22.6735, 120.4885),
       makeStop("3. 屏商校區站", 22.6645, 120.5125),
       makeStop("4. 屏東環保轉運站", 22.6580, 120.4720)
     ]),
-    createBus("ILA-9101", "yilan", "宜蘭", "宜蘭中山市區線", -13, 0, 51, 1.8, 0.078, "#0891b2", [
+    createBus("PTB-8804", "pingtung", "潮州", "潮州新生冷熱冰線", 1, 22, 0, 0, 0.076, "#0f766e", [
+      makeStop("1. 潮州清潔隊起點", 22.5485, 120.5425),
+      makeStop("2. 潮州圓環商圈站", 22.5502, 120.5415),
+      makeStop("3. 潮州火車站前", 22.5508, 120.5365),
+      makeStop("4. 崁頂焚化資源廠", 22.5120, 120.4950)
+    ]),
+    createBus("PTC-8808", "pingtung", "東港", "東港朝隆華僑線", -8, 0, 34, 1.1, 0.076, "#2563eb", [
+      makeStop("1. 東港清潔隊起點", 22.4665, 120.4525),
+      makeStop("2. 華僑市場朝隆路", 22.4685, 120.4435),
+      makeStop("3. 東隆宮牌樓周邊", 22.4635, 120.4485),
+      makeStop("4. 東港資源回收站", 22.4720, 120.4580)
+    ]),
+
+    // 17. 宜蘭縣 (3)
+    createBus("ILA-9101", "yilan", "宜蘭市", "宜蘭中山市區線", -13, 0, 51, 1.8, 0.078, "#0891b2", [
       makeStop("1. 宜蘭清潔隊", 24.7545, 121.7565),
       makeStop("2. 宜蘭市中心站", 24.7585, 121.7535),
       makeStop("3. 宜蘭火車站前", 24.7548, 121.7595),
       makeStop("4. 利澤回收廠", 24.6480, 121.8250)
     ]),
-    createBus("HLA-9201", "hualien", "花蓮", "花蓮中山市區線", -12, 0, 46, 1.6, 0.076, "#059669", [
+    createBus("ILB-9104", "yilan", "羅東", "羅東夜市公正線", 1, 25, 0, 0, 0.076, "#0f766e", [
+      makeStop("1. 羅東清潔隊起點", 24.6745, 121.7685),
+      makeStop("2. 羅東夜市中山園", 24.6762, 121.7695),
+      makeStop("3. 羅東火車站前", 24.6778, 121.7745),
+      makeStop("4. 利澤焚化資源廠", 24.6480, 121.8250)
+    ]),
+    createBus("ILC-9108", "yilan", "礁溪", "礁溪溫泉公園線", -9, 0, 38, 1.2, 0.076, "#d97706", [
+      makeStop("1. 礁溪清潔隊起點", 24.8245, 121.7725),
+      makeStop("2. 湯圍溝溫泉公園", 24.8285, 121.7715),
+      makeStop("3. 礁溪火車站前", 24.8272, 121.7755),
+      makeStop("4. 礁溪資源轉運站", 24.8180, 121.7680)
+    ]),
+
+    // 18. 花蓮縣 (3)
+    createBus("HLA-9201", "hualien", "花蓮市", "花蓮中山市區線", -12, 0, 46, 1.6, 0.076, "#059669", [
       makeStop("1. 花蓮清潔隊", 23.9825, 121.5985),
       makeStop("2. 花蓮市中心站", 23.9875, 121.6015),
       makeStop("3. 東大門夜市側", 23.9925, 121.6065),
       makeStop("4. 花蓮環保轉運站", 23.9720, 121.5880)
     ]),
-    createBus("TTA-9301", "taitung", "台東", "台東中華市區線", -9, 0, 35, 1.1, 0.075, "#7c3aed", [
+    createBus("HLB-9204", "hualien", "吉安", "吉安中華黃昏線", 1, 24, 0, 0, 0.076, "#2563eb", [
+      makeStop("1. 吉安清潔隊起點", 23.9725, 121.5785),
+      makeStop("2. 吉安黃昏市場站", 23.9745, 121.5845),
+      makeStop("3. 吉安火車站前", 23.9685, 121.5825),
+      makeStop("4. 吉安資源回收場", 23.9620, 121.5720)
+    ]),
+    createBus("HLC-9208", "hualien", "新城", "新城北埔七星線", -8, 0, 33, 1.1, 0.075, "#7c3aed", [
+      makeStop("1. 新城清潔隊起點", 24.0285, 121.6085),
+      makeStop("2. 北埔火車站商圈", 24.0225, 121.6035),
+      makeStop("3. 七星潭風景區口", 24.0285, 121.6285),
+      makeStop("4. 新城環保轉運站", 24.0350, 121.6050)
+    ]),
+
+    // 19. 台東縣 (3)
+    createBus("TTA-9301", "taitung", "台東市", "台東中華市區線", -9, 0, 35, 1.1, 0.075, "#7c3aed", [
       makeStop("1. 台東清潔隊", 22.7545, 121.1485),
       makeStop("2. 台東市中心站", 22.7585, 121.1445),
       makeStop("3. 更生集運點", 22.7625, 121.1395),
       makeStop("4. 台東回收廠", 22.7480, 121.1520)
     ]),
+    createBus("TTB-9304", "taitung", "卑南", "卑南太平綠色線", 1, 22, 0, 0, 0.074, "#0f766e", [
+      makeStop("1. 卑南清潔隊起點", 22.7885, 121.1125),
+      makeStop("2. 太平村商圈站", 22.7825, 121.1025),
+      makeStop("3. 台東火車站前", 22.7935, 121.1235),
+      makeStop("4. 卑南資源轉運站", 22.7780, 121.1180)
+    ]),
+    createBus("TTC-9308", "taitung", "知本", "知本溫泉龍泉線", -7, 0, 29, 1.0, 0.074, "#d97706", [
+      makeStop("1. 知本清潔站起點", 22.7085, 121.0525),
+      makeStop("2. 知本火車站前", 22.7098, 121.0605),
+      makeStop("3. 知本溫泉區口", 22.6925, 121.0145),
+      makeStop("4. 知本環保回收站", 22.7120, 121.0550)
+    ]),
+
+    // 20. 澎湖縣 (3)
     createBus("PHA-9601", "penghu", "馬公", "澎湖中正馬公線", -8, 0, 32, 1.2, 0.075, "#0284c7", [
       makeStop("1. 馬公清潔隊", 23.5645, 119.5685),
       makeStop("2. 馬公商圈站", 23.5685, 119.5665),
       makeStop("3. 民權集運點", 23.5715, 119.5625),
       makeStop("4. 馬公環保轉運站", 23.5580, 119.5750)
     ]),
+    createBus("PHB-9604", "penghu", "湖西", "湖西龍門菓葉線", 1, 20, 0, 0, 0.074, "#0f766e", [
+      makeStop("1. 湖西清潔隊起點", 23.5845, 119.6585),
+      makeStop("2. 湖西鄉公所站", 23.5865, 119.6615),
+      makeStop("3. 隘門沙灘商圈", 23.5625, 119.6345),
+      makeStop("4. 紅羅資源回收廠", 23.5950, 119.6480)
+    ]),
+    createBus("PHC-9608", "penghu", "白沙", "白沙赤崁跨海線", -7, 0, 27, 1.0, 0.074, "#2563eb", [
+      makeStop("1. 白沙清潔隊起點", 23.6645, 119.5985),
+      makeStop("2. 赤崁碼頭商圈", 23.6685, 119.6025),
+      makeStop("3. 通梁古榕周邊", 23.6625, 119.5585),
+      makeStop("4. 白沙環保轉運站", 23.6580, 119.5920)
+    ]),
+
+    // 21. 金門縣 (3)
     createBus("KMA-9701", "kinmen", "金城", "金門民生幹線", -10, 0, 37, 1.4, 0.075, "#d97706", [
       makeStop("1. 金城清潔隊", 24.4295, 118.3215),
       makeStop("2. 金城鎮中心站", 24.4325, 118.3185),
       makeStop("3. 民族清運點", 24.4355, 118.3155),
       makeStop("4. 金門回收場", 24.4420, 118.3380)
     ]),
+    createBus("KMB-9704", "kinmen", "金湖", "金湖山外太湖線", 1, 22, 0, 0, 0.075, "#0f766e", [
+      makeStop("1. 金湖清潔隊起點", 24.4385, 118.4145),
+      makeStop("2. 山外車站商圈", 24.4412, 118.4165),
+      makeStop("3. 昇恆昌太湖側", 24.4365, 118.4215),
+      makeStop("4. 新塘資源處理場", 24.4280, 118.4450)
+    ]),
+    createBus("KMC-9708", "kinmen", "金沙", "金沙沙美老街線", -8, 0, 31, 1.1, 0.074, "#2563eb", [
+      makeStop("1. 金沙清潔隊起點", 24.4865, 118.4125),
+      makeStop("2. 沙美老街商圈", 24.4885, 118.4145),
+      makeStop("3. 陽翟大街聚落", 24.4765, 118.4225),
+      makeStop("4. 金沙環保轉運站", 24.4820, 118.4050)
+    ]),
+
+    // 22. 連江縣 (3)
     createBus("LCA-9801", "lienchiang", "南竿", "馬祖南竿清運線", -8, 0, 28, 1.1, 0.072, "#4f46e5", [
       makeStop("1. 南竿清潔隊", 26.1535, 119.9525),
       makeStop("2. 介壽中心站", 26.1505, 119.9495),
       makeStop("3. 清水聚落點", 26.1565, 119.9425),
       makeStop("4. 南竿環保轉運站", 26.1480, 119.9450)
+    ]),
+    createBus("LCB-9804", "lienchiang", "北竿", "北竿塘岐芹壁線", 1, 20, 0, 0, 0.072, "#0f766e", [
+      makeStop("1. 北竿清潔隊起點", 26.2245, 119.9985),
+      makeStop("2. 塘岐村商圈站", 26.2265, 120.0015),
+      makeStop("3. 芹壁聚落觀景口", 26.2235, 119.9785),
+      makeStop("4. 北竿環保轉運站", 26.2180, 119.9920)
+    ]),
+    createBus("LCC-9808", "lienchiang", "東引", "東引中柳樂華線", -6, 0, 22, 1.0, 0.070, "#2563eb", [
+      makeStop("1. 東引清潔隊起點", 26.3665, 120.4915),
+      makeStop("2. 中柳村商圈站", 26.3675, 120.4925),
+      makeStop("3. 樂華村聚落點", 26.3685, 120.4945),
+      makeStop("4. 東引資源回收站", 26.3640, 120.4880)
     ])
   ];
 
@@ -1073,22 +1359,40 @@
     renderAll();
   }
 
+  /* 高質感細緻向量雪花與燙金紅包粒子（數量少、尺寸精巧、不擋畫面） */
   function spawnHolidayParticles(mode) {
     const layer = document.getElementById("holidayFxLayer");
     if (!layer) return;
     layer.innerHTML = "";
     if (mode !== "xmas" && mode !== "cny") return;
 
-    const count = mode === "xmas" ? 26 : 22;
+    const count = 10;
+    const snowflakeSvg = (size) => `
+      <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" style="filter: drop-shadow(0 1px 3px rgba(15,23,42,0.22));">
+        <path d="M12 2V22M2 12H22M4.9 4.9L19.1 19.1M19.1 4.9L4.9 19.1" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M12 5L9.5 2.8M12 5L14.5 2.8M12 19L9.5 21.2M12 19L14.5 21.2M5 12L2.8 9.5M5 12L2.8 14.5M19 12L21.2 9.5M19 12L21.2 14.5" stroke="#e0f2fe" stroke-width="1.4" stroke-linecap="round"/>
+        <circle cx="12" cy="12" r="2.2" fill="#ffffff"/>
+      </svg>
+    `;
+    const redEnvelopeSvg = (size) => `
+      <svg width="${size}" height="${Math.round(size * 1.32)}" viewBox="0 0 24 32" fill="none" style="filter: drop-shadow(0 2px 4px rgba(127,29,29,0.24));">
+        <rect x="2" y="2" width="20" height="28" rx="3.5" fill="#dc2626" stroke="#fbbf24" stroke-width="1.5"/>
+        <path d="M2.5 8.5 Q12 15 21.5 8.5" fill="none" stroke="#fde047" stroke-width="1.4"/>
+        <circle cx="12" cy="14" r="3.6" fill="#fbbf24"/>
+        <text x="12" y="15.6" text-anchor="middle" font-size="4.6" font-weight="900" fill="#991b1b">福</text>
+      </svg>
+    `;
+
     for (let i = 0; i < count; i++) {
       const item = document.createElement("div");
       item.className = "fx-particle";
-      item.textContent = mode === "xmas" ? (i % 3 === 0 ? "❄️" : "❅") : (i % 4 === 0 ? "🧧" : "🧧");
-      item.style.left = `${Math.random() * 96}%`;
-      item.style.fontSize = mode === "xmas" ? `${13 + Math.random() * 11}px` : `${18 + Math.random() * 9}px`;
-      item.style.animationDuration = `${4.2 + Math.random() * 4.5}s`;
-      item.style.animationDelay = `${-Math.random() * 6}s`;
-      if (mode === "xmas") item.style.color = "#ffffff";
+      const size = mode === "xmas" ? Math.round(11 + Math.random() * 5) : Math.round(13 + Math.random() * 4);
+      item.innerHTML = mode === "xmas" ? snowflakeSvg(size) : redEnvelopeSvg(size);
+      item.style.left = `${4 + (i * 9.2) + Math.random() * 3}%`;
+      item.style.setProperty("--fx-opacity", mode === "xmas" ? "0.72" : "0.68");
+      item.style.setProperty("--fx-sway", `${(i % 2 === 0 ? 1 : -1) * (10 + Math.round(Math.random() * 10))}px`);
+      item.style.animationDuration = `${7.5 + Math.random() * 4.5}s`;
+      item.style.animationDelay = `${-Math.random() * 9}s`;
       layer.appendChild(item);
     }
   }
@@ -1097,11 +1401,11 @@
     const el = document.getElementById("holidayBannerBox");
     if (!el) return;
     if (state.holidayMode === "xmas") {
-      el.innerHTML = `<div class="holiday-banner xmas"><span>🎄 聖誕彩蛋啟動：飄雪特效中・詳情頁已變身聖誕老人拉雪橇！</span><button class="btn-sm" onclick="switchTab('detail')">看雪橇</button></div>`;
+      el.innerHTML = `<div class="holiday-banner xmas"><span>🎄 聖誕彩蛋：微雪飄落中・詳情頁已變身聖誕老人拉雪橇！</span><button class="btn-sm" onclick="switchTab('detail')">看雪橇</button></div>`;
     } else if (state.holidayMode === "midautumn") {
-      el.innerHTML = `<div class="holiday-banner midautumn"><span>🌕 中秋彩蛋啟動：烤肉炭灰請先澆熄冷卻・詳情頁有小兔子跟車跳躍！</span><button class="btn-sm" onclick="switchTab('detail')">看跳兔</button></div>`;
+      el.innerHTML = `<div class="holiday-banner midautumn"><span>🌕 中秋彩蛋：烤肉炭灰請先澆熄冷卻・詳情頁有小兔子跟車跳躍！</span><button class="btn-sm" onclick="switchTab('detail')">看跳兔</button></div>`;
     } else if (state.holidayMode === "cny") {
-      el.innerHTML = `<div class="holiday-banner cny"><span>🧧 農曆過年彩蛋啟動：新春紅包雨祝您馬到成功・年終大掃除請做好分類！</span><button class="btn-sm" onclick="setHolidayMode('none')">關閉</button></div>`;
+      el.innerHTML = `<div class="holiday-banner cny"><span>🧧 過年彩蛋：新春燙金紅包雨・年終大掃除請做好分類！</span><button class="btn-sm" onclick="setHolidayMode('none')">關閉</button></div>`;
     } else {
       el.innerHTML = "";
     }
@@ -1114,20 +1418,15 @@
       const sledFillY = 42 + (38 - sledFillH);
       return `
         <svg width="265" height="104" viewBox="0 0 280 110">
-          <!-- 雪橇貨斗與容量水位 -->
           <path d="M22 40 H126 V74 Q126 82 116 82 H32 Q22 82 22 74 Z" fill="#ffffff" stroke="#b91c1c" stroke-width="3"/>
           <rect x="25" y="${sledFillY}" width="98" height="${sledFillH}" rx="4" fill="${fillColor}" opacity="0.36"/>
           <text x="74" y="67" text-anchor="middle" font-size="22" font-weight="900" fill="#991b1b">${bus.load}%</text>
-          <!-- 雪橇滑軌 -->
           <path d="M12 90 H134 Q146 90 148 80" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
-          <!-- 聖誕老公公 -->
           <circle cx="112" cy="27" r="9" fill="#fed7aa" stroke="#991b1b" stroke-width="2"/>
           <path d="M103 24 L112 11 L121 24 Z" fill="#dc2626"/>
           <circle cx="112" cy="10" r="3" fill="#ffffff"/>
           <path d="M104 31 Q112 39 120 31" fill="#ffffff"/>
-          <!-- 韁繩 -->
           <line x1="126" y1="54" x2="184" y2="56" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="4 3"/>
-          <!-- 馴鹿 -->
           <rect x="184" y="48" width="44" height="22" rx="9" fill="#92400e"/>
           <circle cx="232" cy="40" r="11" fill="#92400e"/>
           <circle cx="243" cy="41" r="4" fill="#ef4444"/>
@@ -1142,9 +1441,7 @@
     if (state.holidayMode === "midautumn") {
       return `
         <svg width="265" height="104" viewBox="0 0 280 110">
-          <!-- 中秋滿月背景 -->
           <circle cx="246" cy="24" r="16" fill="#fef08a" opacity="0.85"/>
-          <!-- 跟車跳躍小兔子 -->
           <g class="bunny-hop-group">
             <ellipse cx="26" cy="44" rx="4" ry="12" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
             <ellipse cx="35" cy="44" rx="4" ry="12" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
@@ -1153,7 +1450,6 @@
             <circle cx="16" cy="77" r="4" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
             <circle cx="35" cy="58" r="2" fill="#dc2626"/>
           </g>
-          <!-- 智慧垃圾車 -->
           <rect x="58" y="18" width="132" height="62" rx="8" fill="#ffffff" stroke="#334155" stroke-width="3"/>
           <rect x="61" y="${21 + (56 * (1 - pct / 100))}" width="126" height="${56 * (pct / 100)}" rx="5" fill="${fillColor}" opacity="0.32"/>
           <text x="124" y="56" text-anchor="middle" font-size="24" font-weight="900" fill="#0f172a">${bus.load}%</text>
@@ -2047,7 +2343,7 @@
           bus.collectingCountdown -= 1;
           if (bus.collectingCountdown === 0) {
             bus.load = Math.min(100, bus.load + (Math.floor(Math.random() * 5) + 2));
-            if (bus.load >= 100 && ROUTES.filter(r => !r.isRetired).length < 36) { dispatchReplacementVehicle(bus, "full"); break; }
+            if (bus.load >= 100 && ROUTES.filter(r => !r.isRetired).length < 85) { dispatchReplacementVehicle(bus, "full"); break; }
           }
           continue;
         }
