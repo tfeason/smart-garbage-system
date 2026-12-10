@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>智慧垃圾清理系統 - 第三組互動原型 v13.5</title>
+  <title>智慧垃圾清理系統 - 第三組互動原型 v13.6</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
@@ -60,7 +60,6 @@
       max-width: 960px;
     }
 
-    /* 站名單行＋視窗比例自動縮放 */
     .stop-oneline {
       display: block;
       width: 100%;
@@ -135,9 +134,9 @@
 
     @keyframes fxGentleFall {
       0% { transform: translate3d(0, -16px, 0) rotate(0deg); opacity: 0; }
-      15% { opacity: var(--fx-opacity, 0.68); }
+      15% { opacity: var(--fx-opacity, 0.72); }
       50% { transform: translate3d(var(--fx-sway, 14px), 50vh, 0) rotate(140deg); }
-      85% { opacity: var(--fx-opacity, 0.68); }
+      85% { opacity: var(--fx-opacity, 0.72); }
       100% { transform: translate3d(calc(var(--fx-sway, 14px) * -0.6), 104vh, 0) rotate(280deg); opacity: 0; }
     }
 
@@ -882,7 +881,7 @@
       <div class="brand-logo" id="brandLogoBox" aria-hidden="true"></div>
       <div>
         <div class="topbar-title" id="topbarTitle">智慧垃圾清理系統</div>
-        <div class="topbar-sub" id="topbarSub">v13.5｜全功能完整展開・308 班次輪值</div>
+        <div class="topbar-sub" id="topbarSub">v13.6｜一般道路吸附＋完整節日彩蛋＋308班次</div>
       </div>
     </div>
     <div class="topbar-actions">
@@ -1201,6 +1200,7 @@
   (function buildAllRoutes() {
     const dayPatterns = [[1, 2, 4, 5, 6], [1, 3, 5], [2, 4, 6], [1, 2, 4, 5, 6], [6, 0]];
     const areaLabels = ["市區", "商圈", "學區", "住宅", "市場", "環狀", "奇數", "偶數", "假日", "支線", "接駁"];
+    const lineColors = ["#0f766e", "#2563eb", "#7c3aed", "#0891b2", "#d97706", "#059669"];
     Object.keys(CITIES).forEach((cityKey, cIdx) => {
       const existing = ROUTES.filter(r => r.city === cityKey);
       const base = existing[0] || ROUTES[0];
@@ -1231,7 +1231,7 @@
           waitSec > 0 ? 0 : 22 + ((idx * 7) % 58),
           waitSec > 0 ? 0 : 1.1,
           0.078,
-          "#0f766e",
+          lineColors[i % lineColors.length],
           stops,
           days
         ));
@@ -1277,41 +1277,73 @@
       state.selectedBusId = activeToday[0].id;
     }
     rebuildCityRoadNetworkStatus(state.currentCity);
+    scheduleCityRoadSnapping(state.currentCity);
     renderAll();
   }
 
+  // 完整恢復：聖誕雪花＋雪橇、中秋明月＋跳兔、過年燙金福字紅包雨
   function setHolidayMode(mode) {
     state.holidayMode = mode;
     const shell = document.getElementById("appShell");
     shell.classList.remove("theme-xmas", "theme-midautumn", "theme-cny");
     if (mode !== "none") shell.classList.add(`theme-${mode}`);
-    ["none", "xmas", "midautumn", "cny"].forEach(k => {
-      document.getElementById(`btnHoliday${k.charAt(0).toUpperCase() + k.slice(1)}`)?.classList.toggle("on", k === mode);
+
+    const mapBtn = {
+      none: "btnHolidayNone",
+      xmas: "btnHolidayXmas",
+      midautumn: "btnHolidayMidautumn",
+      cny: "btnHolidayCny"
+    };
+    Object.keys(mapBtn).forEach(k => {
+      const btn = document.getElementById(mapBtn[k]);
+      if (btn) btn.classList.toggle("on", k === mode);
     });
+
     const titleEl = document.getElementById("topbarTitle");
     if (mode === "xmas") titleEl.textContent = "🎅 智慧垃圾清理系統・聖誕特輯";
     else if (mode === "midautumn") titleEl.textContent = "🌕 智慧垃圾清理系統・中秋月圓";
     else if (mode === "cny") titleEl.textContent = "🧧 智慧垃圾清理系統・新春清運";
     else titleEl.textContent = "智慧垃圾清理系統";
 
-    const layer = document.getElementById("holidayFxLayer");
-    layer.innerHTML = "";
-    if (mode === "xmas" || mode === "cny") {
-      for (let i = 0; i < 10; i++) {
-        const d = document.createElement("div");
-        d.className = "fx-particle";
-        d.innerHTML = mode === "xmas"
-          ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 2V22M2 12H22M4.9 4.9L19.1 19.1M19.1 4.9L4.9 19.1" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`
-          : `<svg width="15" height="20" viewBox="0 0 24 32" fill="none"><rect x="2" y="2" width="20" height="28" rx="3.5" fill="#dc2626" stroke="#fbbf24" stroke-width="1.5"/><circle cx="12" cy="14" r="3.5" fill="#fbbf24"/></svg>`;
-        d.style.left = `${4 + i * 9.4}%`;
-        d.style.setProperty("--fx-opacity", "0.7");
-        d.style.setProperty("--fx-sway", `${(i % 2 ? 1 : -1) * 12}px`);
-        d.style.animationDuration = `${7.5 + (i % 4)}s`;
-        d.style.animationDelay = `${-i * 0.9}s`;
-        layer.appendChild(d);
-      }
-    }
+    spawnHolidayParticles(mode);
     renderAll();
+  }
+
+  function spawnHolidayParticles(mode) {
+    const layer = document.getElementById("holidayFxLayer");
+    if (!layer) return;
+    layer.innerHTML = "";
+    if (mode !== "xmas" && mode !== "cny") return;
+
+    const count = 10;
+    const snowflakeSvg = (size) => `
+      <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" style="filter: drop-shadow(0 1px 3px rgba(15,23,42,0.22));">
+        <path d="M12 2V22M2 12H22M4.9 4.9L19.1 19.1M19.1 4.9L4.9 19.1" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M12 5L9.5 2.8M12 5L14.5 2.8M12 19L9.5 21.2M12 19L14.5 21.2M5 12L2.8 9.5M5 12L2.8 14.5M19 12L21.2 9.5M19 12L21.2 14.5" stroke="#e0f2fe" stroke-width="1.4" stroke-linecap="round"/>
+        <circle cx="12" cy="12" r="2.2" fill="#ffffff"/>
+      </svg>
+    `;
+    const redEnvelopeSvg = (size) => `
+      <svg width="${size}" height="${Math.round(size * 1.32)}" viewBox="0 0 24 32" fill="none" style="filter: drop-shadow(0 2px 4px rgba(127,29,29,0.24));">
+        <rect x="2" y="2" width="20" height="28" rx="3.5" fill="#dc2626" stroke="#fbbf24" stroke-width="1.5"/>
+        <path d="M2.5 8.5 Q12 15 21.5 8.5" fill="none" stroke="#fde047" stroke-width="1.4"/>
+        <circle cx="12" cy="14" r="3.6" fill="#fbbf24"/>
+        <text x="12" y="15.6" text-anchor="middle" font-size="4.6" font-weight="900" fill="#991b1b">福</text>
+      </svg>
+    `;
+
+    for (let i = 0; i < count; i++) {
+      const item = document.createElement("div");
+      item.className = "fx-particle";
+      const size = mode === "xmas" ? Math.round(12 + (i % 4) * 1.5) : Math.round(14 + (i % 3) * 1.5);
+      item.innerHTML = mode === "xmas" ? snowflakeSvg(size) : redEnvelopeSvg(size);
+      item.style.left = `${4 + (i * 9.2) + (i % 3)}%`;
+      item.style.setProperty("--fx-opacity", mode === "xmas" ? "0.75" : "0.72");
+      item.style.setProperty("--fx-sway", `${(i % 2 === 0 ? 1 : -1) * (10 + (i % 5) * 2)}px`);
+      item.style.animationDuration = `${7.5 + (i % 4) * 1.1}s`;
+      item.style.animationDelay = `${-i * 0.9}s`;
+      layer.appendChild(item);
+    }
   }
 
   function renderHolidayBanner() {
@@ -1331,28 +1363,65 @@
   function buildVehicleIllustrationSvg(bus, fillColor) {
     const pct = Math.min(bus.load, 100);
     if (state.holidayMode === "xmas") {
-      const h = 38 * (pct / 100);
-      return `<svg width="265" height="104" viewBox="0 0 280 110">
-        <path d="M22 40 H126 V74 Q126 82 116 82 H32 Q22 82 22 74 Z" fill="#fff" stroke="#b91c1c" stroke-width="3"/>
-        <rect x="25" y="${42 + 38 - h}" width="98" height="${h}" rx="4" fill="${fillColor}" opacity="0.36"/>
-        <text x="74" y="67" text-anchor="middle" font-size="22" font-weight="900" fill="#991b1b">${bus.load}%</text>
-        <path d="M12 90 H134 Q146 90 148 80" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
-        <circle cx="112" cy="27" r="9" fill="#fed7aa" stroke="#991b1b" stroke-width="2"/><path d="M103 24 L112 11 L121 24 Z" fill="#dc2626"/>
-        <rect x="184" y="48" width="44" height="22" rx="9" fill="#92400e"/><circle cx="232" cy="40" r="11" fill="#92400e"/><circle cx="243" cy="41" r="4" fill="#ef4444"/>
-      </svg><div style="font-size:11px; color:#991b1b; font-weight:800;">🎅 聖誕老人拉雪橇清運中・雪橇貨斗容量即時同步</div>`;
+      const sledFillH = 38 * (pct / 100);
+      const sledFillY = 42 + (38 - sledFillH);
+      return `
+        <svg width="265" height="104" viewBox="0 0 280 110">
+          <path d="M22 40 H126 V74 Q126 82 116 82 H32 Q22 82 22 74 Z" fill="#ffffff" stroke="#b91c1c" stroke-width="3"/>
+          <rect x="25" y="${sledFillY}" width="98" height="${sledFillH}" rx="4" fill="${fillColor}" opacity="0.36"/>
+          <text x="74" y="67" text-anchor="middle" font-size="22" font-weight="900" fill="#991b1b">${bus.load}%</text>
+          <path d="M12 90 H134 Q146 90 148 80" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="112" cy="27" r="9" fill="#fed7aa" stroke="#991b1b" stroke-width="2"/>
+          <path d="M103 24 L112 11 L121 24 Z" fill="#dc2626"/>
+          <circle cx="112" cy="10" r="3" fill="#ffffff"/>
+          <path d="M104 31 Q112 39 120 31" fill="#ffffff"/>
+          <line x1="126" y1="54" x2="184" y2="56" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="4 3"/>
+          <rect x="184" y="48" width="44" height="22" rx="9" fill="#92400e"/>
+          <circle cx="232" cy="40" r="11" fill="#92400e"/>
+          <circle cx="243" cy="41" r="4" fill="#ef4444"/>
+          <path d="M228 29 L223 17 M225 22 L219 20 M235 29 L240 17 M238 22 L244 20" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="192" y1="70" x2="188" y2="90" stroke="#78350f" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="220" y1="70" x2="225" y2="90" stroke="#78350f" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+        <div style="font-size:11px; color:#991b1b; font-weight:800;">🎅 聖誕老人拉雪橇清運中・雪橇貨斗容量即時同步</div>
+      `;
     }
     if (state.holidayMode === "midautumn") {
-      return `<svg width="265" height="104" viewBox="0 0 280 110">
-        <circle cx="246" cy="24" r="16" fill="#fef08a" opacity="0.85"/>
-        <g class="bunny-hop-group"><ellipse cx="26" cy="44" rx="4" ry="12" fill="#fff" stroke="#64748b" stroke-width="2"/><ellipse cx="35" cy="44" rx="4" ry="12" fill="#fff" stroke="#64748b" stroke-width="2"/><circle cx="31" cy="60" r="11" fill="#fff" stroke="#64748b" stroke-width="2"/><ellipse cx="28" cy="76" rx="12" ry="10" fill="#fff" stroke="#64748b" stroke-width="2"/><circle cx="35" cy="58" r="2" fill="#dc2626"/></g>
-        <rect x="58" y="18" width="132" height="62" rx="8" fill="#fff" stroke="#334155" stroke-width="3"/><rect x="61" y="${21 + 56 * (1 - pct / 100)}" width="126" height="${56 * (pct / 100)}" rx="5" fill="${fillColor}" opacity="0.32"/><text x="124" y="56" text-anchor="middle" font-size="24" font-weight="900">${bus.load}%</text>
-        <path d="M194 34 H228 L242 54 V80 H194 Z" fill="#e2e8f0" stroke="#334155" stroke-width="3"/><circle cx="92" cy="86" r="12" fill="#1e293b"/><circle cx="220" cy="86" r="12" fill="#1e293b"/>
-      </svg><div style="font-size:11px; color:#312e81; font-weight:800;">🌕 中秋月兔護送清運・車斗載量與炭灰溫控監測中</div>`;
+      return `
+        <svg width="265" height="104" viewBox="0 0 280 110">
+          <circle cx="246" cy="24" r="16" fill="#fef08a" opacity="0.85"/>
+          <g class="bunny-hop-group">
+            <ellipse cx="26" cy="44" rx="4" ry="12" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+            <ellipse cx="35" cy="44" rx="4" ry="12" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+            <circle cx="31" cy="60" r="11" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+            <ellipse cx="28" cy="76" rx="12" ry="10" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+            <circle cx="16" cy="77" r="4" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+            <circle cx="35" cy="58" r="2" fill="#dc2626"/>
+          </g>
+          <rect x="58" y="18" width="132" height="62" rx="8" fill="#ffffff" stroke="#334155" stroke-width="3"/>
+          <rect x="61" y="${21 + (56 * (1 - pct / 100))}" width="126" height="${56 * (pct / 100)}" rx="5" fill="${fillColor}" opacity="0.32"/>
+          <text x="124" y="56" text-anchor="middle" font-size="24" font-weight="900" fill="#0f172a">${bus.load}%</text>
+          <path d="M194 34 H228 L242 54 V80 H194 Z" fill="#e2e8f0" stroke="#334155" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="204" y="40" width="22" height="14" rx="2" fill="#bae6fd" stroke="#334155" stroke-width="2"/>
+          <circle cx="92" cy="86" r="12" fill="#1e293b"/>
+          <circle cx="162" cy="86" r="12" fill="#1e293b"/>
+          <circle cx="220" cy="86" r="12" fill="#1e293b"/>
+        </svg>
+        <div style="font-size:11px; color:#312e81; font-weight:800;">🌕 中秋月兔護送清運・車斗載量與炭灰溫控監測中</div>
+      `;
     }
-    return `<svg width="210" height="92" viewBox="0 0 230 105">
-      <rect x="18" y="16" width="132" height="62" rx="8" fill="#fff" stroke="#334155" stroke-width="3"/><rect x="21" y="${19 + 56 * (1 - pct / 100)}" width="126" height="${56 * (pct / 100)}" rx="5" fill="${fillColor}" opacity="0.32"/><text x="84" y="54" text-anchor="middle" font-size="24" font-weight="900">${bus.load}%</text>
-      <path d="M154 32 H188 L202 52 V78 H154 Z" fill="#e2e8f0" stroke="#334155" stroke-width="3"/><circle cx="52" cy="84" r="12" fill="#1e293b"/><circle cx="180" cy="84" r="12" fill="#1e293b"/>
-    </svg>`;
+    return `
+      <svg width="210" height="92" viewBox="0 0 230 105">
+        <rect x="18" y="16" width="132" height="62" rx="8" fill="#ffffff" stroke="#334155" stroke-width="3"/>
+        <rect x="21" y="${19 + (56 * (1 - pct / 100))}" width="126" height="${56 * (pct / 100)}" rx="5" fill="${fillColor}" opacity="0.32"/>
+        <text x="84" y="54" text-anchor="middle" font-size="24" font-weight="900" fill="#0f172a">${bus.load}%</text>
+        <path d="M154 32 H188 L202 52 V78 H154 Z" fill="#e2e8f0" stroke="#334155" stroke-width="3" stroke-linejoin="round"/>
+        <rect x="164" y="38" width="22" height="14" rx="2" fill="#bae6fd" stroke="#334155" stroke-width="2"/>
+        <circle cx="52" cy="84" r="12" fill="#1e293b"/>
+        <circle cx="122" cy="84" r="12" fill="#1e293b"/>
+        <circle cx="180" cy="84" r="12" fill="#1e293b"/>
+      </svg>
+    `;
   }
 
   function bookVehicleWithLoading(busId) {
@@ -1409,7 +1478,9 @@
     segments.forEach((seg, idx) => {
       if (picked.length < 4 && idx % 2 === 0) {
         const heavy = state.rushHourMode ? (picked.length % 2 === 0) : (picked.length < 2);
-        seg.level = heavy ? 2 : 1; seg.speedKmh = heavy ? 14 : 24; seg.delayMin = heavy ? 5 : 2;
+        seg.level = heavy ? 2 : 1;
+        seg.speedKmh = heavy ? 14 : 24;
+        seg.delayMin = heavy ? 5 : 2;
         picked.push(seg);
       }
     });
@@ -1437,6 +1508,7 @@
     return null;
   }
 
+  // 完整恢復：一般道路吸附（exclude=motorway 排除國道，並同步校正站點至最近一般道路）
   async function snapSingleBusToRoads(bus) {
     if (!bus || bus.roadSnapped || bus.roadSnapping || !isBusScheduledToday(bus)) return;
     bus.roadSnapping = true;
@@ -1448,14 +1520,28 @@
         const route = data.routes?.[0];
         if (route?.legs) {
           if (Array.isArray(data.waypoints) && data.waypoints.length === bus.stops.length) {
-            data.waypoints.forEach((wp, i) => { if (wp?.location?.length === 2) { bus.stops[i].lng = wp.location[0]; bus.stops[i].lat = wp.location[1]; } });
+            data.waypoints.forEach((wp, i) => {
+              if (wp?.location?.length === 2) {
+                bus.stops[i].lng = wp.location[0];
+                bus.stops[i].lat = wp.location[1];
+              }
+            });
           }
           bus.segmentPaths = route.legs.map((leg, i) => {
             const pts = [];
-            leg.steps.forEach(st => st.geometry?.coordinates?.forEach(c => pts.push([c[1], c[0]])));
+            leg.steps.forEach(st => {
+              if (st.geometry?.coordinates) {
+                st.geometry.coordinates.forEach(c => {
+                  const pt = [c[1], c[0]];
+                  if (pts.length === 0 || pts[pts.length - 1][0] !== pt[0] || pts[pts.length - 1][1] !== pt[1]) {
+                    pts.push(pt);
+                  }
+                });
+              }
+            });
             return pts.length >= 2 ? pts : [[bus.stops[i].lat, bus.stops[i].lng], [bus.stops[i + 1].lat, bus.stops[i + 1].lng]];
           });
-          bus.segmentRoadNames = route.legs.map(leg => leg.steps.find(st => st.name)?.name || "");
+          bus.segmentRoadNames = route.legs.map(leg => leg.steps.find(st => st.name && st.name.trim())?.name.trim() || "");
           bus.roadSnapped = true;
           rebuildCityRoadNetworkStatus(bus.city);
         }
@@ -1472,7 +1558,7 @@
     const timer = setInterval(() => {
       if (state.currentCity !== city || i >= list.length) { clearInterval(timer); return; }
       const b = list[i++];
-      if (!b.roadSnapped) snapSingleBusToRoads(b);
+      if (!b.roadSnapped) snapSingleBusToRoads(b).then(() => { if (state.tab === "map") renderMapPage(); });
     }, 350);
   }
 
@@ -1519,6 +1605,30 @@
     return m === 0 ? `${s}秒` : `${m}分${s.toString().padStart(2, "0")}秒`;
   }
 
+  async function fetchRealWeather() {
+    try {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${state.userPos.lat}&longitude=${state.userPos.lng}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=Asia%2FTaipei`;
+      const res = await fetch(url);
+      if (!res.ok) return;
+      const data = await res.json();
+      const cur = data.current;
+      if (!cur) return;
+      const temp = Math.round(cur.temperature_2m), humidity = Math.round(cur.relative_humidity_2m);
+      const isRain = cur.weather_code >= 51, isHot = !isRain && temp >= 31;
+      const cityName = CITIES[state.currentCity].name;
+      WEATHER_PRESETS[0] = {
+        icon: isRain ? "⛈️" : (isHot ? "🔥" : "☀️"),
+        condition: isRain ? "即時降雨（現實氣象）" : (isHot ? "即時晴朗高溫（現實氣象）" : "即時晴時多雲（現實氣象）"),
+        outdoorTemp: temp, humidity, rainProb: isRain ? 80 : 15,
+        wind: `風速 ${Math.round(cur.wind_speed_10m)} km/h`,
+        advice: isRain ? `偵測到${cityName}降雨，自動微調行車節奏` : (isHot ? `偵測到${cityName}高溫，加強車斗蓄熱監測` : `已即時同步${cityName}室外氣溫與濕度`),
+        isLive: true
+      };
+      state.weatherIdx = 0;
+      renderAll();
+    } catch (e) {}
+  }
+
   function dispatchReplacementVehicle(problemBus, reason) {
     problemBus.isFullReturning = true; problemBus.returnCountdown = 25; problemBus.dispatchCount += 1;
     const newId = `${problemBus.baseId}-接管${problemBus.dispatchCount}`;
@@ -1546,9 +1656,10 @@
 
   function renderWeatherAndTrafficBanners() {
     const w = WEATHER_PRESETS[state.weatherIdx], cObj = CITIES[state.currentCity];
+    const liveTag = w.isLive ? "🟢 現實氣象連線中" : "🟡 模擬氣象情境";
     document.getElementById("weatherBanner").innerHTML = `
       <div class="weather-main"><div style="font-size:32px;">${w.icon}</div><div>
-        <div style="font-size:11px; opacity:0.95; font-weight:700;">${cObj.name}（週${DAY_NAMES[state.simDayOfWeek]}・${cObj.districtLabel}）</div>
+        <div style="font-size:11px; opacity:0.95; font-weight:700;">${cObj.name}（週${DAY_NAMES[state.simDayOfWeek]}・${cObj.districtLabel}）・${liveTag}</div>
         <div style="display:flex; align-items:baseline; gap:6px; margin-top:2px;"><span class="weather-temp">${w.outdoorTemp}°C</span><span style="font-size:13px; font-weight:700;">${w.condition}</span></div>
         <div style="font-size:11px; opacity:0.92; margin-top:3px;">${w.advice}</div>
       </div></div>
@@ -1676,6 +1787,7 @@
     vehicleLayerGroup = L.layerGroup().addTo(leafletMap);
   }
 
+  // 完整恢復：雙色一般道路吸附軌跡（已走過灰線＋未走過彩色虛線＋各站圓點＋塞車光暈＋紅綠燈倒數）
   function renderMapPage() {
     renderWeatherAndTrafficBanners();
     const cityRoutes = ROUTES.filter(b => b.city === state.currentCity);
@@ -1684,18 +1796,26 @@
       const tag = t.offDutyToday ? "🛌" : (b.waitingSignal ? "🚦" : (t.tz ? "🚗" : ""));
       return `<button class="pill ${b.id === state.selectedBusId ? "active" : ""}" onclick="selectBusOnMap('${b.id}')">${b.id} ${tag}</button>`;
     }).join("");
-    const bus = cityRoutes.find(b => b.id === state.selectedBusId) || cityRoutes[0];
-    const t = getBusTelemetry(bus);
-    document.getElementById("mapModeLabel").textContent = state.showAllVehicles ? `${CITIES[state.currentCity].name}全部 ${cityRoutes.length} 條路線總覽` : `${bus.id}（${bus.areaTag}・${bus.roadSnapped ? "已吸附一般道路" : "一般道路路線"}）`;
+
+    const selectedBus = cityRoutes.find(b => b.id === state.selectedBusId) || cityRoutes[0];
+    const t = getBusTelemetry(selectedBus);
+    document.getElementById("mapModeLabel").textContent = state.showAllVehicles
+      ? `${CITIES[state.currentCity].name}全部 ${cityRoutes.length} 條路線總覽`
+      : `${selectedBus.id}（${selectedBus.areaTag}・${selectedBus.roadSnapped ? "已吸附一般道路" : "一般道路吸附中..."}）`;
+
     initRealMap();
     setTimeout(() => leafletMap?.invalidateSize(), 50);
 
-    routeLayerGroup?.clearLayers(); trafficLayerGroup?.clearLayers(); vehicleLayerGroup?.clearLayers();
+    routeLayerGroup?.clearLayers();
+    trafficLayerGroup?.clearLayers();
+    vehicleLayerGroup?.clearLayers();
+
     (CITY_ROAD_TRAFFIC[state.currentCity] || []).filter(z => z.level > 0).forEach(z => {
       const col = z.level === 2 ? "#dc2626" : "#f59e0b";
-      L.polyline(z.coords, { color: col, weight: 14, opacity: 0.35 }).addTo(trafficLayerGroup);
-      L.polyline(z.coords, { color: col, weight: 6, opacity: 0.92 }).bindTooltip(`${z.roadName}（${z.speedKmh}km/h）`).addTo(trafficLayerGroup);
+      L.polyline(z.coords, { color: col, weight: 14, opacity: 0.35, lineCap: "round" }).addTo(trafficLayerGroup);
+      L.polyline(z.coords, { color: col, weight: 6, opacity: 0.92, lineCap: "round" }).bindTooltip(`${z.roadName}（${z.speedKmh}km/h）`).addTo(trafficLayerGroup);
     });
+
     (CITY_ROAD_SIGNALS[state.currentCity] || []).forEach(sg => {
       const st = getSignalState(sg, state.tickCount);
       const icon = L.divIcon({
@@ -1706,27 +1826,74 @@
       L.marker([sg.lat, sg.lng], { icon }).bindTooltip(`${sg.name}（${st.isRed ? "紅燈" : "綠燈"}剩${st.remainSec}s）`).addTo(trafficLayerGroup);
     });
 
-    const busesToShow = state.showAllVehicles ? cityRoutes : [bus];
-    busesToShow.forEach(b => {
-      const bt = getBusTelemetry(b);
-      const pts = [];
-      (b.segmentPaths || []).forEach(seg => pts.push(...seg));
-      if (pts.length < 2) b.stops.forEach(s => pts.push([s.lat, s.lng]));
-      if (pts.length >= 2) L.polyline(pts, { color: b.color, weight: b.id === bus.id ? 5 : 3, dashArray: "8, 6" }).addTo(routeLayerGroup);
+    const userIcon = L.divIcon({
+      className: "",
+      html: `<div style="background:#2563eb; color:#fff; border:2px solid #fff; border-radius:999px; padding:2px 7px; font-size:10px; font-weight:800; white-space:nowrap;">📍 搜尋位置</div>`,
+      iconAnchor: [32, 12]
+    });
+    L.marker([state.userPos.lat, state.userPos.lng], { icon: userIcon }).bindTooltip(state.userPos.name).addTo(vehicleLayerGroup);
+
+    const busesToShow = state.showAllVehicles ? cityRoutes : [selectedBus];
+    busesToShow.forEach(bus => {
+      const bt = getBusTelemetry(bus);
+      const isMain = bus.id === selectedBus.id;
+      const splitIdx = Math.floor(Math.min(bus.progress, bus.stops.length - 1));
+
+      // 已走過的一般道路軌跡（灰色實線）
+      let passedCoords = [];
+      for (let i = 0; i < splitIdx; i++) {
+        const seg = (bus.segmentPaths && bus.segmentPaths[i]) ? bus.segmentPaths[i] : [[bus.stops[i].lat, bus.stops[i].lng], [bus.stops[i + 1].lat, bus.stops[i + 1].lng]];
+        passedCoords.push(...seg);
+      }
+      if (splitIdx < bus.stops.length - 1 && !bt.isScheduled && !bt.offDutyToday) {
+        const curSeg = (bus.segmentPaths && bus.segmentPaths[splitIdx]) ? bus.segmentPaths[splitIdx] : [[bus.stops[splitIdx].lat, bus.stops[splitIdx].lng], [bus.stops[splitIdx + 1].lat, bus.stops[splitIdx + 1].lng]];
+        const cutIdx = Math.floor(bt.frac * (curSeg.length - 1));
+        passedCoords.push(...curSeg.slice(0, cutIdx + 1), [bt.curLat, bt.curLng]);
+      }
+      if (passedCoords.length >= 2) {
+        L.polyline(passedCoords, { color: "#94a3b8", weight: isMain ? 5 : 3, opacity: 0.85 }).addTo(routeLayerGroup);
+      }
+
+      // 剩餘的一般道路軌跡（彩色虛線）
+      let remainCoords = [[bt.curLat, bt.curLng]];
+      if (splitIdx < bus.stops.length - 1) {
+        const curSeg = (bus.segmentPaths && bus.segmentPaths[splitIdx]) ? bus.segmentPaths[splitIdx] : [[bus.stops[splitIdx].lat, bus.stops[splitIdx].lng], [bus.stops[splitIdx + 1].lat, bus.stops[splitIdx + 1].lng]];
+        const cutIdx = Math.floor(bt.frac * (curSeg.length - 1));
+        remainCoords.push(...curSeg.slice(cutIdx + 1));
+      }
+      for (let i = splitIdx + 1; i < bus.stops.length - 1; i++) {
+        const seg = (bus.segmentPaths && bus.segmentPaths[i]) ? bus.segmentPaths[i] : [[bus.stops[i].lat, bus.stops[i].lng], [bus.stops[i + 1].lat, bus.stops[i + 1].lng]];
+        remainCoords.push(...seg);
+      }
+      if (remainCoords.length >= 2) {
+        L.polyline(remainCoords, { color: bus.color, weight: isMain ? 5 : 3, dashArray: "8, 6", opacity: 0.95 }).addTo(routeLayerGroup);
+      }
+
+      // 各站圓點標記
+      if (!state.showAllVehicles || isMain) {
+        bus.stops.forEach((st, idx) => {
+          const isNext = idx === bt.nextStopIdx && !bt.isFinished && !bt.offDutyToday;
+          const isPassed = !bt.offDutyToday && !bt.isScheduled && idx <= splitIdx;
+          const fillColor = isNext ? (bus.collectingCountdown > 0 ? "#16a34a" : "#ea580c") : (isPassed ? "#94a3b8" : "#ffffff");
+          L.circleMarker([st.lat, st.lng], { radius: isNext ? 7 : 4.5, fillColor, color: isNext ? "#ffffff" : bus.color, weight: 2, fillOpacity: 1 })
+            .bindTooltip(st.name).addTo(routeLayerGroup);
+        });
+      }
+
       const emoji = state.holidayMode === "xmas" ? "🎅" : (state.holidayMode === "midautumn" ? "🐇🚛" : (state.holidayMode === "cny" ? "🧧🚛" : "🚛"));
       const icon = L.divIcon({
         className: "",
-        html: `<div style="background:${bt.offDutyToday ? "#64748b" : (b.waitingSignal ? "#b91c1c" : b.color)}; color:#fff; border:2px solid #fff; border-radius:999px; padding:3px 8px; font-size:11px; font-weight:800; white-space:nowrap;">${emoji} ${b.id} ${bt.offDutyToday ? "定休" : `${b.load}%`}</div>`,
+        html: `<div style="background:${bt.offDutyToday ? "#64748b" : (bus.waitingSignal ? "#b91c1c" : bus.color)}; color:#fff; border:2px solid #fff; border-radius:999px; padding:3px 8px; font-size:11px; font-weight:800; white-space:nowrap;">${emoji} ${bus.id} ${bt.offDutyToday ? "定休" : `${bus.load}%`}</div>`,
         iconAnchor: [48, 12]
       });
-      L.marker([bt.curLat, bt.curLng], { icon }).on("click", () => selectBusOnMap(b.id)).addTo(vehicleLayerGroup);
+      L.marker([bt.curLat, bt.curLng], { icon }).on("click", () => selectBusOnMap(bus.id)).addTo(vehicleLayerGroup);
     });
 
     const gmaps = `https://www.google.com/maps/search/?api=1&query=${t.curLat.toFixed(5)},${t.curLng.toFixed(5)}`;
     const amaps = `https://maps.apple.com/?ll=${t.curLat.toFixed(5)},${t.curLng.toFixed(5)}`;
     document.getElementById("mapInfoCard").innerHTML = `
       <div class="card" style="margin-bottom:0;">
-        <div class="card-header"><div><b>${bus.id}</b> <span style="font-size:12px; color:var(--muted);">載量 <b>${bus.load}%</b>・車斗 <b>${bus.temp.toFixed(1)}°C</b></span></div><span class="badge badge-ok">${t.offDutyToday ? "今日定休" : (bus.roadSnapped ? "已吸附一般道路" : "一般道路路線")}</span></div>
+        <div class="card-header"><div><b>${selectedBus.id}</b> <span style="font-size:12px; color:var(--muted);">載量 <b>${selectedBus.load}%</b>・車斗 <b>${selectedBus.temp.toFixed(1)}°C</b></span></div><span class="badge badge-ok">${t.offDutyToday ? "今日定休" : (selectedBus.roadSnapped ? "已吸附一般道路" : "一般道路吸附中...")}</span></div>
         <div class="hero-stop-box"><div class="hero-stop-title stop-oneline">下一站：${t.nextStop.name}</div><div class="hero-stop-bottom"><span class="eta-main">預計 ${t.etaStr} 抵達</span><span class="eta-sub">剩 ${formatCountdown(t.remainSecToNext)}</span></div></div>
         <div class="ext-maps"><a class="btn-ext" href="${gmaps}" target="_blank" rel="noopener">📍 Google Maps 街景</a><a class="btn-ext" href="${amaps}" target="_blank" rel="noopener">🍎 Apple 地圖</a></div>
       </div>
@@ -1738,18 +1905,28 @@
     const keys = Object.keys(CITIES).filter(k => state.regionFilter === "all" || CITIES[k].region === state.regionFilter);
     sel.innerHTML = keys.map(k => `<option value="${k}" ${k === state.currentCity ? "selected" : ""}>${CITIES[k].name}</option>`).join("");
   }
-  function filterRegion(r) { state.regionFilter = r; document.querySelectorAll(".region-chip").forEach(b => b.classList.toggle("active", b.dataset.region === r)); populateCitySelect(); switchCity(document.getElementById("citySelect").value); }
+
+  function filterRegion(r) {
+    state.regionFilter = r;
+    document.querySelectorAll(".region-chip").forEach(b => b.classList.toggle("active", b.dataset.region === r));
+    populateCitySelect();
+    switchCity(document.getElementById("citySelect").value);
+  }
+
   function switchCity(k) {
     state.currentCity = k;
     const cityRoutes = ROUTES.filter(r => r.city === k);
     const active = cityRoutes.find(r => !r.isRetired && isBusScheduledToday(r)) || cityRoutes[0];
     if (active) state.selectedBusId = active.id;
+    fetchRealWeather();
     rebuildCityRoadNetworkStatus(k);
     scheduleCityRoadSnapping(k);
     renderAll();
     leafletMap?.setView(CITIES[k].center, CITIES[k].zoom);
   }
+
   function quickSearchArea(q) { document.getElementById("areaSearchInput").value = q; runAreaSearch(); }
+
   function runAreaSearch() {
     const raw = (document.getElementById("areaSearchInput").value || "").trim().toLowerCase();
     if (!raw) { state.areaSearchSummary = ""; renderHome(); return; }
@@ -1758,22 +1935,44 @@
     state.userPos = { name: hit.label, lat: hit.lat, lng: hit.lng };
     state.areaSearchSummary = `<div style="background:#ecfdf5; color:#065f46; padding:6px 9px; border-radius:8px; font-weight:800;">📍 ${hit.label}</div>`;
     if (state.currentCity !== hit.city) switchCity(hit.city);
-    setFilter("nearest"); renderAll();
+    setFilter("nearest");
+    renderAll();
   }
-  function setFilter(m) { state.filterMode = m; document.querySelectorAll(".filter-chip").forEach(b => b.classList.toggle("active", b.dataset.filter === m)); renderHome(); }
+
+  function setFilter(m) {
+    state.filterMode = m;
+    document.querySelectorAll(".filter-chip").forEach(b => b.classList.toggle("active", b.dataset.filter === m));
+    renderHome();
+  }
+
   function switchTab(t) {
     state.tab = t;
     document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
     document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
-    document.getElementById(`page-${t}`).classList.add("active"); document.getElementById(`nav-${t}`).classList.add("active");
+    document.getElementById(`page-${t}`).classList.add("active");
+    document.getElementById(`nav-${t}`).classList.add("active");
     renderAll();
-    if (t === "map") { const b = ROUTES.find(x => x.id === state.selectedBusId); if (b && !b.roadSnapped) snapSingleBusToRoads(b).then(() => renderMapPage()); }
+    if (t === "map") {
+      const b = ROUTES.find(x => x.id === state.selectedBusId);
+      if (b && !b.roadSnapped) snapSingleBusToRoads(b).then(() => renderMapPage());
+    }
   }
+
   function selectBusAndOpenDetail(id) { state.selectedBusId = id; switchTab("detail"); }
   function selectBusAndOpenMap(id) { state.selectedBusId = id; state.showAllVehicles = false; switchTab("map"); }
-  function selectBusOnMap(id) { state.selectedBusId = id; const b = ROUTES.find(x => x.id === id); if (b && !b.roadSnapped) snapSingleBusToRoads(b).then(() => renderMapPage()); renderMapPage(); }
+  function selectBusOnMap(id) {
+    state.selectedBusId = id;
+    const b = ROUTES.find(x => x.id === id);
+    if (b && !b.roadSnapped) snapSingleBusToRoads(b).then(() => renderMapPage());
+    renderMapPage();
+    centerSelectedBus();
+  }
+
   function toggleAllVehicles() { state.showAllVehicles = !state.showAllVehicles; renderMapPage(); }
-  function centerSelectedBus() { const b = ROUTES.find(x => x.id === state.selectedBusId); if (b) { const t = getBusTelemetry(b); leafletMap?.setView([t.curLat, t.curLng], 15); } }
+  function centerSelectedBus() {
+    const b = ROUTES.find(x => x.id === state.selectedBusId);
+    if (b) { const t = getBusTelemetry(b); leafletMap?.setView([t.curLat, t.curLng], 15); }
+  }
   function useRealGPS() { navigator.geolocation?.getCurrentPosition(p => { state.userPos = { name: "GPS 定位", lat: p.coords.latitude, lng: p.coords.longitude }; renderHome(); }); }
   function toggleLayout() { document.getElementById("appShell").classList.toggle("tablet-wide"); setTimeout(() => leafletMap?.invalidateSize(), 200); }
   function toggleDemo() { document.getElementById("demoDrawer").classList.toggle("open"); document.getElementById("btnDemoToggle").classList.toggle("active"); }
@@ -1808,6 +2007,7 @@
 
   setLogoStyle("A");
   populateCitySelect();
+  fetchRealWeather();
   rebuildCityRoadNetworkStatus("kaohsiung");
   scheduleCityRoadSnapping("kaohsiung");
   renderAll();
