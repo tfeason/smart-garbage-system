@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>智慧垃圾清理系統 - 第三組互動原型 v13.4</title>
+  <title>智慧垃圾清理系統 - 第三組互動原型 v13.5</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
@@ -21,7 +21,12 @@
       --border: #e2e8f0;
       --shadow: 0 3px 12px rgba(15, 23, 42, 0.07);
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
@@ -31,6 +36,7 @@
       justify-content: center;
       min-height: 100vh;
     }
+
     .app-shell {
       width: 100%;
       max-width: 520px;
@@ -39,16 +45,20 @@
       display: flex;
       flex-direction: column;
       position: relative;
-      box-shadow: 0 0 30px rgba(0,0,0,0.15);
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.15);
       transition: max-width 0.25s ease;
       overflow-x: hidden;
     }
+
     @media (min-width: 768px) {
       .app-shell { max-width: 820px; }
       .bottom-nav { max-width: 820px !important; }
       .map-wrap { height: 430px !important; }
     }
-    .app-shell.tablet-wide { max-width: 960px; }
+
+    .app-shell.tablet-wide {
+      max-width: 960px;
+    }
 
     /* 站名單行＋視窗比例自動縮放 */
     .stop-oneline {
@@ -59,6 +69,7 @@
       font-size: clamp(12px, 3.6vw, 15px);
       letter-spacing: -0.02em;
     }
+
     .stop-oneline-sm {
       display: block;
       width: 100%;
@@ -67,10 +78,12 @@
       font-size: clamp(10.5px, 3.0vw, 12px);
       letter-spacing: -0.02em;
     }
+
     @media (min-width: 768px) {
       .stop-oneline { font-size: 15px; }
       .stop-oneline-sm { font-size: 12px; }
     }
+
     .app-shell.tablet-wide .stop-oneline { font-size: 15px; }
     .app-shell.tablet-wide .stop-oneline-sm { font-size: 12px; }
 
@@ -86,9 +99,18 @@
       z-index: 1000;
       transition: background 0.3s ease;
     }
-    .app-shell.theme-xmas .topbar { background: linear-gradient(135deg, #991b1b, #15803d); }
-    .app-shell.theme-midautumn .topbar { background: linear-gradient(135deg, #1e1b4b, #4338ca); }
-    .app-shell.theme-cny .topbar { background: linear-gradient(135deg, #b91c1c, #d97706); }
+
+    .app-shell.theme-xmas .topbar {
+      background: linear-gradient(135deg, #991b1b, #15803d);
+    }
+
+    .app-shell.theme-midautumn .topbar {
+      background: linear-gradient(135deg, #1e1b4b, #4338ca);
+    }
+
+    .app-shell.theme-cny .topbar {
+      background: linear-gradient(135deg, #b91c1c, #d97706);
+    }
 
     .holiday-fx-layer {
       position: fixed;
@@ -102,6 +124,7 @@
       overflow: hidden;
       z-index: 1200;
     }
+
     .fx-particle {
       position: absolute;
       top: -28px;
@@ -109,6 +132,7 @@
       will-change: transform, opacity;
       animation: fxGentleFall ease-in-out infinite;
     }
+
     @keyframes fxGentleFall {
       0% { transform: translate3d(0, -16px, 0) rotate(0deg); opacity: 0; }
       15% { opacity: var(--fx-opacity, 0.68); }
@@ -121,7 +145,10 @@
       0%, 100% { transform: translateY(0px); }
       45% { transform: translateY(-13px); }
     }
-    .bunny-hop-group { animation: bunnyHop 0.72s ease-in-out infinite; }
+
+    .bunny-hop-group {
+      animation: bunnyHop 0.72s ease-in-out infinite;
+    }
 
     .holiday-banner {
       border-radius: 12px;
@@ -135,11 +162,32 @@
       gap: 8px;
       box-shadow: var(--shadow);
     }
-    .holiday-banner.xmas { background: #fef2f2; border: 1.5px solid #fca5a5; color: #991b1b; }
-    .holiday-banner.midautumn { background: #eef2ff; border: 1.5px solid #a5b4fc; color: #312e81; }
-    .holiday-banner.cny { background: #fffbeb; border: 1.5px solid #fcd34d; color: #92400e; }
 
-    .brand-group { display: flex; align-items: center; gap: 9px; cursor: pointer; }
+    .holiday-banner.xmas {
+      background: #fef2f2;
+      border: 1.5px solid #fca5a5;
+      color: #991b1b;
+    }
+
+    .holiday-banner.midautumn {
+      background: #eef2ff;
+      border: 1.5px solid #a5b4fc;
+      color: #312e81;
+    }
+
+    .holiday-banner.cny {
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      color: #92400e;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+    }
+
     .brand-logo {
       width: 36px;
       height: 36px;
@@ -148,15 +196,30 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
       flex-shrink: 0;
     }
-    .topbar-title { font-size: 15px; font-weight: 900; line-height: 1.2; }
-    .topbar-sub { font-size: 10.5px; opacity: 0.92; font-weight: 700; }
-    .topbar-actions { display: flex; gap: 6px; }
+
+    .topbar-title {
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .topbar-sub {
+      font-size: 10.5px;
+      opacity: 0.92;
+      font-weight: 700;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 6px;
+    }
+
     .btn-top {
-      background: rgba(255,255,255,0.18);
-      border: 1px solid rgba(255,255,255,0.35);
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
       color: #fff;
       padding: 6px 10px;
       border-radius: 999px;
@@ -164,7 +227,13 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .btn-top.active { background: #f59e0b; border-color: #f59e0b; color: #1e293b; }
+
+    .btn-top.active {
+      background: #f59e0b;
+      border-color: #f59e0b;
+      color: #1e293b;
+    }
+
     .btn-sm {
       background: #f0fdfa;
       color: var(--primary-dark);
@@ -190,21 +259,26 @@
       font-weight: 800;
       box-shadow: var(--shadow);
     }
+
     .booking-toast.done {
       background: #ecfdf5;
       color: #065f46;
       border: 1.5px solid #34d399;
     }
+
     .spinner {
       width: 16px;
       height: 16px;
-      border: 2.5px solid rgba(255,255,255,0.28);
+      border: 2.5px solid rgba(255, 255, 255, 0.28);
       border-top-color: #2dd4bf;
       border-radius: 50%;
       animation: spin 0.75s linear infinite;
       flex-shrink: 0;
     }
-    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
 
     .demo-drawer {
       display: none;
@@ -215,9 +289,24 @@
       font-size: 12px;
       z-index: 999;
     }
-    .demo-drawer.open { display: block; }
-    .demo-group-lbl { font-size: 11px; color: #94a3b8; margin: 7px 0 4px; font-weight: 700; }
-    .demo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+
+    .demo-drawer.open {
+      display: block;
+    }
+
+    .demo-group-lbl {
+      font-size: 11px;
+      color: #94a3b8;
+      margin: 7px 0 4px;
+      font-weight: 700;
+    }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
     .btn-demo {
       background: #334155;
       color: #fff;
@@ -229,12 +318,31 @@
       cursor: pointer;
       text-align: left;
     }
-    .btn-demo.on { background: #0f766e; border-color: #2dd4bf; }
-    .btn-demo.warn { background: #991b1b; border-color: #f87171; }
 
-    .content { flex: 1; padding: 12px; padding-bottom: 76px; overflow-y: auto; }
-    .page { display: none; }
-    .page.active { display: block; }
+    .btn-demo.on {
+      background: #0f766e;
+      border-color: #2dd4bf;
+    }
+
+    .btn-demo.warn {
+      background: #991b1b;
+      border-color: #f87171;
+    }
+
+    .content {
+      flex: 1;
+      padding: 12px;
+      padding-bottom: 76px;
+      overflow-y: auto;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
 
     .card {
       background: var(--card);
@@ -244,7 +352,12 @@
       box-shadow: var(--shadow);
       border: 1px solid var(--border);
     }
-    .card.offduty-card { opacity: 0.84; border-style: dashed; }
+
+    .card.offduty-card {
+      opacity: 0.84;
+      border-style: dashed;
+    }
+
     .card-header {
       display: flex;
       justify-content: space-between;
@@ -261,7 +374,13 @@
       margin-bottom: 10px;
       box-shadow: var(--shadow);
     }
-    .hub-top-row { display: flex; gap: 6px; align-items: center; }
+
+    .hub-top-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
     .city-select {
       width: 106px;
       flex-shrink: 0;
@@ -273,6 +392,7 @@
       color: var(--text);
       background: #f0fdfa;
     }
+
     .search-input {
       flex: 1;
       min-width: 0;
@@ -283,7 +403,11 @@
       background: #fff;
       outline: none;
     }
-    .search-input:focus { border-color: var(--primary); }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
     .btn-search {
       background: var(--primary);
       color: #fff;
@@ -295,7 +419,14 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    .region-row { display: flex; gap: 4px; overflow-x: auto; margin-top: 7px; }
+
+    .region-row {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      margin-top: 7px;
+    }
+
     .region-chip {
       flex-shrink: 0;
       padding: 4px 8px;
@@ -307,8 +438,21 @@
       color: var(--muted);
       cursor: pointer;
     }
-    .region-chip.active { background: var(--primary-dark); color: #fff; border-color: var(--primary-dark); }
-    .quick-area-tags { display: flex; gap: 5px; align-items: center; overflow-x: auto; margin-top: 7px; }
+
+    .region-chip.active {
+      background: var(--primary-dark);
+      color: #fff;
+      border-color: var(--primary-dark);
+    }
+
+    .quick-area-tags {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      overflow-x: auto;
+      margin-top: 7px;
+    }
+
     .area-tag {
       flex-shrink: 0;
       background: #f1f5f9;
@@ -332,9 +476,26 @@
       align-items: center;
       box-shadow: var(--shadow);
     }
-    .weather-main { display: flex; align-items: center; gap: 10px; }
-    .weather-temp { font-size: 24px; font-weight: 900; line-height: 1; }
-    .weather-meta { font-size: 11px; opacity: 0.94; text-align: right; line-height: 1.45; white-space: nowrap; }
+
+    .weather-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .weather-temp {
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .weather-meta {
+      font-size: 11px;
+      opacity: 0.94;
+      text-align: right;
+      line-height: 1.45;
+      white-space: nowrap;
+    }
 
     .traffic-panel {
       background: #fff;
@@ -345,13 +506,22 @@
       box-shadow: var(--shadow);
       font-size: 12px;
     }
+
     .traffic-panel-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 6px;
     }
-    .traffic-dots { display: flex; gap: 7px; align-items: center; font-weight: 800; font-size: 11.5px; }
+
+    .traffic-dots {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+      font-weight: 800;
+      font-size: 11.5px;
+    }
+
     .traffic-detail-list {
       margin-top: 7px;
       padding-top: 7px;
@@ -360,6 +530,7 @@
       flex-direction: column;
       gap: 5px;
     }
+
     .road-pill-row {
       display: flex;
       align-items: center;
@@ -370,7 +541,14 @@
       background: #f8fafc;
     }
 
-    .filter-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 8px; }
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 8px;
+    }
+
     .filter-chip {
       flex-shrink: 0;
       padding: 6px 11px;
@@ -382,7 +560,12 @@
       color: var(--muted);
       cursor: pointer;
     }
-    .filter-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .filter-chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
 
     .badge {
       display: inline-flex;
@@ -395,6 +578,7 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
+
     .badge-ok { background: var(--primary-light); color: var(--primary-dark); }
     .badge-booked { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
     .badge-scheduled { background: #e0e7ff; color: #3730a3; }
@@ -408,7 +592,9 @@
     .badge-dispatch { background: #dbeafe; color: #1d4ed8; }
     .badge-retired { background: #e2e8f0; color: #475569; }
 
-    .bus-card.selected { border: 2px solid var(--primary); }
+    .bus-card.selected {
+      border: 2px solid var(--primary);
+    }
 
     .hero-stop-box {
       background: #f0fdfa;
@@ -418,12 +604,17 @@
       border-radius: 10px;
       margin-top: 6px;
     }
+
     .hero-stop-box.scheduled { background: #eef2ff; border-color: #c7d2fe; border-left-color: #4f46e5; }
     .hero-stop-box.offduty { background: #f8fafc; border-color: #cbd5e1; border-left-color: #94a3b8; }
     .hero-stop-box.collecting { background: #f0fdf4; border-color: #bbf7d0; border-left-color: #16a34a; }
     .hero-stop-box.jammed { background: #fffbeb; border-color: #fde68a; border-left-color: #d97706; }
 
-    .hero-stop-title { font-weight: 900; color: var(--text); }
+    .hero-stop-title {
+      font-weight: 900;
+      color: var(--text);
+    }
+
     .hero-stop-bottom {
       margin-top: 6px;
       display: flex;
@@ -431,8 +622,18 @@
       align-items: baseline;
       gap: 6px;
     }
-    .eta-main { font-size: 16px; font-weight: 900; color: var(--primary-dark); }
-    .eta-sub { font-size: 12px; font-weight: 700; color: #475569; }
+
+    .eta-main {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--primary-dark);
+    }
+
+    .eta-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+    }
 
     .road-status-tag {
       margin-top: 5px;
@@ -440,14 +641,33 @@
       border-radius: 7px;
       font-weight: 800;
     }
+
     .road-status-tag.jam { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
     .road-status-tag.slow { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
     .road-status-tag.red { background: #fef2f2; color: #991b1b; border: 1px solid #fca5a5; }
 
-    .load-bar-bg { width: 100%; height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 5px; }
-    .load-bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+    .load-bar-bg {
+      width: 100%;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 5px;
+    }
 
-    .card-quick-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+    .load-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .card-quick-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
     .btn-quick {
       padding: 8px 6px;
       border-radius: 9px;
@@ -460,15 +680,37 @@
       text-align: center;
       white-space: nowrap;
     }
+
     .btn-quick.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
     .btn-quick.booked { background: #f59e0b; color: #1e293b; border-color: #f59e0b; }
 
-    .metrics-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
-    .metric-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 8px; text-align: center; }
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .metric-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+    }
+
     .metric-val { font-size: 16px; font-weight: 900; color: var(--text); }
     .metric-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
-    .truck-visual { background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 12px; padding: 10px; text-align: center; margin: 8px 0; }
+    .truck-visual {
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      margin: 8px 0;
+    }
+
     .btn-primary {
       width: 100%;
       background: var(--primary);
@@ -482,7 +724,14 @@
       margin-top: 8px;
     }
 
-    .bus-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
+    .bus-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+
     .pill {
       flex-shrink: 0;
       padding: 6px 11px;
@@ -493,7 +742,12 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
 
     .map-wrap {
       position: relative;
@@ -504,18 +758,34 @@
       overflow: hidden;
       border: 1px solid #cbd5e1;
     }
-    #realMap { width: 100%; height: 100%; z-index: 1; }
-    .map-controls { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 6px; z-index: 500; }
+
+    #realMap {
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .map-controls {
+      position: absolute;
+      right: 10px;
+      top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 500;
+    }
+
     .map-ctrl-btn {
       padding: 6px 9px;
       border-radius: 8px;
       border: 1px solid #cbd5e1;
-      background: rgba(255,255,255,0.96);
+      background: rgba(255, 255, 255, 0.96);
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
     }
+
     .map-mode-badge {
       position: absolute;
       left: 10px;
@@ -528,6 +798,7 @@
       font-size: 11px;
       font-weight: 700;
     }
+
     .map-weather-pill {
       position: absolute;
       left: 10px;
@@ -539,9 +810,16 @@
       border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
     }
-    .ext-maps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; }
+
+    .ext-maps {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 9px;
+    }
+
     .btn-ext {
       padding: 9px;
       border-radius: 9px;
@@ -568,7 +846,11 @@
       padding: 7px 0;
       z-index: 1000;
     }
-    .app-shell.tablet-wide .bottom-nav { max-width: 960px; }
+
+    .app-shell.tablet-wide .bottom-nav {
+      max-width: 960px;
+    }
+
     .nav-item {
       border: none;
       background: none;
@@ -581,8 +863,14 @@
       color: var(--muted);
       cursor: pointer;
     }
-    .nav-item.active { color: var(--primary); }
-    .nav-icon { font-size: 18px; }
+
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    .nav-icon {
+      font-size: 18px;
+    }
   </style>
 </head>
 <body>
@@ -594,7 +882,7 @@
       <div class="brand-logo" id="brandLogoBox" aria-hidden="true"></div>
       <div>
         <div class="topbar-title" id="topbarTitle">智慧垃圾清理系統</div>
-        <div class="topbar-sub" id="topbarSub">v13.4｜全功能保留・308 班次輪值・道路網路況</div>
+        <div class="topbar-sub" id="topbarSub">v13.5｜全功能完整展開・308 班次輪值</div>
       </div>
     </div>
     <div class="topbar-actions">
@@ -775,23 +1063,19 @@
     taoyuan:    { name: "桃園市", region: "north", districtLabel: "桃園・中壢・八德・平鎮・蘆竹・龜山等14線", center: [24.9850, 121.2650], zoom: 12 },
     hsinchu_c:  { name: "新竹市", region: "north", districtLabel: "東區・北區・香山・關埔・南寮・清大等14線", center: [24.8035, 120.9715], zoom: 13 },
     hsinchu_co: { name: "新竹縣", region: "north", districtLabel: "竹北・竹東・湖口・新豐・新埔・關西等14線", center: [24.8320, 121.0350], zoom: 12 },
-
     taichung:   { name: "台中市", region: "central", districtLabel: "西屯・北區・南屯・豐原・大里・太平等14線", center: [24.1680, 120.6650], zoom: 12 },
     changhua:   { name: "彰化縣", region: "central", districtLabel: "彰化市・員林・鹿港・和美・溪湖・田中等14線", center: [24.0450, 120.5420], zoom: 12 },
     nantou:     { name: "南投縣", region: "central", districtLabel: "南投市・草屯・埔里・竹山・集集・名間等14線", center: [23.9120, 120.7250], zoom: 12 },
     miaoli:     { name: "苗栗縣", region: "central", districtLabel: "苗栗市・頭份・竹南・苑裡・通霄・後龍等14線", center: [24.5680, 120.8220], zoom: 12 },
     yunlin:     { name: "雲林縣", region: "central", districtLabel: "斗六・虎尾・西螺・斗南・北港・麥寮等14線", center: [23.7080, 120.4830], zoom: 12 },
-
     chiayi_c:   { name: "嘉義市", region: "south", districtLabel: "東區・西區・嘉基・大雅・北興・湖子內等14線", center: [23.4800, 120.4495], zoom: 13 },
     chiayi_co:  { name: "嘉義縣", region: "south", districtLabel: "太保・民雄・朴子・水上・中埔・大林等14線", center: [23.4620, 120.3650], zoom: 12 },
     tainan:     { name: "台南市", region: "south", districtLabel: "安平・永康・東區・安南・新營・善化等14線", center: [23.0250, 120.2250], zoom: 12 },
     kaohsiung:  { name: "高雄市", region: "south", districtLabel: "燕巢・大社・楠梓・左營・三民・鳳山等14線", center: [22.7460, 120.3560], zoom: 12 },
     pingtung:   { name: "屏東縣", region: "south", districtLabel: "屏東市・潮州・東港・內埔・萬丹・恆春等14線", center: [22.5830, 120.5180], zoom: 12 },
-
     yilan:      { name: "宜蘭縣", region: "east", districtLabel: "宜蘭市・羅東・礁溪・頭城・蘇澳・冬山等14線", center: [24.7280, 121.7630], zoom: 12 },
     hualien:    { name: "花蓮縣", region: "east", districtLabel: "花蓮市・吉安・新城・壽豐・鳳林・玉里等14線", center: [23.9570, 121.5815], zoom: 12 },
     taitung:    { name: "台東縣", region: "east", districtLabel: "台東市・卑南・知本・太麻里・關山・成功等14線", center: [22.7880, 121.1245], zoom: 12 },
-
     penghu:     { name: "澎湖縣", region: "islands", districtLabel: "馬公・湖西・白沙・西嶼・山水・文澳等14線", center: [23.5780, 119.5865], zoom: 13 },
     kinmen:     { name: "金門縣", region: "islands", districtLabel: "金城・金湖・金沙・金寧・烈嶼・料羅等14線", center: [24.4420, 118.3685], zoom: 13 },
     lienchiang: { name: "連江縣", region: "islands", districtLabel: "南竿・北竿・東引・莒光・福澳・馬港等14線", center: [26.1650, 119.9650], zoom: 13 }
@@ -848,8 +1132,13 @@
     return { isRed, remainSec: isRed ? (9 - pos) : (cycle - pos) };
   }
 
-  function makeStop(name, lat, lng) { return { name, lat, lng }; }
-  function formatClockOffset(offsetMin) { return new Date(Date.now() + offsetMin * 60000).toTimeString().slice(0, 5); }
+  function makeStop(name, lat, lng) {
+    return { name, lat, lng };
+  }
+
+  function formatClockOffset(offsetMin) {
+    return new Date(Date.now() + offsetMin * 60000).toTimeString().slice(0, 5);
+  }
 
   function createBus(id, city, areaTag, name, departOffsetMin, startsInSec, load, progress, speedPerSec, color, stops, serviceDays = [1, 2, 4, 5, 6]) {
     return {
@@ -863,7 +1152,6 @@
     };
   }
 
-  // 全台 22 縣市：每縣市 14 條路線（共 308 班次）
   const ROUTES = [
     createBus("KEA-8821", "kaohsiung", "燕巢", "燕巢大學城主線", -18, 0, 64, 3.4, 0.08, "#0f766e", [
       makeStop("1. 燕巢清潔隊", 22.7932, 120.3622),
@@ -973,14 +1261,21 @@
     tickCount: 0
   };
 
-  function isBusScheduledToday(bus) { return Array.isArray(bus.serviceDays) && bus.serviceDays.includes(state.simDayOfWeek); }
-  function formatServiceDays(days) { return "每週" + (days || []).map(d => DAY_NAMES[d]).join("、"); }
+  function isBusScheduledToday(bus) {
+    return Array.isArray(bus.serviceDays) && bus.serviceDays.includes(state.simDayOfWeek);
+  }
+
+  function formatServiceDays(days) {
+    return "每週" + (days || []).map(d => DAY_NAMES[d]).join("、");
+  }
 
   function cycleSimDay() {
     state.simDayOfWeek = (state.simDayOfWeek + 1) % 7;
     document.getElementById("btnSimDay").textContent = `📅 模擬星期：週${DAY_NAMES[state.simDayOfWeek]}（點此切換）`;
     const activeToday = ROUTES.filter(r => r.city === state.currentCity && !r.isRetired && isBusScheduledToday(r));
-    if (activeToday.length > 0 && !activeToday.some(r => r.id === state.selectedBusId)) state.selectedBusId = activeToday[0].id;
+    if (activeToday.length > 0 && !activeToday.some(r => r.id === state.selectedBusId)) {
+      state.selectedBusId = activeToday[0].id;
+    }
     rebuildCityRoadNetworkStatus(state.currentCity);
     renderAll();
   }
@@ -1022,10 +1317,15 @@
   function renderHolidayBanner() {
     const el = document.getElementById("holidayBannerBox");
     if (!el) return;
-    if (state.holidayMode === "xmas") el.innerHTML = `<div class="holiday-banner xmas"><span>🎄 聖誕彩蛋：微雪飄落中・詳情頁已變身聖誕老人拉雪橇！</span><button class="btn-sm" onclick="switchTab('detail')">看雪橇</button></div>`;
-    else if (state.holidayMode === "midautumn") el.innerHTML = `<div class="holiday-banner midautumn"><span>🌕 中秋彩蛋：烤肉炭灰請先澆熄冷卻・詳情頁有小兔子跟車跳躍！</span><button class="btn-sm" onclick="switchTab('detail')">看跳兔</button></div>`;
-    else if (state.holidayMode === "cny") el.innerHTML = `<div class="holiday-banner cny"><span>🧧 過年彩蛋：新春燙金紅包雨・年終大掃除請做好分類！</span><button class="btn-sm" onclick="setHolidayMode('none')">關閉</button></div>`;
-    else el.innerHTML = "";
+    if (state.holidayMode === "xmas") {
+      el.innerHTML = `<div class="holiday-banner xmas"><span>🎄 聖誕彩蛋：微雪飄落中・詳情頁已變身聖誕老人拉雪橇！</span><button class="btn-sm" onclick="switchTab('detail')">看雪橇</button></div>`;
+    } else if (state.holidayMode === "midautumn") {
+      el.innerHTML = `<div class="holiday-banner midautumn"><span>🌕 中秋彩蛋：烤肉炭灰請先澆熄冷卻・詳情頁有小兔子跟車跳躍！</span><button class="btn-sm" onclick="switchTab('detail')">看跳兔</button></div>`;
+    } else if (state.holidayMode === "cny") {
+      el.innerHTML = `<div class="holiday-banner cny"><span>🧧 過年彩蛋：新春燙金紅包雨・年終大掃除請做好分類！</span><button class="btn-sm" onclick="setHolidayMode('none')">關閉</button></div>`;
+    } else {
+      el.innerHTML = "";
+    }
   }
 
   function buildVehicleIllustrationSvg(bus, fillColor) {
@@ -1057,9 +1357,21 @@
 
   function bookVehicleWithLoading(busId) {
     if (state.loadingBusId) return;
-    if (state.bookedBusId === busId) { state.bookedBusId = null; state.bookingMessage = `已取消 ${busId} 預約鎖定`; renderAll(); return; }
-    state.loadingBusId = busId; state.selectedBusId = busId; renderAll();
-    setTimeout(() => { state.loadingBusId = null; state.bookedBusId = busId; state.bookingMessage = `✅ 已完成 ${busId} 預約鎖定（系統已同步最新車況與抵達時間）`; renderAll(); }, 1200);
+    if (state.bookedBusId === busId) {
+      state.bookedBusId = null;
+      state.bookingMessage = `已取消 ${busId} 預約鎖定`;
+      renderAll();
+      return;
+    }
+    state.loadingBusId = busId;
+    state.selectedBusId = busId;
+    renderAll();
+    setTimeout(() => {
+      state.loadingBusId = null;
+      state.bookedBusId = busId;
+      state.bookingMessage = `✅ 已完成 ${busId} 預約鎖定（系統已同步最新車況與抵達時間）`;
+      renderAll();
+    }, 1200);
   }
 
   function renderBookingBanner() {
@@ -1152,7 +1464,6 @@
     bus.roadSnapping = false;
   }
 
-  // 非阻塞分批吸附本市路線（先吸目前選取車，其餘隔 350ms 逐一背景吸附，不阻塞載入）
   function scheduleCityRoadSnapping(city) {
     const list = ROUTES.filter(r => r.city === city && !r.isRetired && isBusScheduledToday(r) && !r.roadSnapped);
     const cur = list.find(r => r.id === state.selectedBusId) || list[0];
@@ -1237,7 +1548,7 @@
     const w = WEATHER_PRESETS[state.weatherIdx], cObj = CITIES[state.currentCity];
     document.getElementById("weatherBanner").innerHTML = `
       <div class="weather-main"><div style="font-size:32px;">${w.icon}</div><div>
-        <div style="font-size:11px; font-weight:700;">${cObj.name}（週${DAY_NAMES[state.simDayOfWeek]}・${cObj.districtLabel}）</div>
+        <div style="font-size:11px; opacity:0.95; font-weight:700;">${cObj.name}（週${DAY_NAMES[state.simDayOfWeek]}・${cObj.districtLabel}）</div>
         <div style="display:flex; align-items:baseline; gap:6px; margin-top:2px;"><span class="weather-temp">${w.outdoorTemp}°C</span><span style="font-size:13px; font-weight:700;">${w.condition}</span></div>
         <div style="font-size:11px; opacity:0.92; margin-top:3px;">${w.advice}</div>
       </div></div>
@@ -1264,7 +1575,9 @@
   }
 
   function renderHome() {
-    renderHolidayBanner(); renderBookingBanner(); renderWeatherAndTrafficBanners();
+    renderHolidayBanner();
+    renderBookingBanner();
+    renderWeatherAndTrafficBanners();
     document.getElementById("areaSearchResultBox").innerHTML = state.areaSearchSummary;
     const cityRoutes = ROUTES.filter(b => b.city === state.currentCity);
     document.querySelector('.filter-chip[data-filter="all"]').textContent = `今日出勤 (${cityRoutes.filter(b => isBusScheduledToday(b)).length})`;
@@ -1381,7 +1694,7 @@
     (CITY_ROAD_TRAFFIC[state.currentCity] || []).filter(z => z.level > 0).forEach(z => {
       const col = z.level === 2 ? "#dc2626" : "#f59e0b";
       L.polyline(z.coords, { color: col, weight: 14, opacity: 0.35 }).addTo(trafficLayerGroup);
-      L.polyline(z.coords, { color: col, weight: 6, opacity: 0.92 }).bindTooltip(`${z.roadName}（${z.speedKmh} km/h）`).addTo(trafficLayerGroup);
+      L.polyline(z.coords, { color: col, weight: 6, opacity: 0.92 }).bindTooltip(`${z.roadName}（${z.speedKmh}km/h）`).addTo(trafficLayerGroup);
     });
     (CITY_ROAD_SIGNALS[state.currentCity] || []).forEach(sg => {
       const st = getSignalState(sg, state.tickCount);
