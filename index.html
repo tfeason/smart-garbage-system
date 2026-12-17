@@ -844,11 +844,11 @@
       <button class="btn-demo" id="btnHolidayMidautumn" onclick="setHolidayMode('midautumn')">🌕 中秋跳兔</button>
       <button class="btn-demo" id="btnHolidayCny" onclick="setHolidayMode('cny')">🧧 過年紅包雨</button>
     </div>
-    <div class="demo-group-lbl">⏱️ 行車節奏、天候與紅綠燈機率（30%・9-12s）</div>
+    <div class="demo-group-lbl">⏱️ 行車節奏、天候與紅綠燈機率（2%・5-7s）</div>
     <div class="demo-grid">
       <button class="btn-demo on" id="btnRun" onclick="toggleRunning()">⏸️ 暫停／繼續</button>
       <button class="btn-demo" id="btnSpeed" onclick="toggleSpeed()">⚡ 速度：1x（切 4x）</button>
-      <button class="btn-demo" id="btnToggleSignals" onclick="forceAllRedLights()">🚦 紅燈停等測試（9-12s）</button>
+      <button class="btn-demo" id="btnToggleSignals" onclick="forceAllRedLights()">🚦 紅燈停等測試（5-7s）</button>
       <button class="btn-demo" id="btnWeather" onclick="cycleWeather()">🌦️ 切換天氣情境</button>
     </div>
     <div class="demo-group-lbl">🚨 突發事件與自動加派接管</div>
@@ -1009,11 +1009,11 @@
     { icon: "⛈️", condition: "午後雷陣雨模擬（路面濕滑）", outdoorTemp: 24, humidity: 88, rainProb: 80, wind: "陣風 4 級", advice: "雨天注意路面濕滑，系統已自動納入行車延誤估算", isLive: false }
   ];
 
-  // 獨立紅綠燈機率演算法區塊：不判斷路口，僅針對單一執勤且非收集中的車輛下達 9-12 秒停等命令（機率 30%）
+  // 獨立紅綠燈機率演算法區塊：不判斷路口，僅針對單一執勤且非收集中的車輛下達 5-7 秒停等命令（機率 2%）
   const trafficSignalEngine = {
-    probability: 0.30,
-    minStopSec: 9,
-    maxStopSec: 12,
+    probability: 0.02,
+    minStopSec: 5,
+    maxStopSec: 7,
     sampleStopSec() {
       return Math.floor(Math.random() * (this.maxStopSec - this.minStopSec + 1)) + this.minStopSec;
     },
