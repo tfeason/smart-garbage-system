@@ -331,21 +331,21 @@
     }
 
     @keyframes pageSlideFromRight {
-      from { opacity: 0.25; transform: translateX(28px); }
+      from { opacity: 0.25; transform: translateX(36px); }
       to { opacity: 1; transform: translateX(0); }
     }
 
     @keyframes pageSlideFromLeft {
-      from { opacity: 0.25; transform: translateX(-28px); }
+      from { opacity: 0.25; transform: translateX(-36px); }
       to { opacity: 1; transform: translateX(0); }
     }
 
     .page.active.slide-next {
-      animation: pageSlideFromRight 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: pageSlideFromRight 0.48s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .page.active.slide-prev {
-      animation: pageSlideFromLeft 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: pageSlideFromLeft 0.48s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .card {
@@ -1867,7 +1867,7 @@
         } else {
           renderMapPage();
         }
-      }, 250);
+      }, 500);
     } else {
       state.mapReadyAfterTransition = true;
       renderAll();
@@ -1893,7 +1893,7 @@
   function toggleLayout() {
     document.getElementById("appShell").classList.toggle("tablet-wide");
     if (state.tab === "map" && state.mapReadyAfterTransition) {
-      setTimeout(() => leafletMap?.invalidateSize(), 260);
+      setTimeout(() => leafletMap?.invalidateSize(), 510);
     }
   }
   function toggleDemo() { document.getElementById("demoDrawer").classList.toggle("open"); document.getElementById("btnDemoToggle").classList.toggle("active"); }
