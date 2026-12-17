@@ -330,6 +330,24 @@
       display: block;
     }
 
+    @keyframes pageSlideFromRight {
+      from { opacity: 0.25; transform: translateX(28px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes pageSlideFromLeft {
+      from { opacity: 0.25; transform: translateX(-28px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .page.active.slide-next {
+      animation: pageSlideFromRight 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .page.active.slide-prev {
+      animation: pageSlideFromLeft 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     .card {
       background: var(--card);
       border-radius: 15px;
@@ -1071,7 +1089,6 @@
     return { name, lat, lng };
   }
 
-  // 將路線站點沿既有站點方向與一般道路微幅偏移，統一擴充至 targetCount（預設 14 站）
   function expandStopsToCount(baseStops, areaTag, targetCount = 14) {
     const cleanStops = baseStops.map((s, idx) =>
       makeStop(`${idx + 1}. ${s.name.replace(/^\d+\.\s*/, "")}`, s.lat, s.lng)
@@ -1203,8 +1220,12 @@
     });
   })();
 
+  const TAB_ORDER = ["home", "map", "detail"];
+
   let state = {
     tab: "home",
+    slideDir: "next",
+    mapReadyAfterTransition: true,
     currentCity: "kaohsiung",
     regionFilter: "all",
     selectedBusId: "KEA-8821",
@@ -1466,7 +1487,7 @@
     const timer = setInterval(() => {
       if (state.currentCity !== city || i >= list.length) { clearInterval(timer); return; }
       const b = list[i++];
-      if (!b.roadSnapped) snapSingleBusToRoads(b).then(() => { if (state.tab === "map") renderMapPage(); });
+      if (!b.roadSnapped) snapSingleBusToRoads(b).then(() => { if (state.tab === "map" && state.mapReadyAfterTransition) renderMapPage(); });
     }, 350);
   }
 
@@ -1684,8 +1705,18 @@
     const selectedBus = cityRoutes.find(b => b.id === state.selectedBusId) || cityRoutes[0];
     const t = getBusTelemetry(selectedBus);
     document.getElementById("mapModeLabel").textContent = state.showAllVehicles ? `${CITIES[state.currentCity].name}全部 ${cityRoutes.length} 條路線總覽` : `${selectedBus.id}（${selectedBus.areaTag}・${selectedBus.roadSnapped ? "已吸附一般道路" : "一般道路吸附中..."}）`;
+
+    if (!state.mapReadyAfterTransition) {
+      document.getElementById("mapInfoCard").innerHTML = `
+        <div class="card" style="margin-bottom:0;">
+          <div style="font-size:12px; color:var(--muted); font-weight:700;">頁面滑動切換中，切換完成後載入地圖...</div>
+        </div>
+      `;
+      return;
+    }
+
     initRealMap();
-    setTimeout(() => leafletMap?.invalidateSize(), 50);
+    leafletMap?.invalidateSize();
 
     routeLayerGroup?.clearLayers(); vehicleLayerGroup?.clearLayers();
 
@@ -1781,7 +1812,9 @@
     fetchRealWeather();
     scheduleCityRoadSnapping(k);
     renderAll();
-    leafletMap?.setView(CITIES[k].center, CITIES[k].zoom);
+    if (state.tab === "map" && state.mapReadyAfterTransition) {
+      leafletMap?.setView(CITIES[k].center, CITIES[k].zoom);
+    }
   }
 
   function quickSearchArea(q) { document.getElementById("areaSearchInput").value = q; runAreaSearch(); }
@@ -1805,15 +1838,39 @@
   }
 
   function switchTab(t) {
+    if (state.tab === t) return;
+    const prevIdx = TAB_ORDER.indexOf(state.tab);
+    const nextIdx = TAB_ORDER.indexOf(t);
+    state.slideDir = nextIdx >= prevIdx ? "next" : "prev";
     state.tab = t;
-    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+
+    document.querySelectorAll(".page").forEach(p => {
+      p.classList.remove("active", "slide-next", "slide-prev");
+    });
     document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
-    document.getElementById(`page-${t}`).classList.add("active");
+
+    const targetPage = document.getElementById(`page-${t}`);
+    targetPage.classList.add("active", state.slideDir === "next" ? "slide-next" : "slide-prev");
     document.getElementById(`nav-${t}`).classList.add("active");
-    renderAll();
+
     if (t === "map") {
-      const b = ROUTES.find(x => x.id === state.selectedBusId);
-      if (b && !b.roadSnapped) snapSingleBusToRoads(b).then(() => renderMapPage());
+      state.mapReadyAfterTransition = false;
+      renderMapPage();
+      setTimeout(() => {
+        if (state.tab !== "map") return;
+        state.mapReadyAfterTransition = true;
+        const b = ROUTES.find(x => x.id === state.selectedBusId);
+        if (b && !b.roadSnapped) {
+          snapSingleBusToRoads(b).then(() => {
+            if (state.tab === "map") renderMapPage();
+          });
+        } else {
+          renderMapPage();
+        }
+      }, 250);
+    } else {
+      state.mapReadyAfterTransition = true;
+      renderAll();
     }
   }
 
@@ -1822,7 +1879,7 @@
   function selectBusOnMap(id) {
     state.selectedBusId = id;
     const b = ROUTES.find(x => x.id === id);
-    if (b && !b.roadSnapped) snapSingleBusToRoads(b).then(() => renderMapPage());
+    if (b && !b.roadSnapped) snapSingleBusToRoads(b).then(() => { if (state.tab === "map" && state.mapReadyAfterTransition) renderMapPage(); });
     renderMapPage();
     centerSelectedBus();
   }
@@ -1833,14 +1890,23 @@
     if (b) { const t = getBusTelemetry(b); leafletMap?.setView([t.curLat, t.curLng], 15); }
   }
   function useRealGPS() { navigator.geolocation?.getCurrentPosition(p => { state.userPos = { name: "GPS 定位", lat: p.coords.latitude, lng: p.coords.longitude }; renderHome(); }); }
-  function toggleLayout() { document.getElementById("appShell").classList.toggle("tablet-wide"); setTimeout(() => leafletMap?.invalidateSize(), 200); }
+  function toggleLayout() {
+    document.getElementById("appShell").classList.toggle("tablet-wide");
+    if (state.tab === "map" && state.mapReadyAfterTransition) {
+      setTimeout(() => leafletMap?.invalidateSize(), 260);
+    }
+  }
   function toggleDemo() { document.getElementById("demoDrawer").classList.toggle("open"); document.getElementById("btnDemoToggle").classList.toggle("active"); }
   function toggleRunning() { state.running = !state.running; }
   function toggleSpeed() { state.speedMultiplier = state.speedMultiplier === 1 ? 4 : 1; document.getElementById("btnSpeed").textContent = `⚡ 速度：${state.speedMultiplier}x（切換）`; }
   function cycleWeather() { state.weatherIdx = (state.weatherIdx + 1) % WEATHER_PRESETS.length; renderAll(); }
   function forceAllRedLights() { trafficSignalEngine.toggleManualOverride(state.currentCity); renderAll(); }
   function launchWaitingBuses() { ROUTES.forEach(b => { if (b.city === state.currentCity && isBusScheduledToday(b)) b.startsInSec = 0; }); renderAll(); }
-  function renderAll() { if (state.tab === "home") renderHome(); if (state.tab === "detail") renderDetail(); if (state.tab === "map") renderMapPage(); }
+  function renderAll() {
+    if (state.tab === "home") renderHome();
+    if (state.tab === "detail") renderDetail();
+    if (state.tab === "map") renderMapPage();
+  }
 
   setInterval(() => {
     if (!state.running) return;
@@ -1851,10 +1917,12 @@
       if (bus.isFullReturning || bus.incidentType) { bus.returnCountdown = Math.max(0, bus.returnCountdown - 1); if (bus.returnCountdown === 0) bus.isRetired = true; return; }
       if (bus.collectingCountdown > 0) {
         bus.waitingSignal = null;
-        bus.collectingCountdown -= 1;
-        if (bus.collectingCountdown === 0) {
+        bus.collectingCountdown = Math.max(0, bus.collectingCountdown - 1);
+        if (!bus.isFullReturning && !bus.incidentType) {
           bus.load = Math.min(100, bus.load + 1);
-          if (bus.load >= 100) dispatchReplacementVehicle(bus, "full");
+          if (bus.load >= 100) {
+            dispatchReplacementVehicle(bus, "full");
+          }
         }
         return;
       }
