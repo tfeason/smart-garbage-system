@@ -95,7 +95,7 @@
       justify-content: space-between;
       position: sticky;
       top: 0;
-      z-index: 1000;
+      z-index: 1300;
       transition: background 0.3s ease;
     }
 
@@ -183,20 +183,7 @@
     .brand-group {
       display: flex;
       align-items: center;
-      gap: 9px;
-      cursor: pointer;
-    }
-
-    .brand-logo {
-      width: 36px;
-      height: 36px;
-      border-radius: 9px;
-      background: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
-      flex-shrink: 0;
+      gap: 0;
     }
 
     .topbar-title {
@@ -832,8 +819,7 @@
 
 <div class="app-shell" id="appShell">
   <div class="topbar">
-    <div class="brand-group" onclick="cycleLogoStyle()" title="點此切換標誌樣式">
-      <div class="brand-logo" id="brandLogoBox" aria-hidden="true"></div>
+    <div class="brand-group">
       <div>
         <div class="topbar-title" id="topbarTitle">智慧垃圾清理系統</div>
         <div class="topbar-sub" id="topbarSub">v13.7｜一般道路吸附・輪值排班・節日彩蛋</div>
@@ -858,17 +844,11 @@
       <button class="btn-demo" id="btnHolidayMidautumn" onclick="setHolidayMode('midautumn')">🌕 中秋跳兔</button>
       <button class="btn-demo" id="btnHolidayCny" onclick="setHolidayMode('cny')">🧧 過年紅包雨</button>
     </div>
-    <div class="demo-group-lbl">🎨 代表標誌樣式切換</div>
-    <div class="demo-grid" style="grid-template-columns: repeat(3, 1fr);">
-      <button class="btn-demo on" id="btnLogoA" onclick="setLogoStyle('A')">A. 定位＋打勾</button>
-      <button class="btn-demo" id="btnLogoB" onclick="setLogoStyle('B')">B. 智慧垃圾車</button>
-      <button class="btn-demo" id="btnLogoC" onclick="setLogoStyle('C')">C. 循環綠葉</button>
-    </div>
-    <div class="demo-group-lbl">⏱️ 行車節奏、天候與紅綠燈</div>
+    <div class="demo-group-lbl">⏱️ 行車節奏、天候與紅綠燈機率（2%・5-7s）</div>
     <div class="demo-grid">
       <button class="btn-demo on" id="btnRun" onclick="toggleRunning()">⏸️ 暫停／繼續</button>
       <button class="btn-demo" id="btnSpeed" onclick="toggleSpeed()">⚡ 速度：1x（切 4x）</button>
-      <button class="btn-demo" id="btnToggleSignals" onclick="forceAllRedLights()">🚦 切換路口紅綠燈</button>
+      <button class="btn-demo" id="btnToggleSignals" onclick="forceAllRedLights()">🚦 紅燈停等測試（5-7s）</button>
       <button class="btn-demo" id="btnWeather" onclick="cycleWeather()">🌦️ 切換天氣情境</button>
     </div>
     <div class="demo-group-lbl">🚨 突發事件與自動加派接管</div>
@@ -963,51 +943,6 @@
 <script>
   const DAY_NAMES = ["日", "一", "二", "三", "四", "五", "六"];
 
-  const LOGO_SVGS = {
-    A: {
-      name: "A款：定位＋打勾",
-      svg: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none">
-        <path d="M12 2.5C7.8 2.5 4.5 5.8 4.5 10C4.5 15.2 12 21.5 12 21.5C12 21.5 19.5 15.2 19.5 10C19.5 5.8 16.2 2.5 12 2.5Z" fill="#0f766e"/>
-        <path d="M9.2 10.5L11.2 12.5L15 8.7" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>`
-    },
-    B: {
-      name: "B款：智慧垃圾車＋訊號",
-      svg: `<svg width="26" height="26" viewBox="0 0 72 72" fill="none">
-        <rect x="10" y="24" width="32" height="24" rx="5" fill="#0f766e"/>
-        <path d="M44 30H55L62 39V48H44V30Z" fill="#0d9488"/>
-        <circle cx="22" cy="52" r="6" fill="#f59e0b" stroke="#ffffff" stroke-width="2"/>
-        <circle cx="53" cy="52" r="6" fill="#f59e0b" stroke="#ffffff" stroke-width="2"/>
-        <path d="M19 16C25 11 35 11 41 16" stroke="#0f766e" stroke-width="4" stroke-linecap="round"/>
-      </svg>`
-    },
-    C: {
-      name: "C款：循環綠葉＋雷達",
-      svg: `<svg width="26" height="26" viewBox="0 0 72 72" fill="none">
-        <circle cx="36" cy="36" r="24" stroke="#0f766e" stroke-width="4.5" stroke-dasharray="9 6"/>
-        <path d="M36 18C27 26 26 36 32 45C36 51 45 49 48 42C51 35 45 25 36 18Z" fill="#0f766e"/>
-        <circle cx="36" cy="36" r="5" fill="#ffffff"/>
-      </svg>`
-    }
-  };
-
-  let currentLogoKey = "A";
-
-  function setLogoStyle(key) {
-    if (!LOGO_SVGS[key]) return;
-    currentLogoKey = key;
-    document.getElementById("brandLogoBox").innerHTML = LOGO_SVGS[key].svg;
-    ["A", "B", "C"].forEach(k => {
-      const btn = document.getElementById(`btnLogo${k}`);
-      if (btn) btn.classList.toggle("on", k === key);
-    });
-  }
-
-  function cycleLogoStyle() {
-    const order = ["A", "B", "C"];
-    setLogoStyle(order[(order.indexOf(currentLogoKey) + 1) % order.length]);
-  }
-
   const CITIES = {
     taipei:     { name: "台北市", region: "north", districtLabel: "信義・士林・大安・內湖・北投・萬華等14線", center: [25.0480, 121.5450], zoom: 12 },
     newtaipei:  { name: "新北市", region: "north", districtLabel: "板橋・新莊・三重・中和・永和・淡水等14線", center: [25.0250, 121.4650], zoom: 12 },
@@ -1074,14 +1009,64 @@
     { icon: "⛈️", condition: "午後雷陣雨模擬（路面濕滑）", outdoorTemp: 24, humidity: 88, rainProb: 80, wind: "陣風 4 級", advice: "雨天注意路面濕滑，系統已自動納入行車延誤估算", isLive: false }
   ];
 
-  const CITY_ROAD_SIGNALS = {};
-
-  function getSignalState(sig, tick) {
-    const cycle = 20;
-    const pos = (tick + sig.offset) % cycle;
-    const isRed = pos < 9;
-    return { isRed, remainSec: isRed ? (9 - pos) : (cycle - pos) };
-  }
+  // 獨立紅綠燈機率演算法區塊：不判斷路口，僅針對單一執勤且非收集中的車輛下達 5-7 秒停等命令（機率 2%）
+  const trafficSignalEngine = {
+    probability: 0.02,
+    minStopSec: 5,
+    maxStopSec: 7,
+    sampleStopSec() {
+      return Math.floor(Math.random() * (this.maxStopSec - this.minStopSec + 1)) + this.minStopSec;
+    },
+    canEvaluateBus(bus) {
+      return Boolean(
+        bus &&
+        !bus.isRetired &&
+        !bus.isFullReturning &&
+        !bus.incidentType &&
+        bus.startsInSec === 0 &&
+        bus.collectingCountdown === 0
+      );
+    },
+    stepBus(bus) {
+      // 正在收集垃圾時不影響行徑，亦不進入紅綠燈停等
+      if (bus.collectingCountdown > 0) {
+        bus.waitingSignal = null;
+        return false;
+      }
+      if (!this.canEvaluateBus(bus)) {
+        bus.waitingSignal = null;
+        return false;
+      }
+      if (bus.waitingSignal && bus.waitingSignal.remainSec > 0) {
+        bus.waitingSignal.remainSec -= 1;
+        if (bus.waitingSignal.remainSec <= 0) {
+          bus.waitingSignal = null;
+          return false;
+        }
+        return true;
+      }
+      if (Math.random() < this.probability) {
+        bus.waitingSignal = {
+          reason: "機率紅燈",
+          remainSec: this.sampleStopSec()
+        };
+        return true;
+      }
+      bus.waitingSignal = null;
+      return false;
+    },
+    toggleManualOverride(city) {
+      const candidates = ROUTES.filter(b => b.city === city && isBusScheduledToday(b) && this.canEvaluateBus(b));
+      if (candidates.length === 0) return;
+      const anyWaiting = candidates.some(b => b.waitingSignal && b.waitingSignal.remainSec > 0);
+      if (anyWaiting) {
+        candidates.forEach(b => { b.waitingSignal = null; });
+      } else {
+        const target = candidates.find(b => b.id === state.selectedBusId) || candidates[0];
+        target.waitingSignal = { reason: "機率紅燈", remainSec: this.sampleStopSec() };
+      }
+    }
+  };
 
   function makeStop(name, lat, lng) {
     return { name, lat, lng };
@@ -1227,7 +1212,6 @@
     if (activeToday.length > 0 && !activeToday.some(r => r.id === state.selectedBusId)) {
       state.selectedBusId = activeToday[0].id;
     }
-    rebuildCityRoadSignals(state.currentCity);
     scheduleCityRoadSnapping(state.currentCity);
     renderAll();
   }
@@ -1407,35 +1391,6 @@
     return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
   }
 
-  function rebuildCityRoadSignals(city) {
-    const cityBuses = ROUTES.filter(b => b.city === city && !b.isRetired && isBusScheduledToday(b));
-    const signals = [];
-    cityBuses.forEach((bus, bIdx) => {
-      for (let sIdx = 0; sIdx < bus.stops.length - 1; sIdx++) {
-        const sA = bus.stops[sIdx], sB = bus.stops[sIdx + 1];
-        const rawPts = (bus.segmentPaths?.[sIdx]?.length >= 2) ? bus.segmentPaths[sIdx] : [[sA.lat, sA.lng], [(sA.lat + sB.lat) / 2, (sA.lng + sB.lng) / 2], [sB.lat, sB.lng]];
-        const stopA = sA.name.replace(/^\d+\.\s*/, ""), stopB = sB.name.replace(/^\d+\.\s*/, "");
-        const osrmRoad = bus.segmentRoadNames?.[sIdx] || "";
-        const mid = rawPts[Math.floor(rawPts.length / 2)];
-        if (!signals.some(sg => calcGeoMeters(sg.lat, sg.lng, mid[0], mid[1]) < 240) && signals.length < 14) {
-          signals.push({ id: `SG-${bus.id}-${sIdx}`, city, name: osrmRoad ? `${osrmRoad}・${stopB}路口` : `${stopA}・${stopB}路口`, lat: mid[0], lng: mid[1], offset: (bIdx * 5 + sIdx * 3) % 20 });
-        }
-      }
-    });
-    CITY_ROAD_SIGNALS[city] = signals;
-  }
-
-  function detectRedSignalOnMap(city, lat, lng, tick) {
-    for (const sig of (CITY_ROAD_SIGNALS[city] || [])) {
-      if (calcGeoMeters(lat, lng, sig.lat, sig.lng) <= 115) {
-        const st = getSignalState(sig, tick);
-        if (st.isRed) return { ...sig, remainSec: st.remainSec };
-      }
-    }
-    return null;
-  }
-
-  // 一般道路吸附（exclude=motorway 排除國道，並同步校正站點至最近一般道路）
   async function snapSingleBusToRoads(bus) {
     if (!bus || bus.roadSnapped || bus.roadSnapping || !isBusScheduledToday(bus)) return;
     bus.roadSnapping = true;
@@ -1470,7 +1425,6 @@
           });
           bus.segmentRoadNames = route.legs.map(leg => leg.steps.find(st => st.name && st.name.trim())?.name.trim() || "");
           bus.roadSnapped = true;
-          rebuildCityRoadSignals(bus.city);
         }
       }
     } catch (e) {}
@@ -1626,8 +1580,8 @@
       else if (bus.waitingSignal) badge = `<span class="badge badge-redlight">🚦 紅燈${bus.waitingSignal.remainSec}s</span>`;
       else if (t.isArrivingSoon) badge = `<span class="badge badge-soon">🔔 即將抵達</span>`;
 
-      const signalNote = (!t.offDutyToday && !t.isScheduled && !bus.isRetired && bus.waitingSignal)
-        ? `<div class="road-status-tag red stop-oneline-sm">🚦 紅燈停等路口：${bus.waitingSignal.name}（剩 ${bus.waitingSignal.remainSec} 秒）</div>`
+      const signalNote = (!t.offDutyToday && !t.isScheduled && !bus.isRetired && bus.collectingCountdown === 0 && bus.waitingSignal)
+        ? `<div class="road-status-tag red stop-oneline-sm">🚦 紅燈機率停等中（剩 ${bus.waitingSignal.remainSec} 秒）</div>`
         : "";
 
       const headline = t.offDutyToday ? `首站：${bus.stops[0].name}（今日未排班）` : (bus.isRetired ? `任務已由接管車接續` : (t.isScheduled ? `首站：${bus.stops[0].name}` : (bus.collectingCountdown > 0 ? `停靠收運：${t.nextStop.name}` : `下一站（${t.nextStopIdx + 1}/${bus.stops.length}）：${t.nextStop.name}`)));
@@ -1675,7 +1629,7 @@
           <div class="metric-box"><div class="metric-val">🌡️ ${bus.temp.toFixed(1)}°C</div><div class="metric-lbl">車斗溫度</div></div>
           <div class="metric-box"><div class="metric-val" style="color:#0284c7;">${w.icon} ${w.outdoorTemp}°C</div><div class="metric-lbl">室外氣溫</div></div>
           <div class="metric-box"><div class="metric-val">🕒 ${t.departTimeStr}</div><div class="metric-lbl">首站發車</div></div>
-          <div class="metric-box"><div class="metric-val">${t.offDutyToday ? "今日定休" : (bus.waitingSignal ? `紅燈${bus.waitingSignal.remainSec}s` : "通行順暢")}</div><div class="metric-lbl stop-oneline-sm">${bus.waitingSignal ? bus.waitingSignal.name : formatServiceDays(bus.serviceDays)}</div></div>
+          <div class="metric-box"><div class="metric-val">${t.offDutyToday ? "今日定休" : (bus.waitingSignal ? `紅燈${bus.waitingSignal.remainSec}s` : "通行順暢")}</div><div class="metric-lbl stop-oneline-sm">${bus.waitingSignal ? "紅燈機率停等" : formatServiceDays(bus.serviceDays)}</div></div>
         </div>
         <button class="btn-primary" onclick="selectBusAndOpenMap('${bus.id}')">🗺️ 切換至真實地圖追蹤</button>
       </div>
@@ -1683,13 +1637,12 @@
     `;
   }
 
-  let leafletMap = null, routeLayerGroup = null, vehicleLayerGroup = null, trafficLayerGroup = null;
+  let leafletMap = null, routeLayerGroup = null, vehicleLayerGroup = null;
   function initRealMap() {
     if (leafletMap || typeof L === "undefined") return;
     leafletMap = L.map("realMap", { zoomControl: false }).setView(CITIES[state.currentCity].center, CITIES[state.currentCity].zoom);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(leafletMap);
     routeLayerGroup = L.layerGroup().addTo(leafletMap);
-    trafficLayerGroup = L.layerGroup().addTo(leafletMap);
     vehicleLayerGroup = L.layerGroup().addTo(leafletMap);
   }
 
@@ -1707,17 +1660,7 @@
     initRealMap();
     setTimeout(() => leafletMap?.invalidateSize(), 50);
 
-    routeLayerGroup?.clearLayers(); trafficLayerGroup?.clearLayers(); vehicleLayerGroup?.clearLayers();
-    if (!CITY_ROAD_SIGNALS[state.currentCity]) rebuildCityRoadSignals(state.currentCity);
-    (CITY_ROAD_SIGNALS[state.currentCity] || []).forEach(sg => {
-      const st = getSignalState(sg, state.tickCount);
-      const icon = L.divIcon({
-        className: "",
-        html: `<div style="background:#0f172a; border:2px solid ${st.isRed ? "#ef4444" : "#22c55e"}; border-radius:6px; padding:2px 4px; color:${st.isRed ? "#fca5a5" : "#86efac"}; font-size:9px; font-weight:900;">🚦${st.remainSec}s</div>`,
-        iconAnchor: [16, 10]
-      });
-      L.marker([sg.lat, sg.lng], { icon }).bindTooltip(`${sg.name}（${st.isRed ? "紅燈" : "綠燈"}剩${st.remainSec}s）`).addTo(trafficLayerGroup);
-    });
+    routeLayerGroup?.clearLayers(); vehicleLayerGroup?.clearLayers();
 
     const userIcon = L.divIcon({
       className: "",
@@ -1809,7 +1752,6 @@
     const active = cityRoutes.find(r => !r.isRetired && isBusScheduledToday(r)) || cityRoutes[0];
     if (active) state.selectedBusId = active.id;
     fetchRealWeather();
-    rebuildCityRoadSignals(k);
     scheduleCityRoadSnapping(k);
     renderAll();
     leafletMap?.setView(CITIES[k].center, CITIES[k].zoom);
@@ -1869,7 +1811,7 @@
   function toggleRunning() { state.running = !state.running; }
   function toggleSpeed() { state.speedMultiplier = state.speedMultiplier === 1 ? 4 : 1; document.getElementById("btnSpeed").textContent = `⚡ 速度：${state.speedMultiplier}x（切換）`; }
   function cycleWeather() { state.weatherIdx = (state.weatherIdx + 1) % WEATHER_PRESETS.length; renderAll(); }
-  function forceAllRedLights() { state.tickCount += 9; renderAll(); }
+  function forceAllRedLights() { trafficSignalEngine.toggleManualOverride(state.currentCity); renderAll(); }
   function launchWaitingBuses() { ROUTES.forEach(b => { if (b.city === state.currentCity && isBusScheduledToday(b)) b.startsInSec = 0; }); renderAll(); }
   function renderAll() { if (state.tab === "home") renderHome(); if (state.tab === "detail") renderDetail(); if (state.tab === "map") renderMapPage(); }
 
@@ -1880,10 +1822,16 @@
       if (bus.city !== state.currentCity || bus.isRetired || !isBusScheduledToday(bus)) return;
       if (bus.startsInSec > 0) { bus.startsInSec = Math.max(0, bus.startsInSec - state.speedMultiplier); return; }
       if (bus.isFullReturning || bus.incidentType) { bus.returnCountdown = Math.max(0, bus.returnCountdown - 1); if (bus.returnCountdown === 0) bus.isRetired = true; return; }
-      if (bus.collectingCountdown > 0) { bus.collectingCountdown -= 1; if (bus.collectingCountdown === 0) { bus.load = Math.min(100, bus.load + 3); if (bus.load >= 100) dispatchReplacementVehicle(bus, "full"); } return; }
-      const t = getBusTelemetry(bus);
-      bus.waitingSignal = detectRedSignalOnMap(bus.city, t.curLat, t.curLng, state.tickCount);
-      if (bus.waitingSignal) return;
+      if (bus.collectingCountdown > 0) {
+        bus.waitingSignal = null;
+        bus.collectingCountdown -= 1;
+        if (bus.collectingCountdown === 0) {
+          bus.load = Math.min(100, bus.load + 3);
+          if (bus.load >= 100) dispatchReplacementVehicle(bus, "full");
+        }
+        return;
+      }
+      if (trafficSignalEngine.stepBus(bus)) return;
       const maxIdx = bus.stops.length - 1;
       const prevF = Math.floor(bus.progress);
       bus.progress = Math.min(maxIdx, bus.progress + bus.speedPerSec * state.speedMultiplier);
@@ -1894,10 +1842,8 @@
     renderAll();
   }, 1000);
 
-  setLogoStyle("A");
   populateCitySelect();
   fetchRealWeather();
-  rebuildCityRoadSignals("kaohsiung");
   scheduleCityRoadSnapping("kaohsiung");
   renderAll();
 </script>
