@@ -1028,7 +1028,6 @@
       );
     },
     stepBus(bus) {
-      // 正在收集垃圾時不影響行徑，亦不進入紅綠燈停等
       if (bus.collectingCountdown > 0) {
         bus.waitingSignal = null;
         return false;
@@ -1072,6 +1071,33 @@
     return { name, lat, lng };
   }
 
+  // 將路線站點沿既有站點方向與一般道路微幅偏移，統一擴充至 targetCount（預設 14 站）
+  function expandStopsToCount(baseStops, areaTag, targetCount = 14) {
+    const cleanStops = baseStops.map((s, idx) =>
+      makeStop(`${idx + 1}. ${s.name.replace(/^\d+\.\s*/, "")}`, s.lat, s.lng)
+    );
+    if (cleanStops.length >= targetCount) return cleanStops.slice(0, targetCount);
+
+    const expanded = [...cleanStops];
+    const first = cleanStops[0];
+    const last = cleanStops[cleanStops.length - 1];
+    const totalSpan = Math.max(1, cleanStops.length - 1);
+    const avgLatStep = (last.lat - first.lat) / totalSpan;
+    const avgLngStep = (last.lng - first.lng) / totalSpan;
+    const stepLat = Math.abs(avgLatStep) > 0.0004 ? avgLatStep : 0.0018;
+    const stepLng = Math.abs(avgLngStep) > 0.0004 ? avgLngStep : 0.0019;
+
+    while (expanded.length < targetCount) {
+      const nextNum = expanded.length + 1;
+      const prev = expanded[expanded.length - 1];
+      const wave = Math.sin(nextNum * 1.15) * 0.0008;
+      const lat = Number((prev.lat + stepLat + wave).toFixed(5));
+      const lng = Number((prev.lng + stepLng - wave * 0.85).toFixed(5));
+      expanded.push(makeStop(`${nextNum}. ${areaTag}沿線第${nextNum}站`, lat, lng));
+    }
+    return expanded;
+  }
+
   function formatClockOffset(offsetMin) {
     return new Date(Date.now() + offsetMin * 60000).toTimeString().slice(0, 5);
   }
@@ -1084,7 +1110,8 @@
       incidentType: null, isFullReturning: false, isRetired: false, returnCountdown: 0,
       collectingCountdown: 0, lastCollectedStopIdx: Math.floor(progress),
       waitingSignal: null, dispatchCount: 0,
-      color, roadSnapped: false, roadSnapping: false, segmentPaths: [], segmentRoadNames: [], stops
+      color, roadSnapped: false, roadSnapping: false, segmentPaths: [], segmentRoadNames: [],
+      stops: expandStopsToCount(stops, areaTag, 14)
     };
   }
 
@@ -1826,7 +1853,7 @@
         bus.waitingSignal = null;
         bus.collectingCountdown -= 1;
         if (bus.collectingCountdown === 0) {
-          bus.load = Math.min(100, bus.load + 3);
+          bus.load = Math.min(100, bus.load + 1);
           if (bus.load >= 100) dispatchReplacementVehicle(bus, "full");
         }
         return;
