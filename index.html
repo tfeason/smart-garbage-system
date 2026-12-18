@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>智慧垃圾清理系統 - 第三組互動原型 v13.9.1</title>
+  <title>智慧垃圾清理系統 - 第三組互動原型 v14.0</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
@@ -840,7 +840,7 @@
     <div class="brand-group">
       <div>
         <div class="topbar-title" id="topbarTitle">智慧垃圾清理系統</div>
-        <div class="topbar-sub" id="topbarSub">v13.9.1｜一般道路吸附・輪值排班・節日彩蛋</div>
+        <div class="topbar-sub" id="topbarSub">v14.0｜內建道路模擬・輪值排班・節日彩蛋</div>
       </div>
     </div>
     <div class="topbar-actions">
@@ -929,7 +929,7 @@
       <div class="bus-pills" id="mapBusPills"></div>
 
       <div class="map-wrap">
-        <div class="map-mode-badge" id="mapModeLabel">一般道路吸附軌跡</div>
+        <div class="map-mode-badge" id="mapModeLabel">內建道路模擬軌跡</div>
         <div class="map-weather-pill" id="mapWeatherPill">☀️ 載入現實氣象中...</div>
         <div class="map-controls">
           <button class="map-ctrl-btn" onclick="centerSelectedBus()">🎯 對焦車輛</button>
@@ -959,8 +959,6 @@
 
 <script>
   const DAY_NAMES = ["日", "一", "二", "三", "四", "五", "六"];
-  const MAX_STOP_SNAP_METERS = 180;
-  const OSRM_TIMEOUT_MS = 12000;
 
   const CITIES = {
     taipei:     { name: "台北市", region: "north", districtLabel: "信義・士林・大安・內湖・北投・萬華等14線", center: [25.0480, 121.5450], zoom: 12 },
@@ -1116,11 +1114,42 @@
     return expanded;
   }
 
+  // 內建一般道路折點模擬：在相鄰兩站之間插入平緩彎繞的中間折點，完全不依賴外部 OSRM API
+  function buildSimulatedSegmentPaths(stops) {
+    const segments = [];
+    for (let i = 0; i < stops.length - 1; i++) {
+      const a = stops[i];
+      const b = stops[i + 1];
+      const dLat = b.lat - a.lat;
+      const dLng = b.lng - a.lng;
+      const len = Math.hypot(dLat, dLng) || 0.0001;
+      // 垂直方向單位向量，用來製造類似市區道路轉彎與微幅偏移的折點
+      const nLat = -dLng / len;
+      const nLng = dLat / len;
+      const turnDir = (i % 2 === 0 ? 1 : -1);
+      const offsetAmp = Math.min(0.00045, len * 0.18);
+
+      const p0 = [a.lat, a.lng];
+      const p1 = [
+        Number((a.lat + dLat * 0.30 + nLat * offsetAmp * turnDir).toFixed(5)),
+        Number((a.lng + dLng * 0.30 + nLng * offsetAmp * turnDir).toFixed(5))
+      ];
+      const p2 = [
+        Number((a.lat + dLat * 0.68 + nLat * offsetAmp * 0.55 * turnDir).toFixed(5)),
+        Number((a.lng + dLng * 0.68 + nLng * offsetAmp * 0.55 * turnDir).toFixed(5))
+      ];
+      const p3 = [b.lat, b.lng];
+      segments.push([p0, p1, p2, p3]);
+    }
+    return segments;
+  }
+
   function formatClockOffset(offsetMin) {
     return new Date(Date.now() + offsetMin * 60000).toTimeString().slice(0, 5);
   }
 
   function createBus(id, city, areaTag, name, departOffsetMin, startsInSec, load, progress, speedPerSec, color, stops, serviceDays = [1, 2, 4, 5, 6]) {
+    const expandedStops = expandStopsToCount(stops, areaTag, 14);
     return {
       id, baseId: id, city, areaTag, name,
       departOffsetMin, startsInSec, load, temp: 29.5,
@@ -1128,9 +1157,10 @@
       incidentType: null, isFullReturning: false, isRetired: false, returnCountdown: 0,
       collectingCountdown: 0, lastCollectedStopIdx: Math.floor(progress),
       waitingSignal: null, dispatchCount: 0,
-      color, roadSnapped: false, roadFallback: false, roadSnapping: false, roadErrorReason: "",
-      segmentPaths: [], segmentRoadNames: [],
-      stops: expandStopsToCount(stops, areaTag, 14)
+      color,
+      segmentPaths: buildSimulatedSegmentPaths(expandedStops),
+      segmentRoadNames: [],
+      stops: expandedStops
     };
   }
 
@@ -1254,13 +1284,8 @@
     return "每週" + (days || []).map(d => DAY_NAMES[d]).join("、");
   }
 
-  function getRoadSnapStatusText(bus) {
-    if (bus.roadSnapped) return "已吸附一般道路";
-    if (bus.roadSnapping) return "一般道路吸附中...";
-    if (bus.roadFallback) {
-      return bus.roadErrorReason ? `備援直線・${bus.roadErrorReason}` : "備援直線軌跡";
-    }
-    return "待吸附一般道路";
+  function getRoadSnapStatusText() {
+    return "內建道路模擬軌跡";
   }
 
   function cycleSimDay() {
@@ -1271,7 +1296,6 @@
       state.selectedBusId = activeToday[0].id;
     }
     invalidateStaticMapLayers();
-    scheduleCityRoadSnapping(state.currentCity);
     renderAll({ force: true });
   }
 
@@ -1450,85 +1474,6 @@
     return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
   }
 
-  async function snapSingleBusToRoads(bus, forceRetry = false) {
-    if (!bus || bus.roadSnapping || !isBusScheduledToday(bus)) return;
-    if (bus.roadSnapped && !forceRetry) return;
-    bus.roadSnapping = true;
-    bus.roadFallback = false;
-    bus.roadErrorReason = "";
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), OSRM_TIMEOUT_MS);
-    try {
-      const coordsParam = bus.stops.map(s => `${s.lng},${s.lat}`).join(";");
-      const res = await fetch(
-        `https://router.project-osrm.org/route/v1/driving/${coordsParam}?overview=full&geometries=geojson&steps=true&exclude=motorway`,
-        { signal: controller.signal }
-      );
-      if (res.ok) {
-        const data = await res.json();
-        const route = data.routes?.[0];
-        if (route?.legs) {
-          if (Array.isArray(data.waypoints) && data.waypoints.length === bus.stops.length) {
-            data.waypoints.forEach((wp, i) => {
-              if (wp?.location?.length === 2) {
-                const candLng = wp.location[0];
-                const candLat = wp.location[1];
-                const distMeters = calcGeoMeters(bus.stops[i].lat, bus.stops[i].lng, candLat, candLng);
-                if (distMeters <= MAX_STOP_SNAP_METERS) {
-                  bus.stops[i].lng = candLng;
-                  bus.stops[i].lat = candLat;
-                }
-              }
-            });
-          }
-          bus.segmentPaths = route.legs.map((leg, i) => {
-            const pts = [];
-            leg.steps.forEach(st => {
-              if (st.geometry?.coordinates) {
-                st.geometry.coordinates.forEach(c => {
-                  const pt = [c[1], c[0]];
-                  if (pts.length === 0 || pts[pts.length - 1][0] !== pt[0] || pts[pts.length - 1][1] !== pt[1]) {
-                    pts.push(pt);
-                  }
-                });
-              }
-            });
-            return pts.length >= 2 ? pts : [[bus.stops[i].lat, bus.stops[i].lng], [bus.stops[i + 1].lat, bus.stops[i + 1].lng]];
-          });
-          bus.segmentRoadNames = route.legs.map(leg => leg.steps.find(st => st.name && st.name.trim())?.name.trim() || "");
-          bus.roadSnapped = true;
-          bus.roadFallback = false;
-          bus.roadErrorReason = "";
-          invalidateStaticMapLayers();
-        } else {
-          bus.roadFallback = true;
-          bus.roadErrorReason = data?.code ? String(data.code) : "無可用路徑";
-        }
-      } else {
-        bus.roadFallback = true;
-        bus.roadErrorReason = `HTTP ${res.status}`;
-      }
-    } catch (e) {
-      bus.roadFallback = true;
-      if (e && e.name === "AbortError") {
-        bus.roadErrorReason = "逾時";
-      } else {
-        bus.roadErrorReason = "連線失敗";
-      }
-    } finally {
-      clearTimeout(timeoutId);
-      bus.roadSnapping = false;
-    }
-  }
-
-  function scheduleCityRoadSnapping(city) {
-    const list = ROUTES.filter(r => r.city === city && !r.isRetired && isBusScheduledToday(r));
-    const cur = list.find(r => r.id === state.selectedBusId) || list[0];
-    if (cur && !cur.roadSnapped) {
-      snapSingleBusToRoads(cur, Boolean(cur.roadFallback)).then(() => renderAll({ force: true }));
-    }
-  }
-
   function interpolateAlongSegment(bus, segIdx, frac) {
     const sA = bus.stops[segIdx], sB = bus.stops[segIdx + 1], poly = bus.segmentPaths?.[segIdx];
     if (!poly || poly.length < 2) return { lat: sA.lat + (sB.lat - sA.lat) * frac, lng: sA.lng + (sB.lng - sA.lng) * frac };
@@ -1603,9 +1548,6 @@
       problemBus.stops.map(s => ({ ...s })), [...problemBus.serviceDays]);
     newBus.segmentPaths = problemBus.segmentPaths ? problemBus.segmentPaths.map(p => [...p]) : [];
     newBus.segmentRoadNames = problemBus.segmentRoadNames ? [...problemBus.segmentRoadNames] : [];
-    newBus.roadSnapped = problemBus.roadSnapped;
-    newBus.roadFallback = problemBus.roadFallback;
-    newBus.roadErrorReason = problemBus.roadErrorReason;
     ROUTES.splice(ROUTES.findIndex(r => r.id === problemBus.id) + 1, 0, newBus);
     state.selectedBusId = newId;
     state.systemAlert = reason === "fire" ? `🔥 失火警報（65°C）：${problemBus.id} 停駛，已加派 ${newId} 接管！`
@@ -1796,7 +1738,7 @@
     initRealMap();
     leafletMap?.invalidateSize();
 
-    const sig = `${state.currentCity}|${state.simDayOfWeek}|${selectedBus.id}:${selectedBus.roadSnapped ? 1 : 0}:${selectedBus.roadFallback ? 1 : 0}:${selectedBus.roadErrorReason || ""}:${selectedBus.isRetired ? 1 : 0}`;
+    const sig = `${state.currentCity}|${state.simDayOfWeek}|${selectedBus.id}:${selectedBus.isRetired ? 1 : 0}`;
     if (options.forceStatic || sig !== staticMapSignature) {
       rebuildStaticMapLayers(selectedBus);
       staticMapSignature = sig;
@@ -1892,7 +1834,6 @@
     const active = cityRoutes.find(r => !r.isRetired && isBusScheduledToday(r)) || cityRoutes[0];
     if (active) state.selectedBusId = active.id;
     fetchRealWeather();
-    scheduleCityRoadSnapping(k);
     renderAll({ force: true });
     if (state.tab === "map" && state.mapReadyAfterTransition) {
       leafletMap?.setView(CITIES[k].center, CITIES[k].zoom);
@@ -1941,14 +1882,7 @@
       setTimeout(() => {
         if (state.tab !== "map") return;
         state.mapReadyAfterTransition = true;
-        const b = ROUTES.find(x => x.id === state.selectedBusId);
-        if (b && !b.roadSnapping && (!b.roadSnapped || b.roadFallback)) {
-          snapSingleBusToRoads(b, Boolean(b.roadFallback)).then(() => {
-            if (state.tab === "map") renderMapPage({ forceStatic: true });
-          });
-        } else {
-          renderMapPage({ forceStatic: true });
-        }
+        renderMapPage({ forceStatic: true });
       }, 500);
     } else {
       state.mapReadyAfterTransition = true;
@@ -1961,10 +1895,6 @@
   function selectBusOnMap(id) {
     state.selectedBusId = id;
     invalidateStaticMapLayers();
-    const b = ROUTES.find(x => x.id === id);
-    if (b && !b.roadSnapping && (!b.roadSnapped || b.roadFallback)) {
-      snapSingleBusToRoads(b, Boolean(b.roadFallback)).then(() => { if (state.tab === "map" && state.mapReadyAfterTransition) renderMapPage({ forceStatic: true }); });
-    }
     renderMapPage({ forceStatic: true });
     centerSelectedBus();
   }
@@ -2025,7 +1955,6 @@
 
   populateCitySelect();
   fetchRealWeather();
-  scheduleCityRoadSnapping("kaohsiung");
   renderAll({ force: true });
 </script>
 </body>
