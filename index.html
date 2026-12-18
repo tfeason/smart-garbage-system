@@ -1260,8 +1260,9 @@
     if (activeToday.length > 0 && !activeToday.some(r => r.id === state.selectedBusId)) {
       state.selectedBusId = activeToday[0].id;
     }
+    invalidateStaticMapLayers();
     scheduleCityRoadSnapping(state.currentCity);
-    renderAll();
+    renderAll({ force: true });
   }
 
   function setHolidayMode(mode) {
@@ -1288,7 +1289,7 @@
     else titleEl.textContent = "智慧垃圾清理系統";
 
     spawnHolidayParticles(mode);
-    renderAll();
+    renderAll({ force: true });
   }
 
   function spawnHolidayParticles(mode) {
@@ -1411,17 +1412,17 @@
     if (state.bookedBusId === busId) {
       state.bookedBusId = null;
       state.bookingMessage = `已取消 ${busId} 預約鎖定`;
-      renderAll();
+      renderAll({ force: true });
       return;
     }
     state.loadingBusId = busId;
     state.selectedBusId = busId;
-    renderAll();
+    renderAll({ force: true });
     setTimeout(() => {
       state.loadingBusId = null;
       state.bookedBusId = busId;
       state.bookingMessage = `✅ 已完成 ${busId} 預約鎖定（系統已同步最新車況與抵達時間）`;
-      renderAll();
+      renderAll({ force: true });
     }, 1200);
   }
 
@@ -1473,6 +1474,7 @@
           });
           bus.segmentRoadNames = route.legs.map(leg => leg.steps.find(st => st.name && st.name.trim())?.name.trim() || "");
           bus.roadSnapped = true;
+          invalidateStaticMapLayers();
         }
       }
     } catch (e) {}
@@ -1482,12 +1484,12 @@
   function scheduleCityRoadSnapping(city) {
     const list = ROUTES.filter(r => r.city === city && !r.isRetired && isBusScheduledToday(r) && !r.roadSnapped);
     const cur = list.find(r => r.id === state.selectedBusId) || list[0];
-    if (cur) snapSingleBusToRoads(cur).then(() => renderAll());
+    if (cur) snapSingleBusToRoads(cur).then(() => renderAll({ force: true }));
     let i = 0;
     const timer = setInterval(() => {
       if (state.currentCity !== city || i >= list.length) { clearInterval(timer); return; }
       const b = list[i++];
-      if (!b.roadSnapped) snapSingleBusToRoads(b).then(() => { if (state.tab === "map" && state.mapReadyAfterTransition) renderMapPage(); });
+      if (!b.roadSnapped) snapSingleBusToRoads(b).then(() => { if (state.tab === "map" && state.mapReadyAfterTransition) renderMapPage({ forceStatic: true }); });
     }, 350);
   }
 
@@ -1552,7 +1554,7 @@
         isLive: true
       };
       state.weatherIdx = 0;
-      renderAll();
+      renderAll({ force: true });
     } catch (e) {}
   }
 
@@ -1570,6 +1572,7 @@
     state.selectedBusId = newId;
     state.systemAlert = reason === "fire" ? `🔥 失火警報（65°C）：${problemBus.id} 停駛，已加派 ${newId} 接管！`
       : (reason === "crash" ? `💥 車禍通報：${problemBus.id} 停駛，已加派 ${newId} 接管！` : `📦 滿載 100%：${problemBus.id} 返場，已加派 ${newId} 接管！`);
+    invalidateStaticMapLayers();
   }
 
   function triggerIncident(type) {
@@ -1578,7 +1581,7 @@
     if (!bus) { alert("目前本市今日執勤車輛皆已處於調度中或尚未發車。"); return; }
     if (type === "full") bus.load = 100; else { bus.incidentType = type; if (type === "fire") bus.temp = 65.0; }
     dispatchReplacementVehicle(bus, type);
-    renderAll();
+    renderAll({ force: true });
   }
 
   function renderWeatherBanner() {
@@ -1685,16 +1688,59 @@
     `;
   }
 
-  let leafletMap = null, routeLayerGroup = null, vehicleLayerGroup = null;
+  let leafletMap = null;
+  let staticRouteLayerGroup = null;
+  let dynamicVehicleLayerGroup = null;
+  let staticMapSignature = "";
+
+  function invalidateStaticMapLayers() {
+    staticMapSignature = "";
+  }
+
   function initRealMap() {
     if (leafletMap || typeof L === "undefined") return;
     leafletMap = L.map("realMap", { zoomControl: false }).setView(CITIES[state.currentCity].center, CITIES[state.currentCity].zoom);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(leafletMap);
-    routeLayerGroup = L.layerGroup().addTo(leafletMap);
-    vehicleLayerGroup = L.layerGroup().addTo(leafletMap);
+    staticRouteLayerGroup = L.layerGroup().addTo(leafletMap);
+    dynamicVehicleLayerGroup = L.layerGroup().addTo(leafletMap);
   }
 
-  function renderMapPage() {
+  function rebuildStaticMapLayers(cityRoutes, selectedBus) {
+    if (!staticRouteLayerGroup) return;
+    staticRouteLayerGroup.clearLayers();
+    const busesToShow = cityRoutes;
+    busesToShow.forEach(bus => {
+      if (!state.showAllVehicles && bus.id !== selectedBus.id) return;
+      const isMain = bus.id === selectedBus.id;
+      const fullCoords = [];
+      for (let i = 0; i < bus.stops.length - 1; i++) {
+        const seg = (bus.segmentPaths && bus.segmentPaths[i])
+          ? bus.segmentPaths[i]
+          : [[bus.stops[i].lat, bus.stops[i].lng], [bus.stops[i + 1].lat, bus.stops[i + 1].lng]];
+        fullCoords.push(...seg);
+      }
+      if (fullCoords.length >= 2) {
+        L.polyline(fullCoords, {
+          color: bus.color,
+          weight: isMain ? 4 : 2.5,
+          opacity: isMain ? 0.35 : 0.55
+        }).addTo(staticRouteLayerGroup);
+      }
+      if (!state.showAllVehicles || isMain) {
+        bus.stops.forEach(st => {
+          L.circleMarker([st.lat, st.lng], {
+            radius: 4.5,
+            fillColor: "#ffffff",
+            color: bus.color,
+            weight: 2,
+            fillOpacity: 1
+          }).bindTooltip(st.name).addTo(staticRouteLayerGroup);
+        });
+      }
+    });
+  }
+
+  function renderMapPage(options = {}) {
     renderWeatherBanner();
     const cityRoutes = ROUTES.filter(b => b.city === state.currentCity);
     document.getElementById("mapBusPills").innerHTML = cityRoutes.map(b => {
@@ -1704,7 +1750,9 @@
     }).join("");
     const selectedBus = cityRoutes.find(b => b.id === state.selectedBusId) || cityRoutes[0];
     const t = getBusTelemetry(selectedBus);
-    document.getElementById("mapModeLabel").textContent = state.showAllVehicles ? `${CITIES[state.currentCity].name}全部 ${cityRoutes.length} 條路線總覽` : `${selectedBus.id}（${selectedBus.areaTag}・${selectedBus.roadSnapped ? "已吸附一般道路" : "一般道路吸附中..."}）`;
+    document.getElementById("mapModeLabel").textContent = state.showAllVehicles
+      ? `${CITIES[state.currentCity].name}全部 ${cityRoutes.length} 條路線總覽`
+      : `${selectedBus.id}（${selectedBus.areaTag}・${selectedBus.roadSnapped ? "已吸附一般道路" : "一般道路吸附中..."}）`;
 
     if (!state.mapReadyAfterTransition) {
       document.getElementById("mapInfoCard").innerHTML = `
@@ -1718,14 +1766,20 @@
     initRealMap();
     leafletMap?.invalidateSize();
 
-    routeLayerGroup?.clearLayers(); vehicleLayerGroup?.clearLayers();
+    const sig = `${state.currentCity}|${state.simDayOfWeek}|${state.showAllVehicles}|${selectedBus.id}|${cityRoutes.map(b => `${b.id}:${b.roadSnapped ? 1 : 0}:${b.isRetired ? 1 : 0}`).join(",")}`;
+    if (options.forceStatic || sig !== staticMapSignature) {
+      rebuildStaticMapLayers(cityRoutes, selectedBus);
+      staticMapSignature = sig;
+    }
+
+    dynamicVehicleLayerGroup?.clearLayers();
 
     const userIcon = L.divIcon({
       className: "",
       html: `<div style="background:#2563eb; color:#fff; border:2px solid #fff; border-radius:999px; padding:2px 7px; font-size:10px; font-weight:800; white-space:nowrap;">📍 搜尋位置</div>`,
       iconAnchor: [32, 12]
     });
-    L.marker([state.userPos.lat, state.userPos.lng], { icon: userIcon }).bindTooltip(state.userPos.name).addTo(vehicleLayerGroup);
+    L.marker([state.userPos.lat, state.userPos.lng], { icon: userIcon }).bindTooltip(state.userPos.name).addTo(dynamicVehicleLayerGroup);
 
     const busesToShow = state.showAllVehicles ? cityRoutes : [selectedBus];
     busesToShow.forEach(bus => {
@@ -1733,41 +1787,46 @@
       const isMain = bus.id === selectedBus.id;
       const splitIdx = Math.floor(Math.min(bus.progress, bus.stops.length - 1));
 
-      let passedCoords = [];
-      for (let i = 0; i < splitIdx; i++) {
-        const seg = (bus.segmentPaths && bus.segmentPaths[i]) ? bus.segmentPaths[i] : [[bus.stops[i].lat, bus.stops[i].lng], [bus.stops[i + 1].lat, bus.stops[i + 1].lng]];
-        passedCoords.push(...seg);
-      }
-      if (splitIdx < bus.stops.length - 1 && !bt.isScheduled && !bt.offDutyToday) {
-        const curSeg = (bus.segmentPaths && bus.segmentPaths[splitIdx]) ? bus.segmentPaths[splitIdx] : [[bus.stops[splitIdx].lat, bus.stops[splitIdx].lng], [bus.stops[splitIdx + 1].lat, bus.stops[splitIdx + 1].lng]];
-        const cutIdx = Math.floor(bt.frac * (curSeg.length - 1));
-        passedCoords.push(...curSeg.slice(0, cutIdx + 1), [bt.curLat, bt.curLng]);
-      }
-      if (passedCoords.length >= 2) {
-        L.polyline(passedCoords, { color: "#94a3b8", weight: isMain ? 5 : 3, opacity: 0.85 }).addTo(routeLayerGroup);
-      }
+      if (isMain) {
+        let passedCoords = [];
+        for (let i = 0; i < splitIdx; i++) {
+          const seg = (bus.segmentPaths && bus.segmentPaths[i]) ? bus.segmentPaths[i] : [[bus.stops[i].lat, bus.stops[i].lng], [bus.stops[i + 1].lat, bus.stops[i + 1].lng]];
+          passedCoords.push(...seg);
+        }
+        if (splitIdx < bus.stops.length - 1 && !bt.isScheduled && !bt.offDutyToday) {
+          const curSeg = (bus.segmentPaths && bus.segmentPaths[splitIdx]) ? bus.segmentPaths[splitIdx] : [[bus.stops[splitIdx].lat, bus.stops[splitIdx].lng], [bus.stops[splitIdx + 1].lat, bus.stops[splitIdx + 1].lng]];
+          const cutIdx = Math.floor(bt.frac * (curSeg.length - 1));
+          passedCoords.push(...curSeg.slice(0, cutIdx + 1), [bt.curLat, bt.curLng]);
+        }
+        if (passedCoords.length >= 2) {
+          L.polyline(passedCoords, { color: "#94a3b8", weight: 5, opacity: 0.9 }).addTo(dynamicVehicleLayerGroup);
+        }
 
-      let remainCoords = [[bt.curLat, bt.curLng]];
-      if (splitIdx < bus.stops.length - 1) {
-        const curSeg = (bus.segmentPaths && bus.segmentPaths[splitIdx]) ? bus.segmentPaths[splitIdx] : [[bus.stops[splitIdx].lat, bus.stops[splitIdx].lng], [bus.stops[splitIdx + 1].lat, bus.stops[splitIdx + 1].lng]];
-        const cutIdx = Math.floor(bt.frac * (curSeg.length - 1));
-        remainCoords.push(...curSeg.slice(cutIdx + 1));
-      }
-      for (let i = splitIdx + 1; i < bus.stops.length - 1; i++) {
-        const seg = (bus.segmentPaths && bus.segmentPaths[i]) ? bus.segmentPaths[i] : [[bus.stops[i].lat, bus.stops[i].lng], [bus.stops[i + 1].lat, bus.stops[i + 1].lng]];
-        remainCoords.push(...seg);
-      }
-      if (remainCoords.length >= 2) {
-        L.polyline(remainCoords, { color: bus.color, weight: isMain ? 5 : 3, dashArray: "8, 6", opacity: 0.95 }).addTo(routeLayerGroup);
-      }
+        let remainCoords = [[bt.curLat, bt.curLng]];
+        if (splitIdx < bus.stops.length - 1) {
+          const curSeg = (bus.segmentPaths && bus.segmentPaths[splitIdx]) ? bus.segmentPaths[splitIdx] : [[bus.stops[splitIdx].lat, bus.stops[splitIdx].lng], [bus.stops[splitIdx + 1].lat, bus.stops[splitIdx + 1].lng]];
+          const cutIdx = Math.floor(bt.frac * (curSeg.length - 1));
+          remainCoords.push(...curSeg.slice(cutIdx + 1));
+        }
+        for (let i = splitIdx + 1; i < bus.stops.length - 1; i++) {
+          const seg = (bus.segmentPaths && bus.segmentPaths[i]) ? bus.segmentPaths[i] : [[bus.stops[i].lat, bus.stops[i].lng], [bus.stops[i + 1].lat, bus.stops[i + 1].lng]];
+          remainCoords.push(...seg);
+        }
+        if (remainCoords.length >= 2) {
+          L.polyline(remainCoords, { color: bus.color, weight: 5, dashArray: "8, 6", opacity: 0.95 }).addTo(dynamicVehicleLayerGroup);
+        }
 
-      if (!state.showAllVehicles || isMain) {
         bus.stops.forEach((st, idx) => {
           const isNext = idx === bt.nextStopIdx && !bt.isFinished && !bt.offDutyToday;
-          const isPassed = !bt.offDutyToday && !bt.isScheduled && idx <= splitIdx;
-          const fillColor = isNext ? (bus.collectingCountdown > 0 ? "#16a34a" : "#ea580c") : (isPassed ? "#94a3b8" : "#ffffff");
-          L.circleMarker([st.lat, st.lng], { radius: isNext ? 7 : 4.5, fillColor, color: isNext ? "#ffffff" : bus.color, weight: 2, fillOpacity: 1 })
-            .bindTooltip(st.name).addTo(routeLayerGroup);
+          if (isNext) {
+            L.circleMarker([st.lat, st.lng], {
+              radius: 7,
+              fillColor: bus.collectingCountdown > 0 ? "#16a34a" : "#ea580c",
+              color: "#ffffff",
+              weight: 2,
+              fillOpacity: 1
+            }).bindTooltip(st.name).addTo(dynamicVehicleLayerGroup);
+          }
         });
       }
 
@@ -1777,7 +1836,7 @@
         html: `<div style="background:${bt.offDutyToday ? "#64748b" : (bus.waitingSignal ? "#b91c1c" : bus.color)}; color:#fff; border:2px solid #fff; border-radius:999px; padding:3px 8px; font-size:11px; font-weight:800; white-space:nowrap;">${emoji} ${bus.id} ${bt.offDutyToday ? "定休" : `${bus.load}%`}</div>`,
         iconAnchor: [48, 12]
       });
-      L.marker([bt.curLat, bt.curLng], { icon }).on("click", () => selectBusOnMap(bus.id)).addTo(vehicleLayerGroup);
+      L.marker([bt.curLat, bt.curLng], { icon }).on("click", () => selectBusOnMap(bus.id)).addTo(dynamicVehicleLayerGroup);
     });
 
     const gmaps = `https://www.google.com/maps/search/?api=1&query=${t.curLat.toFixed(5)},${t.curLng.toFixed(5)}`;
@@ -1806,12 +1865,13 @@
 
   function switchCity(k) {
     state.currentCity = k;
+    invalidateStaticMapLayers();
     const cityRoutes = ROUTES.filter(r => r.city === k);
     const active = cityRoutes.find(r => !r.isRetired && isBusScheduledToday(r)) || cityRoutes[0];
     if (active) state.selectedBusId = active.id;
     fetchRealWeather();
     scheduleCityRoadSnapping(k);
-    renderAll();
+    renderAll({ force: true });
     if (state.tab === "map" && state.mapReadyAfterTransition) {
       leafletMap?.setView(CITIES[k].center, CITIES[k].zoom);
     }
@@ -1828,7 +1888,7 @@
     state.areaSearchSummary = `<div style="background:#ecfdf5; color:#065f46; padding:6px 9px; border-radius:8px; font-weight:800;">📍 ${hit.label}</div>`;
     if (state.currentCity !== hit.city) switchCity(hit.city);
     setFilter("nearest");
-    renderAll();
+    renderAll({ force: true });
   }
 
   function setFilter(m) {
@@ -1855,36 +1915,41 @@
 
     if (t === "map") {
       state.mapReadyAfterTransition = false;
-      renderMapPage();
+      renderMapPage({ force: true });
       setTimeout(() => {
         if (state.tab !== "map") return;
         state.mapReadyAfterTransition = true;
         const b = ROUTES.find(x => x.id === state.selectedBusId);
         if (b && !b.roadSnapped) {
           snapSingleBusToRoads(b).then(() => {
-            if (state.tab === "map") renderMapPage();
+            if (state.tab === "map") renderMapPage({ forceStatic: true });
           });
         } else {
-          renderMapPage();
+          renderMapPage({ forceStatic: true });
         }
       }, 500);
     } else {
       state.mapReadyAfterTransition = true;
-      renderAll();
+      renderAll({ force: true });
     }
   }
 
   function selectBusAndOpenDetail(id) { state.selectedBusId = id; switchTab("detail"); }
-  function selectBusAndOpenMap(id) { state.selectedBusId = id; state.showAllVehicles = false; switchTab("map"); }
+  function selectBusAndOpenMap(id) { state.selectedBusId = id; state.showAllVehicles = false; invalidateStaticMapLayers(); switchTab("map"); }
   function selectBusOnMap(id) {
     state.selectedBusId = id;
+    invalidateStaticMapLayers();
     const b = ROUTES.find(x => x.id === id);
-    if (b && !b.roadSnapped) snapSingleBusToRoads(b).then(() => { if (state.tab === "map" && state.mapReadyAfterTransition) renderMapPage(); });
-    renderMapPage();
+    if (b && !b.roadSnapped) snapSingleBusToRoads(b).then(() => { if (state.tab === "map" && state.mapReadyAfterTransition) renderMapPage({ forceStatic: true }); });
+    renderMapPage({ forceStatic: true });
     centerSelectedBus();
   }
 
-  function toggleAllVehicles() { state.showAllVehicles = !state.showAllVehicles; renderMapPage(); }
+  function toggleAllVehicles() {
+    state.showAllVehicles = !state.showAllVehicles;
+    invalidateStaticMapLayers();
+    renderMapPage({ forceStatic: true });
+  }
   function centerSelectedBus() {
     const b = ROUTES.find(x => x.id === state.selectedBusId);
     if (b) { const t = getBusTelemetry(b); leafletMap?.setView([t.curLat, t.curLng], 15); }
@@ -1899,13 +1964,15 @@
   function toggleDemo() { document.getElementById("demoDrawer").classList.toggle("open"); document.getElementById("btnDemoToggle").classList.toggle("active"); }
   function toggleRunning() { state.running = !state.running; }
   function toggleSpeed() { state.speedMultiplier = state.speedMultiplier === 1 ? 4 : 1; document.getElementById("btnSpeed").textContent = `⚡ 速度：${state.speedMultiplier}x（切換）`; }
-  function cycleWeather() { state.weatherIdx = (state.weatherIdx + 1) % WEATHER_PRESETS.length; renderAll(); }
-  function forceAllRedLights() { trafficSignalEngine.toggleManualOverride(state.currentCity); renderAll(); }
-  function launchWaitingBuses() { ROUTES.forEach(b => { if (b.city === state.currentCity && isBusScheduledToday(b)) b.startsInSec = 0; }); renderAll(); }
-  function renderAll() {
+  function cycleWeather() { state.weatherIdx = (state.weatherIdx + 1) % WEATHER_PRESETS.length; renderAll({ force: true }); }
+  function forceAllRedLights() { trafficSignalEngine.toggleManualOverride(state.currentCity); renderAll({ force: true }); }
+  function launchWaitingBuses() { ROUTES.forEach(b => { if (b.city === state.currentCity && isBusScheduledToday(b)) b.startsInSec = 0; }); renderAll({ force: true }); }
+
+  function renderAll(options = {}) {
+    if (!options.force && state.speedMultiplier >= 4 && state.tickCount % 2 !== 0) return;
     if (state.tab === "home") renderHome();
     if (state.tab === "detail") renderDetail();
-    if (state.tab === "map") renderMapPage();
+    if (state.tab === "map") renderMapPage(options);
   }
 
   setInterval(() => {
@@ -1940,7 +2007,7 @@
   populateCitySelect();
   fetchRealWeather();
   scheduleCityRoadSnapping("kaohsiung");
-  renderAll();
+  renderAll({ force: true });
 </script>
 </body>
 </html>
