@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>智慧垃圾清理系統 - 第三組互動原型 v13.9</title>
+  <title>智慧垃圾清理系統 - 第三組互動原型 v13.9.1</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
@@ -840,7 +840,7 @@
     <div class="brand-group">
       <div>
         <div class="topbar-title" id="topbarTitle">智慧垃圾清理系統</div>
-        <div class="topbar-sub" id="topbarSub">v13.9｜一般道路吸附・輪值排班・節日彩蛋</div>
+        <div class="topbar-sub" id="topbarSub">v13.9.1｜一般道路吸附・輪值排班・節日彩蛋</div>
       </div>
     </div>
     <div class="topbar-actions">
@@ -1128,7 +1128,7 @@
       incidentType: null, isFullReturning: false, isRetired: false, returnCountdown: 0,
       collectingCountdown: 0, lastCollectedStopIdx: Math.floor(progress),
       waitingSignal: null, dispatchCount: 0,
-      color, roadSnapped: false, roadFallback: false, roadSnapping: false,
+      color, roadSnapped: false, roadFallback: false, roadSnapping: false, roadErrorReason: "",
       segmentPaths: [], segmentRoadNames: [],
       stops: expandStopsToCount(stops, areaTag, 14)
     };
@@ -1257,7 +1257,9 @@
   function getRoadSnapStatusText(bus) {
     if (bus.roadSnapped) return "已吸附一般道路";
     if (bus.roadSnapping) return "一般道路吸附中...";
-    if (bus.roadFallback) return "備援直線軌跡";
+    if (bus.roadFallback) {
+      return bus.roadErrorReason ? `備援直線・${bus.roadErrorReason}` : "備援直線軌跡";
+    }
     return "待吸附一般道路";
   }
 
@@ -1453,6 +1455,7 @@
     if (bus.roadSnapped && !forceRetry) return;
     bus.roadSnapping = true;
     bus.roadFallback = false;
+    bus.roadErrorReason = "";
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), OSRM_TIMEOUT_MS);
     try {
@@ -1495,15 +1498,23 @@
           bus.segmentRoadNames = route.legs.map(leg => leg.steps.find(st => st.name && st.name.trim())?.name.trim() || "");
           bus.roadSnapped = true;
           bus.roadFallback = false;
+          bus.roadErrorReason = "";
           invalidateStaticMapLayers();
         } else {
           bus.roadFallback = true;
+          bus.roadErrorReason = data?.code ? String(data.code) : "無可用路徑";
         }
       } else {
         bus.roadFallback = true;
+        bus.roadErrorReason = `HTTP ${res.status}`;
       }
     } catch (e) {
       bus.roadFallback = true;
+      if (e && e.name === "AbortError") {
+        bus.roadErrorReason = "逾時";
+      } else {
+        bus.roadErrorReason = "連線失敗";
+      }
     } finally {
       clearTimeout(timeoutId);
       bus.roadSnapping = false;
@@ -1594,6 +1605,7 @@
     newBus.segmentRoadNames = problemBus.segmentRoadNames ? [...problemBus.segmentRoadNames] : [];
     newBus.roadSnapped = problemBus.roadSnapped;
     newBus.roadFallback = problemBus.roadFallback;
+    newBus.roadErrorReason = problemBus.roadErrorReason;
     ROUTES.splice(ROUTES.findIndex(r => r.id === problemBus.id) + 1, 0, newBus);
     state.selectedBusId = newId;
     state.systemAlert = reason === "fire" ? `🔥 失火警報（65°C）：${problemBus.id} 停駛，已加派 ${newId} 接管！`
@@ -1784,7 +1796,7 @@
     initRealMap();
     leafletMap?.invalidateSize();
 
-    const sig = `${state.currentCity}|${state.simDayOfWeek}|${selectedBus.id}:${selectedBus.roadSnapped ? 1 : 0}:${selectedBus.roadFallback ? 1 : 0}:${selectedBus.isRetired ? 1 : 0}`;
+    const sig = `${state.currentCity}|${state.simDayOfWeek}|${selectedBus.id}:${selectedBus.roadSnapped ? 1 : 0}:${selectedBus.roadFallback ? 1 : 0}:${selectedBus.roadErrorReason || ""}:${selectedBus.isRetired ? 1 : 0}`;
     if (options.forceStatic || sig !== staticMapSignature) {
       rebuildStaticMapLayers(selectedBus);
       staticMapSignature = sig;
