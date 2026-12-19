@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#0f766e" id="metaThemeColor" />
-  <title>智慧垃圾清理系統 - 第三組互動原型 v14.8</title>
+  <title>智慧垃圾清理系統 - 第三組互動原型 v14.9</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
@@ -1243,7 +1243,7 @@
     <div class="brand-group">
       <div>
         <div class="topbar-title" id="topbarTitle">智慧垃圾清理系統</div>
-        <div class="topbar-sub" id="topbarSub">v14.8｜OSRM慢速節流＋內建備援・輪值排班</div>
+        <div class="topbar-sub" id="topbarSub">v14.9｜OSRM慢速節流＋內建備援・輪值排班</div>
       </div>
     </div>
     <div class="topbar-actions">
@@ -2777,6 +2777,7 @@
     renderAll({ force: true });
     if (state.tab === "map" && state.mapReadyAfterTransition) {
       centerSelectedBus();
+      scrollActiveMapPillIntoView();
     }
     if (!silent) {
       showActionToast(
@@ -2807,6 +2808,7 @@
     renderAll({ force: true });
     if (state.tab === "map" && state.mapReadyAfterTransition) {
       centerSelectedBus();
+      scrollActiveMapPillIntoView();
       scheduleCityRoadSnapping(state.currentCity, bus.id);
     }
     showActionToast(`已跳回預約車輛 ${bus.id}（${CITIES[bus.city].name}）`, { durationMs: 2400 });
@@ -2980,6 +2982,10 @@
     invalidateStaticMapLayers();
     scheduleCityRoadSnapping(state.currentCity, state.selectedBusId);
     renderAll({ force: true });
+    if (state.tab === "map" && state.mapReadyAfterTransition) {
+      centerSelectedBus();
+      scrollActiveMapPillIntoView();
+    }
   }
 
   function cycleSimDay() {
@@ -3381,6 +3387,10 @@
     if (type === "full") bus.load = 100; else { bus.incidentType = type; if (type === "fire") bus.temp = 65.0; }
     dispatchReplacementVehicle(bus, type);
     renderAll({ force: true });
+    if (state.tab === "map" && state.mapReadyAfterTransition) {
+      centerSelectedBus();
+      scrollActiveMapPillIntoView();
+    }
   }
 
   function renderWeatherBanner() {
@@ -3545,14 +3555,41 @@
   let staticRouteLayerGroup = null;
   let dynamicVehicleLayerGroup = null;
   let staticMapSignature = "";
+  let mapTransitionTimer = null;
 
   function invalidateStaticMapLayers() {
     staticMapSignature = "";
   }
 
+  function scrollActiveMapPillIntoView() {
+    const container = document.getElementById("mapBusPills");
+    if (!container) return;
+    const activePill = container.querySelector(".pill.active");
+    if (!activePill) return;
+    const cRect = container.getBoundingClientRect ? container.getBoundingClientRect() : null;
+    const pRect = activePill.getBoundingClientRect ? activePill.getBoundingClientRect() : null;
+    if (!cRect || !pRect || cRect.width <= 0) return;
+    const targetLeft = Math.max(0, (container.scrollLeft || 0) + (pRect.left - cRect.left) - Math.max(0, (cRect.width - pRect.width) / 2));
+    if (typeof container.scrollTo === "function") {
+      container.scrollTo({ left: targetLeft, behavior: "smooth" });
+    } else {
+      container.scrollLeft = targetLeft;
+    }
+  }
+
   function initRealMap() {
     if (leafletMap || typeof L === "undefined") return;
-    leafletMap = L.map("realMap", { zoomControl: false }).setView(CITIES[state.currentCity].center, CITIES[state.currentCity].zoom);
+    let initCenter = CITIES[state.currentCity].center;
+    let initZoom = CITIES[state.currentCity].zoom;
+    const selected = ensureValidMapSelection();
+    if (selected) {
+      const t = getBusTelemetry(selected);
+      if (isValidCoordinate(t.curLat, t.curLng)) {
+        initCenter = [t.curLat, t.curLng];
+        initZoom = 15;
+      }
+    }
+    leafletMap = L.map("realMap", { zoomControl: false }).setView(initCenter, initZoom);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(leafletMap);
     staticRouteLayerGroup = L.layerGroup().addTo(leafletMap);
     dynamicVehicleLayerGroup = L.layerGroup().addTo(leafletMap);
@@ -3824,7 +3861,8 @@
     scheduleCityRoadSnapping(k, state.selectedBusId);
     renderAll({ force: true });
     if (state.tab === "map" && state.mapReadyAfterTransition) {
-      leafletMap?.setView(CITIES[k].center, CITIES[k].zoom);
+      centerSelectedBus();
+      scrollActiveMapPillIntoView();
     }
     if (!options.skipBookedCheck && prevCity !== k && state.bookedBusId) {
       const bookedBus = ROUTES.find(r => r.id === state.bookedBusId);
@@ -3958,7 +3996,7 @@
 
   function applyDirectRouteSearch(displayRaw, matches) {
     const targetCity = matches[0].city;
-    if (state.prevFilterBeforeSearch === null) {
+    if (state.prevFilterBeforeSearch === null && state.filterMode !== "nearest") {
       state.prevFilterBeforeSearch = state.filterMode;
     }
     state.routeSearchQuery = displayRaw;
@@ -4054,7 +4092,15 @@
     }
     if (state.tab === t) {
       if (t === "detail") renderDetail();
+      if (t === "map" && state.mapReadyAfterTransition) {
+        centerSelectedBus();
+        scrollActiveMapPillIntoView();
+      }
       return;
+    }
+    if (mapTransitionTimer) {
+      clearTimeout(mapTransitionTimer);
+      mapTransitionTimer = null;
     }
     const prevIdx = TAB_ORDER.indexOf(state.tab);
     const nextIdx = TAB_ORDER.indexOf(t);
@@ -4076,7 +4122,9 @@
       ensureValidMapSelection();
       state.mapReadyAfterTransition = false;
       renderMapPage({ force: true });
-      setTimeout(() => {
+      scrollActiveMapPillIntoView();
+      mapTransitionTimer = setTimeout(() => {
+        mapTransitionTimer = null;
         if (state.tab !== "map") return;
         state.mapReadyAfterTransition = true;
         const activeSel = ensureValidMapSelection();
@@ -4084,6 +4132,8 @@
           scheduleCityRoadSnapping(state.currentCity, activeSel.id);
         }
         renderMapPage({ forceStatic: true });
+        centerSelectedBus();
+        scrollActiveMapPillIntoView();
       }, 500);
     } else {
       state.mapReadyAfterTransition = true;
@@ -4118,27 +4168,46 @@
     }
     state.selectedBusId = id;
     invalidateStaticMapLayers();
+    if (state.tab === "map") {
+      if (state.mapReadyAfterTransition) {
+        renderMapPage({ forceStatic: true });
+        centerSelectedBus();
+        scrollActiveMapPillIntoView();
+        scheduleCityRoadSnapping(state.currentCity, id);
+      } else {
+        renderMapPage({ force: true });
+        scrollActiveMapPillIntoView();
+      }
+      return;
+    }
     switchTab("map");
   }
   function selectBusOnMap(id) {
     if (state.selectedBusId === id) {
-      centerSelectedBus();
+      if (state.mapReadyAfterTransition) centerSelectedBus();
+      scrollActiveMapPillIntoView();
       return;
     }
     state.selectedBusId = id;
     invalidateStaticMapLayers();
     renderMapPage({ forceStatic: true });
-    centerSelectedBus();
+    if (state.mapReadyAfterTransition) centerSelectedBus();
+    scrollActiveMapPillIntoView();
     scheduleCityRoadSnapping(state.currentCity, id);
   }
 
   function centerSelectedBus() {
+    if (!leafletMap) return;
     const b = ensureValidMapSelection();
     if (b) {
       const t = getBusTelemetry(b);
-      leafletMap?.setView([t.curLat, t.curLng], 15);
-    } else if (CITIES[state.currentCity]) {
-      leafletMap?.setView(CITIES[state.currentCity].center, CITIES[state.currentCity].zoom);
+      if (isValidCoordinate(t.curLat, t.curLng)) {
+        leafletMap.setView([t.curLat, t.curLng], 15);
+        return;
+      }
+    }
+    if (CITIES[state.currentCity]) {
+      leafletMap.setView(CITIES[state.currentCity].center, CITIES[state.currentCity].zoom);
     }
   }
   function findNearestCityByCoords(lat, lng) {
