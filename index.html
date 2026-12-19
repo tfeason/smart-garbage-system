@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#0f766e" id="metaThemeColor" />
-  <title>智慧垃圾清理系統 - 第三組互動原型 v14.3</title>
+  <title>智慧垃圾清理系統 - 第三組互動原型 v14.4</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
@@ -1090,7 +1090,7 @@
     <div class="brand-group">
       <div>
         <div class="topbar-title" id="topbarTitle">智慧垃圾清理系統</div>
-        <div class="topbar-sub" id="topbarSub">v14.3｜OSRM慢速節流＋內建備援・輪值排班</div>
+        <div class="topbar-sub" id="topbarSub">v14.4｜OSRM慢速節流＋內建備援・輪值排班</div>
       </div>
     </div>
     <div class="topbar-actions">
@@ -1541,12 +1541,12 @@
     return new Date(Date.now() + offsetMin * 60000).toTimeString().slice(0, 5);
   }
 
-  function createBus(id, city, areaTag, name, departOffsetMin, startsInSec, load, progress, speedPerSec, color, stops, serviceDays = [1, 2, 4, 5, 6], preserveExactStops = false) {
+  function createBus(id, city, areaTag, name, departOffsetMin, startsInSec, load, progress, speedPerSec, color, stops, serviceDays = [1, 2, 4, 5, 6], preserveExactStops = false, baseIdOverride = null) {
     const expandedStops = preserveExactStops
       ? stops.map((s, idx) => makeStop(`${idx + 1}. ${s.name.replace(/^\d+\.\s*/, "")}`, s.lat, s.lng))
       : expandStopsToCount(stops, areaTag, 14);
     return {
-      id, baseId: id, city, areaTag, name,
+      id, baseId: baseIdOverride || id, city, areaTag, name,
       departOffsetMin, startsInSec, load, temp: 29.5,
       progress, speedPerSec, delayMin: 0, serviceDays,
       incidentType: null, isFullReturning: false, isRetired: false, returnCountdown: 0,
@@ -2760,11 +2760,12 @@
 
   function dispatchReplacementVehicle(problemBus, reason) {
     problemBus.isFullReturning = true; problemBus.returnCountdown = 25; problemBus.dispatchCount += 1;
-    const newId = `${problemBus.baseId}-接管${problemBus.dispatchCount}`;
+    const takeoverNo = ROUTES.filter(r => r.baseId === problemBus.baseId && r.id !== r.baseId).length + 1;
+    const newId = `${problemBus.baseId}-接管${takeoverNo}`;
     const newBus = createBus(newId, problemBus.city, problemBus.areaTag, `${problemBus.name}（接管車）`, 0, 0,
       reason === "full" ? 6 : Math.min(45, Math.round(problemBus.load * 0.4)),
       reason === "full" ? 0 : Math.max(0, problemBus.progress), problemBus.speedPerSec, "#0284c7",
-      problemBus.stops.map(s => ({ ...s })), [...problemBus.serviceDays]);
+      problemBus.stops.map(s => ({ ...s })), [...problemBus.serviceDays], true, problemBus.baseId);
     newBus.stops = problemBus.stops.map(s => ({ ...s }));
     newBus.segmentPaths = problemBus.segmentPaths ? problemBus.segmentPaths.map(p => [...p]) : [];
     newBus.segmentRoadNames = problemBus.segmentRoadNames ? [...problemBus.segmentRoadNames] : [];
@@ -3381,9 +3382,11 @@
 
   // ===== v14.3：減少重繪造成的閃爍與點擊中斷 =====
   let uiPressing = false;
+  let uiPressStartedAt = 0;
   let uiPressReleaseTimer = null;
   document.addEventListener("pointerdown", () => {
     uiPressing = true;
+    uiPressStartedAt = Date.now();
     if (uiPressReleaseTimer) {
       clearTimeout(uiPressReleaseTimer);
       uiPressReleaseTimer = null;
@@ -3436,7 +3439,10 @@
   }
 
   function renderAll(options = {}) {
-    if (!options.force && uiPressing) return;
+    if (!options.force && uiPressing) {
+      if (Date.now() - uiPressStartedAt < 1500) return;
+      uiPressing = false;
+    }
     if (!options.force && state.speedMultiplier >= 4 && state.tickCount % 2 !== 0) return;
     if (state.tab === "home") renderHome();
     if (state.tab === "detail") renderDetail();
@@ -3454,7 +3460,13 @@
         bus.waitingSignal = null;
         bus.collectingCountdown = Math.max(0, bus.collectingCountdown - 1);
         if (!bus.isFullReturning && !bus.incidentType) {
-          bus.load = Math.min(100, bus.load + 1);
+          // v14.4：載量增速依站數換算，一圈約增加 35 個百分點（每站停靠 3 秒）
+          bus.loadFrac = (bus.loadFrac || 0) + 35 / (bus.stops.length * 3);
+          const loadGain = Math.floor(bus.loadFrac);
+          if (loadGain > 0) {
+            bus.loadFrac -= loadGain;
+            bus.load = Math.min(100, bus.load + loadGain);
+          }
           if (bus.load >= 100) {
             dispatchReplacementVehicle(bus, "full");
           }
