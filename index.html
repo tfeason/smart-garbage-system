@@ -3,24 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
-  <meta name="theme-color" content="#115e59" id="metaThemeColor" />
+  <meta name="theme-color" content="#0f766e" id="metaThemeColor" />
   <title>智慧垃圾清理系統 - 第三組互動原型 v14.3</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
     :root {
-      --bg: #f1f5f9;
+      --bg: #f5f5f7;
       --card: #ffffff;
+      --surface-subtle: #f1f5f9;
       --primary: #0f766e;
-      --primary-light: #ccfbf1;
+      --primary-light: #edf7f6;
       --primary-dark: #115e59;
-      --accent: #f59e0b;
+      --accent: #b45309;
+      --accent-soft: #fef9ec;
       --danger: #dc2626;
-      --danger-light: #fee2e2;
+      --danger-light: #fef2f2;
       --text: #0f172a;
+      --text-secondary: #334155;
       --muted: #64748b;
-      --border: #e2e8f0;
-      --shadow: 0 3px 12px rgba(15, 23, 42, 0.07);
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.14);
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.04);
+      --shadow-float: 0 4px 18px rgba(15, 23, 42, 0.10);
+      --radius-card: 14px;
+      --radius-control: 10px;
+      --radius-tag: 8px;
       --app-height: 100dvh;
       --vv-top: 0px;
     }
@@ -39,13 +47,52 @@
     }
 
     html {
-      background: var(--primary-dark);
+      background: var(--primary);
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
-      background: #cbd5e1;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      background: #e2e8f0;
       color: var(--text);
+    }
+
+    /* 數字類統一等寬對齊，每秒倒數與數值刷新不左右抖動 */
+    .num,
+    .eta-main,
+    .eta-sub,
+    .metric-val,
+    .weather-temp,
+    .weather-meta,
+    .load-meta,
+    .badge,
+    .stop-eta,
+    .map-weather-pill,
+    .filter-chip {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 統一按壓縮放與短暫阻尼回饋 */
+    button,
+    .area-tag,
+    .btn-ext {
+      font-family: inherit;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, opacity 0.16s ease;
+    }
+
+    button:active,
+    .area-tag:active,
+    .btn-ext:active {
+      transform: scale(0.97);
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    .btn-ext:focus-visible {
+      outline: 2px solid rgba(15, 118, 110, 0.42);
+      outline-offset: 1px;
     }
 
     .app-shell {
@@ -61,7 +108,7 @@
       height: var(--app-height, 100dvh);
       display: flex;
       flex-direction: column;
-      box-shadow: 0 0 30px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 0 28px rgba(15, 23, 42, 0.10);
       transition: max-width 0.25s ease;
       overflow: hidden;
     }
@@ -85,8 +132,9 @@
       width: 100%;
       white-space: nowrap;
       overflow: hidden;
-      font-size: clamp(12px, 3.6vw, 15px);
-      letter-spacing: -0.02em;
+      text-overflow: ellipsis;
+      font-size: clamp(12.5px, 3.5vw, 14.5px);
+      letter-spacing: -0.015em;
     }
 
     .stop-oneline-sm {
@@ -94,20 +142,21 @@
       width: 100%;
       white-space: nowrap;
       overflow: hidden;
-      font-size: clamp(10.5px, 3.0vw, 12px);
-      letter-spacing: -0.02em;
+      text-overflow: ellipsis;
+      font-size: clamp(11px, 3.0vw, 12px);
+      letter-spacing: -0.01em;
     }
 
     @media (min-width: 768px) {
-      .stop-oneline { font-size: 15px; }
+      .stop-oneline { font-size: 14.5px; }
       .stop-oneline-sm { font-size: 12px; }
     }
 
-    .app-shell.tablet-wide .stop-oneline { font-size: 15px; }
+    .app-shell.tablet-wide .stop-oneline { font-size: 14.5px; }
     .app-shell.tablet-wide .stop-oneline-sm { font-size: 12px; }
 
     .topbar {
-      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      background: var(--primary);
       color: #fff;
       padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 10px;
       display: flex;
@@ -117,19 +166,24 @@
       position: relative;
       flex-shrink: 0;
       z-index: 1300;
-      transition: background 0.3s ease;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
     }
 
+    /* 節日彩蛋極簡降噪：維持單一克制主調，僅以細淡底線點綴 */
     .app-shell.theme-xmas .topbar {
-      background: linear-gradient(135deg, #991b1b, #15803d);
+      background: #134e4a;
+      border-bottom: 2px solid #fca5a5;
     }
 
     .app-shell.theme-midautumn .topbar {
-      background: linear-gradient(135deg, #1e1b4b, #4338ca);
+      background: #1e293b;
+      border-bottom: 2px solid #c7d2fe;
     }
 
     .app-shell.theme-cny .topbar {
-      background: linear-gradient(135deg, #b91c1c, #d97706);
+      background: #0f766e;
+      border-bottom: 2px solid #fcd34d;
     }
 
     .holiday-fx-layer {
@@ -155,9 +209,9 @@
 
     @keyframes fxGentleFall {
       0% { transform: translate3d(0, -16px, 0) rotate(0deg); opacity: 0; }
-      15% { opacity: var(--fx-opacity, 0.72); }
+      15% { opacity: var(--fx-opacity, 0.65); }
       50% { transform: translate3d(var(--fx-sway, 14px), 50vh, 0) rotate(140deg); }
-      85% { opacity: var(--fx-opacity, 0.72); }
+      85% { opacity: var(--fx-opacity, 0.65); }
       100% { transform: translate3d(calc(var(--fx-sway, 14px) * -0.6), 104vh, 0) rotate(280deg); opacity: 0; }
     }
 
@@ -171,34 +225,37 @@
     }
 
     .holiday-banner {
-      border-radius: 12px;
-      padding: 8px 12px;
+      border-radius: var(--radius-card);
+      padding: 9px 12px;
       margin-bottom: 10px;
       font-size: 12px;
-      font-weight: 800;
+      font-weight: 600;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
       box-shadow: var(--shadow);
     }
 
     .holiday-banner.xmas {
-      background: #fef2f2;
-      border: 1.5px solid #fca5a5;
-      color: #991b1b;
+      background: #fffafa;
+      border-color: rgba(220, 38, 38, 0.16);
+      color: #7f1d1d;
     }
 
     .holiday-banner.midautumn {
-      background: #eef2ff;
-      border: 1.5px solid #a5b4fc;
-      color: #312e81;
+      background: #f8faff;
+      border-color: rgba(99, 102, 241, 0.18);
+      color: #334155;
     }
 
     .holiday-banner.cny {
-      background: #fffbeb;
-      border: 1.5px solid #fcd34d;
-      color: #92400e;
+      background: #fffdf5;
+      border-color: rgba(217, 119, 6, 0.20);
+      color: #78350f;
     }
 
     .brand-group {
@@ -216,7 +273,8 @@
 
     .topbar-title {
       font-size: 15px;
-      font-weight: 900;
+      font-weight: 700;
+      letter-spacing: -0.01em;
       line-height: 1.25;
       white-space: nowrap;
       overflow: hidden;
@@ -225,8 +283,8 @@
 
     .topbar-sub {
       font-size: 10.5px;
-      opacity: 0.92;
-      font-weight: 700;
+      opacity: 0.85;
+      font-weight: 500;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -239,61 +297,141 @@
     }
 
     .btn-top {
-      background: rgba(255, 255, 255, 0.18);
-      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       color: #fff;
-      padding: 6px 10px;
-      border-radius: 999px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: var(--radius-control);
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .btn-top.active {
-      background: #f59e0b;
-      border-color: #f59e0b;
-      color: #1e293b;
+      background: #ffffff;
+      border-color: #ffffff;
+      color: var(--primary-dark);
     }
 
     .btn-sm {
-      background: #f0fdfa;
-      color: var(--primary-dark);
-      border: 1px solid #99f6e4;
-      padding: 4px 9px;
-      border-radius: 8px;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      height: 36px;
+      padding: 0 10px;
+      border-radius: var(--radius-control);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .holiday-banner .btn-sm {
+      height: 28px;
+      padding: 0 9px;
       font-size: 11px;
-      font-weight: 800;
+      border-radius: var(--radius-tag);
+    }
+
+    /* 輕量頂部就地回饋 Toast（無 backdrop-filter，採實色半透明底） */
+    .action-toast-host {
+      position: absolute;
+      top: calc(64px + env(safe-area-inset-top, 0px));
+      left: 12px;
+      right: 12px;
+      z-index: 1260;
+      pointer-events: none;
+      display: flex;
+      justify-content: center;
+    }
+
+    .action-toast {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 460px;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-control);
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: var(--shadow-float);
+      animation: toastSlideIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .action-toast.loading {
+      background: rgba(15, 23, 42, 0.92);
+      color: #f8fafc;
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .action-toast-msg {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+      line-height: 1.35;
+    }
+
+    .action-toast-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .btn-toast-undo {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: none;
+      padding: 4px 9px;
+      border-radius: var(--radius-tag);
+      font-size: 11.5px;
+      font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
     }
 
-    .booking-toast {
-      background: #0f172a;
-      color: #f8fafc;
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 10px;
-      display: flex;
+    .btn-toast-close {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      width: 24px;
+      height: 24px;
+      border-radius: var(--radius-tag);
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
       align-items: center;
-      gap: 10px;
-      font-size: 12px;
-      font-weight: 800;
-      box-shadow: var(--shadow);
+      justify-content: center;
     }
 
-    .booking-toast.done {
-      background: #ecfdf5;
-      color: #065f46;
-      border: 1.5px solid #34d399;
+    @keyframes toastSlideIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .spinner {
-      width: 16px;
-      height: 16px;
-      border: 2.5px solid rgba(255, 255, 255, 0.28);
-      border-top-color: #2dd4bf;
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      border-top-color: #5eead4;
       border-radius: 50%;
       animation: spin 0.75s linear infinite;
       flex-shrink: 0;
@@ -305,10 +443,10 @@
 
     .demo-drawer {
       display: none;
-      background: #1e293b;
+      background: #182230;
       color: #f8fafc;
-      padding: 10px 14px;
-      border-bottom: 2px solid #334155;
+      padding: 10px 14px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
       font-size: 12px;
       flex-shrink: 0;
       max-height: 55%;
@@ -321,11 +459,53 @@
       display: block;
     }
 
+    .demo-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    .kbd-hint {
+      display: none;
+      font-size: 10.5px;
+      color: var(--muted);
+      align-items: center;
+      gap: 4px;
+    }
+
+    .kbd-key {
+      display: inline-block;
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+    }
+
+    .demo-drawer .kbd-key {
+      background: rgba(255, 255, 255, 0.10);
+      border-color: rgba(255, 255, 255, 0.18);
+      color: #e2e8f0;
+    }
+
+    @media (min-width: 768px) {
+      .kbd-hint { display: inline-flex; }
+    }
+
+    .app-shell.tablet-wide .kbd-hint {
+      display: inline-flex;
+    }
+
     .demo-group-lbl {
       font-size: 11px;
       color: #94a3b8;
-      margin: 7px 0 4px;
-      font-weight: 700;
+      margin: 8px 0 5px;
+      font-weight: 600;
     }
 
     .demo-grid {
@@ -335,11 +515,11 @@
     }
 
     .btn-demo {
-      background: #334155;
-      color: #fff;
-      border: 1px solid #475569;
-      padding: 8px 9px;
-      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #f1f5f9;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      padding: 8px 10px;
+      border-radius: var(--radius-control);
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
@@ -347,20 +527,21 @@
     }
 
     .btn-demo.on {
-      background: #0f766e;
-      border-color: #2dd4bf;
+      background: var(--primary);
+      border-color: rgba(94, 234, 212, 0.45);
+      color: #fff;
     }
 
     .btn-demo.warn {
       background: #991b1b;
-      border-color: #f87171;
+      border-color: rgba(248, 113, 113, 0.45);
     }
 
     .content {
       flex: 1;
       min-height: 0;
       padding: 12px;
-      padding-bottom: 18px;
+      padding-bottom: 20px;
       overflow-y: auto;
       overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
@@ -376,35 +557,35 @@
     }
 
     @keyframes pageSlideFromRight {
-      from { opacity: 0.25; transform: translateX(36px); }
+      from { opacity: 0.35; transform: translateX(24px); }
       to { opacity: 1; transform: translateX(0); }
     }
 
     @keyframes pageSlideFromLeft {
-      from { opacity: 0.25; transform: translateX(-36px); }
+      from { opacity: 0.35; transform: translateX(-24px); }
       to { opacity: 1; transform: translateX(0); }
     }
 
     .page.active.slide-next {
-      animation: pageSlideFromRight 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: pageSlideFromRight 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .page.active.slide-prev {
-      animation: pageSlideFromLeft 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: pageSlideFromLeft 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .card {
       background: var(--card);
-      border-radius: 15px;
-      padding: 13px;
-      margin-bottom: 11px;
+      border-radius: var(--radius-card);
+      padding: 14px;
+      margin-bottom: 10px;
       box-shadow: var(--shadow);
       border: 1px solid var(--border);
     }
 
     .card.offduty-card {
-      opacity: 0.84;
-      border-style: dashed;
+      opacity: 0.82;
+      background: #fafafa;
     }
 
     .card-header {
@@ -416,10 +597,10 @@
     }
 
     .search-hub {
-      background: #fff;
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 12px;
+      border-radius: var(--radius-card);
+      padding: 12px;
       margin-bottom: 10px;
       box-shadow: var(--shadow);
     }
@@ -431,25 +612,28 @@
     }
 
     .city-select {
-      width: 106px;
+      width: 100px;
+      height: 36px;
       flex-shrink: 0;
-      padding: 8px 6px;
-      border-radius: 9px;
-      border: 1.5px solid var(--primary);
+      padding: 0 8px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--border-strong);
       font-size: 13px;
-      font-weight: 800;
+      font-weight: 700;
       color: var(--text);
-      background: #f0fdfa;
+      background: var(--surface-subtle);
     }
 
     .search-input {
       flex: 1;
       min-width: 0;
-      padding: 8px 10px;
-      border-radius: 9px;
-      border: 1px solid #cbd5e1;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--border-strong);
       font-size: 13px;
-      background: #fff;
+      background: var(--card);
+      color: var(--text);
       outline: none;
     }
 
@@ -461,37 +645,39 @@
       background: var(--primary);
       color: #fff;
       border: none;
-      padding: 8px 12px;
-      border-radius: 9px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: var(--radius-control);
       font-size: 13px;
-      font-weight: 800;
+      font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
     }
 
     .region-row {
       display: flex;
-      gap: 4px;
+      gap: 5px;
       overflow-x: auto;
-      margin-top: 7px;
+      margin-top: 8px;
     }
 
     .region-chip {
       flex-shrink: 0;
-      padding: 4px 8px;
-      border-radius: 999px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: var(--radius-tag);
       border: 1px solid var(--border);
-      background: #f8fafc;
-      font-size: 11px;
-      font-weight: 700;
+      background: var(--surface-subtle);
+      font-size: 11.5px;
+      font-weight: 600;
       color: var(--muted);
       cursor: pointer;
     }
 
     .region-chip.active {
-      background: var(--primary-dark);
+      background: var(--primary);
       color: #fff;
-      border-color: var(--primary-dark);
+      border-color: var(--primary);
     }
 
     .quick-area-tags {
@@ -499,30 +685,32 @@
       gap: 5px;
       align-items: center;
       overflow-x: auto;
-      margin-top: 7px;
+      margin-top: 8px;
     }
 
     .area-tag {
       flex-shrink: 0;
-      background: #f1f5f9;
-      color: #334155;
-      border: 1px solid #e2e8f0;
-      padding: 3px 8px;
-      border-radius: 6px;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: var(--radius-tag);
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
     }
 
     .weather-strip {
-      background: linear-gradient(135deg, #0284c7, #0369a1);
-      color: #fff;
-      border-radius: 14px;
-      padding: 11px 14px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 12px 14px;
       margin-bottom: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       box-shadow: var(--shadow);
     }
 
@@ -530,20 +718,34 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
+      flex: 1;
     }
 
     .weather-temp {
-      font-size: 24px;
-      font-weight: 900;
+      font-size: 22px;
+      font-weight: 700;
       line-height: 1;
+      color: var(--primary-dark);
+      letter-spacing: -0.02em;
     }
 
     .weather-meta {
       font-size: 11px;
-      opacity: 0.94;
+      color: var(--muted);
       text-align: right;
-      line-height: 1.45;
+      line-height: 1.5;
       white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .weather-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      vertical-align: middle;
+      margin-right: 4px;
     }
 
     .filter-row {
@@ -556,12 +758,13 @@
 
     .filter-chip {
       flex-shrink: 0;
-      padding: 6px 11px;
-      border-radius: 999px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: var(--radius-control);
       border: 1px solid var(--border);
-      background: #fff;
+      background: var(--card);
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--muted);
       cursor: pointer;
     }
@@ -575,50 +778,51 @@
     .badge {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
-      padding: 4px 9px;
-      border-radius: 999px;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: var(--radius-tag);
       font-size: 11px;
-      font-weight: 800;
+      font-weight: 600;
       white-space: nowrap;
       flex-shrink: 0;
     }
 
     .badge-ok { background: var(--primary-light); color: var(--primary-dark); }
-    .badge-booked { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
-    .badge-scheduled { background: #e0e7ff; color: #3730a3; }
-    .badge-offduty { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
-    .badge-collect { background: #dcfce7; color: #15803d; }
-    .badge-redlight { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
-    .badge-soon { background: #ffedd5; color: #c2410c; }
+    .badge-booked { background: var(--accent-soft); color: var(--accent); }
+    .badge-scheduled { background: var(--surface-subtle); color: var(--text-secondary); }
+    .badge-offduty { background: var(--surface-subtle); color: var(--muted); }
+    .badge-collect { background: #f0fdf4; color: #15803d; }
+    .badge-redlight { background: var(--danger-light); color: var(--danger); }
+    .badge-soon { background: var(--accent-soft); color: var(--accent); }
     .badge-danger { background: var(--danger-light); color: var(--danger); }
-    .badge-dispatch { background: #dbeafe; color: #1d4ed8; }
-    .badge-retired { background: #e2e8f0; color: #475569; }
+    .badge-dispatch { background: var(--primary-light); color: var(--primary-dark); }
+    .badge-retired { background: var(--surface-subtle); color: var(--muted); }
 
     .bus-card.selected {
-      border: 2px solid var(--primary);
+      border-color: rgba(15, 118, 110, 0.34);
+      box-shadow: 0 0 0 1px rgba(15, 118, 110, 0.14), var(--shadow);
     }
 
     .hero-stop-box {
-      background: #f0fdfa;
-      border: 1.5px solid #99f6e4;
-      border-left: 5px solid var(--primary);
-      padding: 10px 11px;
-      border-radius: 10px;
-      margin-top: 6px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--primary);
+      padding: 10px 12px;
+      border-radius: var(--radius-control);
+      margin-top: 8px;
     }
 
-    .hero-stop-box.scheduled { background: #eef2ff; border-color: #c7d2fe; border-left-color: #4f46e5; }
-    .hero-stop-box.offduty { background: #f8fafc; border-color: #cbd5e1; border-left-color: #94a3b8; }
-    .hero-stop-box.collecting { background: #f0fdf4; border-color: #bbf7d0; border-left-color: #16a34a; }
+    .hero-stop-box.scheduled { background: #f8fafc; border-left-color: #94a3b8; }
+    .hero-stop-box.offduty { background: #f8fafc; border-left-color: #cbd5e1; }
+    .hero-stop-box.collecting { background: #f4fbf7; border-left-color: #16a34a; }
 
     .hero-stop-title {
-      font-weight: 900;
+      font-weight: 700;
       color: var(--text);
     }
 
     .hero-stop-bottom {
-      margin-top: 6px;
+      margin-top: 5px;
       display: flex;
       justify-content: space-between;
       align-items: baseline;
@@ -626,34 +830,44 @@
     }
 
     .eta-main {
-      font-size: 16px;
-      font-weight: 900;
+      font-size: 15px;
+      font-weight: 700;
       color: var(--primary-dark);
+      letter-spacing: -0.01em;
     }
 
     .eta-sub {
       font-size: 12px;
-      font-weight: 700;
-      color: #475569;
+      font-weight: 600;
+      color: var(--muted);
     }
 
     .road-status-tag {
-      margin-top: 5px;
-      padding: 4px 8px;
-      border-radius: 7px;
-      font-weight: 800;
+      margin-top: 6px;
+      padding: 5px 9px;
+      border-radius: var(--radius-tag);
+      font-weight: 600;
     }
 
     .road-status-tag.red {
-      background: #fef2f2;
-      color: #991b1b;
-      border: 1px solid #fca5a5;
+      background: var(--danger-light);
+      color: var(--danger);
+      border: 1px solid rgba(220, 38, 38, 0.16);
+    }
+
+    .load-meta {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 9px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
     }
 
     .load-bar-bg {
       width: 100%;
-      height: 6px;
-      background: #e2e8f0;
+      height: 5px;
+      background: rgba(15, 23, 42, 0.07);
       border-radius: 999px;
       overflow: hidden;
       margin-top: 5px;
@@ -665,28 +879,50 @@
       transition: width 0.3s ease;
     }
 
+    /* 主次動作分級：僅 1 個實底主鍵（地圖追蹤），其餘退為淺灰／文字風格 */
     .card-quick-actions {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: 1fr 1fr 1.15fr;
       gap: 6px;
-      margin-top: 10px;
+      margin-top: 11px;
     }
 
     .btn-quick {
-      padding: 8px 6px;
-      border-radius: 9px;
+      height: 36px;
+      padding: 0 8px;
+      border-radius: var(--radius-control);
       font-size: 12px;
-      font-weight: 800;
+      font-weight: 600;
       cursor: pointer;
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      color: var(--text);
+      border: 1px solid transparent;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
       text-align: center;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
     }
 
-    .btn-quick.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .btn-quick.booked { background: #f59e0b; color: #1e293b; border-color: #f59e0b; }
+    .btn-quick.ghost {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--muted);
+    }
+
+    .btn-quick.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      font-weight: 700;
+    }
+
+    .btn-quick.booked {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(180, 83, 9, 0.22);
+    }
 
     .metrics-row {
       display: grid;
@@ -698,18 +934,18 @@
     .metric-box {
       background: #f8fafc;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px;
+      border-radius: var(--radius-control);
+      padding: 9px 8px;
       text-align: center;
     }
 
-    .metric-val { font-size: 16px; font-weight: 900; color: var(--text); }
+    .metric-val { font-size: 15.5px; font-weight: 700; color: var(--text); }
     .metric-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
     .truck-visual {
       background: #f8fafc;
-      border: 2px dashed #cbd5e1;
-      border-radius: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-control);
       padding: 10px;
       text-align: center;
       margin: 8px 0;
@@ -720,12 +956,13 @@
       background: var(--primary);
       color: #fff;
       border: none;
-      padding: 12px;
-      border-radius: 11px;
+      height: 42px;
+      padding: 0 14px;
+      border-radius: var(--radius-control);
       font-size: 14px;
-      font-weight: 800;
+      font-weight: 700;
       cursor: pointer;
-      margin-top: 8px;
+      margin-top: 10px;
     }
 
     .bus-pills {
@@ -738,12 +975,14 @@
 
     .pill {
       flex-shrink: 0;
-      padding: 6px 11px;
-      border-radius: 999px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: var(--radius-tag);
       border: 1px solid var(--border);
-      background: #fff;
+      background: var(--card);
+      color: var(--text-secondary);
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
     }
 
@@ -758,9 +997,9 @@
       width: 100%;
       height: 360px;
       background: #e2e8f0;
-      border-radius: 14px;
+      border-radius: var(--radius-card);
       overflow: hidden;
-      border: 1px solid #cbd5e1;
+      border: 1px solid var(--border);
     }
 
     #realMap {
@@ -779,15 +1018,18 @@
       z-index: 500;
     }
 
+    /* 行動端效能優先：全數以實色半透明底取代 backdrop-filter */
     .map-ctrl-btn {
-      padding: 6px 9px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
-      background: rgba(255, 255, 255, 0.96);
+      height: 32px;
+      padding: 0 10px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--text);
       font-size: 12px;
-      font-weight: 800;
+      font-weight: 600;
       cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+      box-shadow: var(--shadow-float);
     }
 
     .map-mode-badge {
@@ -795,12 +1037,18 @@
       left: 10px;
       top: 10px;
       z-index: 500;
-      background: rgba(15, 23, 42, 0.85);
-      color: #fff;
-      padding: 4px 10px;
-      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      padding: 5px 10px;
+      border-radius: var(--radius-tag);
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 600;
+      box-shadow: var(--shadow-float);
+      max-width: calc(100% - 110px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .map-weather-pill {
@@ -808,33 +1056,36 @@
       left: 10px;
       bottom: 24px;
       z-index: 500;
-      background: rgba(255, 255, 255, 0.95);
-      color: #0f172a;
-      padding: 4px 10px;
-      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      padding: 5px 10px;
+      border-radius: var(--radius-tag);
       font-size: 11px;
-      font-weight: 700;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+      font-weight: 600;
+      box-shadow: var(--shadow-float);
     }
 
     .ext-maps {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-top: 9px;
+      margin-top: 10px;
     }
 
     .btn-ext {
-      padding: 9px;
-      border-radius: 9px;
+      height: 36px;
+      line-height: 34px;
+      padding: 0 10px;
+      border-radius: var(--radius-control);
       border: 1px solid var(--border);
-      background: #fff;
+      background: var(--surface-subtle);
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
       text-align: center;
       text-decoration: none;
-      color: var(--text);
+      color: var(--text-secondary);
       display: block;
     }
 
@@ -842,7 +1093,7 @@
       position: relative;
       flex-shrink: 0;
       width: 100%;
-      background: #fff;
+      background: rgba(255, 255, 255, 0.92);
       border-top: 1px solid var(--border);
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -858,13 +1109,14 @@
       align-items: center;
       gap: 2px;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--muted);
       cursor: pointer;
     }
 
     .nav-item.active {
       color: var(--primary);
+      font-weight: 700;
     }
 
     .nav-icon {
@@ -889,7 +1141,13 @@
     </div>
   </div>
 
+  <div class="action-toast-host" id="actionToastHost" aria-live="polite"></div>
+
   <div class="demo-drawer" id="demoDrawer">
+    <div class="demo-drawer-head">
+      <span>🎛️ 演示控制面板</span>
+      <span class="kbd-hint">按 <span class="kbd-key">Esc</span> 收合</span>
+    </div>
     <div class="demo-group-lbl">📅 輪值排班日期模擬（固定星期出勤）</div>
     <div class="demo-grid">
       <button class="btn-demo on" id="btnSimDay" onclick="cycleSimDay()">📅 模擬星期：週四（點此切換）</button>
@@ -904,7 +1162,7 @@
     </div>
     <div class="demo-group-lbl">⏱️ 行車節奏、天候與紅綠燈機率（2%・5-7s）</div>
     <div class="demo-grid">
-      <button class="btn-demo on" id="btnRun" onclick="toggleRunning()">⏸️ 暫停／繼續</button>
+      <button class="btn-demo on" id="btnRun" onclick="toggleRunning()">⏸️ 暫停模擬</button>
       <button class="btn-demo" id="btnSpeed" onclick="toggleSpeed()">⚡ 速度：1x（切 4x）</button>
       <button class="btn-demo" id="btnToggleSignals" onclick="forceAllRedLights()">🚦 紅燈停等測試（5-7s）</button>
       <button class="btn-demo" id="btnWeather" onclick="cycleWeather()">🌦️ 切換天氣情境</button>
@@ -920,7 +1178,6 @@
   <div class="content">
     <div class="page active" id="page-home">
       <div id="holidayBannerBox"></div>
-      <div id="bookingStatusBanner"></div>
 
       <div class="search-hub">
         <div class="hub-top-row">
@@ -943,6 +1200,7 @@
           <span class="area-tag" onclick="quickSearchArea('新竹園區')">新竹園區</span>
           <span class="area-tag" onclick="quickSearchArea('台中逢甲')">台中逢甲</span>
           <span class="area-tag" onclick="quickSearchArea('台北信義')">台北信義</span>
+          <span class="kbd-hint" style="margin-left:auto;">按 <span class="kbd-key">/</span> 搜尋</span>
         </div>
         <div id="areaSearchResultBox" style="margin-top:7px; font-size:12px;"></div>
       </div>
@@ -1959,7 +2217,7 @@
     selectedBusId: "KHY-0100",
     bookedBusId: null,
     loadingBusId: null,
-    bookingMessage: "",
+    actionToast: null,
     holidayMode: "none",
     simDayOfWeek: new Date().getDay(),
     userPos: { name: "高雄燕巢・市區中民路周邊", lat: 22.7935, lng: 120.3645 },
@@ -2099,9 +2357,10 @@
     }, OSRM_SCHEDULE_DELAY_MS);
   }
 
-  function cycleSimDay() {
-    state.simDayOfWeek = (state.simDayOfWeek + 1) % 7;
-    document.getElementById("btnSimDay").textContent = `📅 模擬星期：週${DAY_NAMES[state.simDayOfWeek]}（點此切換）`;
+  function applySimDay(day) {
+    state.simDayOfWeek = ((day % 7) + 7) % 7;
+    const btn = document.getElementById("btnSimDay");
+    if (btn) btn.textContent = `📅 模擬星期：週${DAY_NAMES[state.simDayOfWeek]}（點此切換）`;
     const activeToday = ROUTES.filter(r => r.city === state.currentCity && !r.isRetired && isBusScheduledToday(r));
     if (activeToday.length > 0 && !activeToday.some(r => r.id === state.selectedBusId)) {
       state.selectedBusId = activeToday[0].id;
@@ -2111,7 +2370,21 @@
     renderAll({ force: true });
   }
 
-  function setHolidayMode(mode) {
+  function cycleSimDay() {
+    const prevDay = state.simDayOfWeek;
+    const nextDay = (prevDay + 1) % 7;
+    applySimDay(nextDay);
+    showActionToast(`模擬星期已切至 週${DAY_NAMES[nextDay]}`, {
+      undoLabel: `還原週${DAY_NAMES[prevDay]}`,
+      onUndo: () => {
+        applySimDay(prevDay);
+        showActionToast(`已還原模擬星期為 週${DAY_NAMES[prevDay]}`, { durationMs: 2400 });
+      }
+    });
+  }
+
+  function setHolidayMode(mode, silent = false) {
+    const prevMode = state.holidayMode;
     state.holidayMode = mode;
     const shell = document.getElementById("appShell");
     shell.classList.remove("theme-xmas", "theme-midautumn", "theme-cny");
@@ -2132,20 +2405,31 @@
     const themeColorMeta = document.getElementById("metaThemeColor");
     if (mode === "xmas") {
       titleEl.textContent = "🎅 智慧垃圾清理系統・聖誕特輯";
-      if (themeColorMeta) themeColorMeta.setAttribute("content", "#991b1b");
+      if (themeColorMeta) themeColorMeta.setAttribute("content", "#134e4a");
     } else if (mode === "midautumn") {
       titleEl.textContent = "🌕 智慧垃圾清理系統・中秋月圓";
-      if (themeColorMeta) themeColorMeta.setAttribute("content", "#1e1b4b");
+      if (themeColorMeta) themeColorMeta.setAttribute("content", "#1e293b");
     } else if (mode === "cny") {
       titleEl.textContent = "🧧 智慧垃圾清理系統・新春清運";
-      if (themeColorMeta) themeColorMeta.setAttribute("content", "#b91c1c");
+      if (themeColorMeta) themeColorMeta.setAttribute("content", "#0f766e");
     } else {
       titleEl.textContent = "智慧垃圾清理系統";
-      if (themeColorMeta) themeColorMeta.setAttribute("content", "#115e59");
+      if (themeColorMeta) themeColorMeta.setAttribute("content", "#0f766e");
     }
 
     spawnHolidayParticles(mode);
     renderAll({ force: true });
+
+    const modeNames = { none: "日常模式", xmas: "聖誕雪橇", midautumn: "中秋跳兔", cny: "過年紅包雨" };
+    if (!silent && prevMode !== mode) {
+      showActionToast(`已切換主題：${modeNames[mode] || mode}`, {
+        undoLabel: prevMode === "none" ? "恢復日常" : `還原${modeNames[prevMode]}`,
+        onUndo: () => {
+          setHolidayMode(prevMode, true);
+          showActionToast(`已還原主題：${modeNames[prevMode] || prevMode}`, { durationMs: 2400 });
+        }
+      });
+    }
   }
 
   function spawnHolidayParticles(mode) {
@@ -2263,31 +2547,125 @@
     `;
   }
 
-  function bookVehicleWithLoading(busId) {
-    if (state.loadingBusId) return;
-    if (state.bookedBusId === busId) {
-      state.bookedBusId = null;
-      state.bookingMessage = `已取消 ${busId} 預約鎖定`;
-      renderAll({ force: true });
+  let actionToastTimer = null;
+  let actionToastUndoFn = null;
+  let bookingTimeoutId = null;
+
+  function showActionToast(message, options = {}) {
+    const { loading = false, undoLabel = "", onUndo = null, durationMs = 4500 } = options;
+    if (actionToastTimer) {
+      clearTimeout(actionToastTimer);
+      actionToastTimer = null;
+    }
+    actionToastUndoFn = typeof onUndo === "function" ? onUndo : null;
+    state.actionToast = { message, loading, undoLabel: actionToastUndoFn ? (undoLabel || "還原") : "" };
+    renderActionToast();
+    if (!loading && durationMs > 0) {
+      actionToastTimer = setTimeout(() => {
+        actionToastTimer = null;
+        actionToastUndoFn = null;
+        state.actionToast = null;
+        renderActionToast();
+      }, durationMs);
+    }
+  }
+
+  function dismissActionToast() {
+    if (actionToastTimer) {
+      clearTimeout(actionToastTimer);
+      actionToastTimer = null;
+    }
+    actionToastUndoFn = null;
+    state.actionToast = null;
+    renderActionToast();
+  }
+
+  function triggerToastUndo() {
+    const fn = actionToastUndoFn;
+    dismissActionToast();
+    if (typeof fn === "function") fn();
+  }
+
+  function renderActionToast() {
+    const host = document.getElementById("actionToastHost");
+    if (!host) return;
+    const t = state.actionToast;
+    if (!t) {
+      if (host.__html !== "") {
+        host.innerHTML = "";
+        host.__html = "";
+      }
       return;
     }
+    const undoBtn = (!t.loading && t.undoLabel)
+      ? `<button class="btn-toast-undo" onclick="triggerToastUndo()">${t.undoLabel}</button>`
+      : "";
+    const closeBtn = !t.loading
+      ? `<button class="btn-toast-close" onclick="dismissActionToast()" aria-label="關閉提示">×</button>`
+      : "";
+    const html = `
+      <div class="action-toast ${t.loading ? "loading" : ""}">
+        <div class="action-toast-msg">
+          ${t.loading ? `<div class="spinner"></div>` : ""}
+          <span>${t.message}</span>
+        </div>
+        ${(undoBtn || closeBtn) ? `<div class="action-toast-actions">${undoBtn}${closeBtn}</div>` : ""}
+      </div>
+    `;
+    if (host.__html !== html) {
+      host.innerHTML = html;
+      host.__html = html;
+    }
+  }
+
+  function bookVehicleWithLoading(busId) {
+    if (state.loadingBusId) return;
+    const bus = ROUTES.find(r => r.id === busId);
+    if (bus && !isBusScheduledToday(bus)) {
+      showActionToast(`${busId} 今日定休，未開放預約鎖定`, { durationMs: 2800 });
+      return;
+    }
+    if (state.bookedBusId === busId) {
+      const prevBooked = busId;
+      state.bookedBusId = null;
+      renderAll({ force: true });
+      showActionToast(`已取消 ${prevBooked} 預約鎖定`, {
+        undoLabel: "重新預約",
+        onUndo: () => {
+          state.bookedBusId = prevBooked;
+          state.selectedBusId = prevBooked;
+          renderAll({ force: true });
+          showActionToast(`已恢復 ${prevBooked} 預約鎖定`, {
+            undoLabel: "取消預約",
+            onUndo: () => bookVehicleWithLoading(prevBooked)
+          });
+        }
+      });
+      return;
+    }
+    const prevBooked = state.bookedBusId;
     state.loadingBusId = busId;
     state.selectedBusId = busId;
     renderAll({ force: true });
-    setTimeout(() => {
+    showActionToast(`正在同步 ${busId} 車況與預約席次...`, { loading: true });
+    if (bookingTimeoutId) clearTimeout(bookingTimeoutId);
+    bookingTimeoutId = setTimeout(() => {
+      bookingTimeoutId = null;
       state.loadingBusId = null;
       state.bookedBusId = busId;
-      state.bookingMessage = `✅ 已完成 ${busId} 預約鎖定（系統已同步最新車況與抵達時間）`;
       renderAll({ force: true });
-    }, 1200);
-  }
-
-  function renderBookingBanner() {
-    const el = document.getElementById("bookingStatusBanner");
-    if (!el) return;
-    if (state.loadingBusId) el.innerHTML = `<div class="booking-toast"><div class="spinner"></div><span>正在載入 ${state.loadingBusId} 即時車況與預約席次...</span></div>`;
-    else if (state.bookingMessage) el.innerHTML = `<div class="booking-toast done"><span>${state.bookingMessage}</span></div>`;
-    else el.innerHTML = "";
+      showActionToast(`已預約鎖定 ${busId}（即時同步 ETA）`, {
+        undoLabel: "取消預約",
+        onUndo: () => {
+          state.bookedBusId = prevBooked && prevBooked !== busId ? prevBooked : null;
+          renderAll({ force: true });
+          showActionToast(
+            state.bookedBusId ? `已恢復預約 ${state.bookedBusId}` : `已取消 ${busId} 預約鎖定`,
+            { durationMs: 2600 }
+          );
+        }
+      });
+    }, 900);
   }
 
   function interpolateAlongSegment(bus, segIdx, frac) {
@@ -2378,7 +2756,7 @@
   function triggerIncident(type) {
     const bus = ROUTES.find(b => b.city === state.currentCity && !b.isFullReturning && !b.isRetired && !b.incidentType && isBusScheduledToday(b) && b.startsInSec === 0 && b.id === state.selectedBusId)
       || ROUTES.find(b => b.city === state.currentCity && !b.isFullReturning && !b.isRetired && !b.incidentType && isBusScheduledToday(b) && b.startsInSec === 0);
-    if (!bus) { alert("目前本市今日執勤車輛皆已處於調度中或尚未發車。"); return; }
+    if (!bus) { showActionToast("目前本市今日執勤車輛皆已處於調度中或尚未發車", { durationMs: 3000 }); return; }
     if (type === "full") bus.load = 100; else { bus.incidentType = type; if (type === "fire") bus.temp = 65.0; }
     dispatchReplacementVehicle(bus, type);
     renderAll({ force: true });
@@ -2386,22 +2764,25 @@
 
   function renderWeatherBanner() {
     const w = WEATHER_PRESETS[state.weatherIdx], cObj = CITIES[state.currentCity];
-    const liveTag = w.isLive ? "🟢 現實氣象連線中" : "🟡 模擬氣象情境";
+    const dotColor = w.isLive ? "#0f766e" : "#b45309";
+    const liveLabel = w.isLive ? "即時氣象" : "模擬氣象";
     document.getElementById("weatherBanner").innerHTML = `
-      <div class="weather-main"><div style="font-size:32px;">${w.icon}</div><div>
-        <div style="font-size:11px; opacity:0.95; font-weight:700;">${cObj.name}（週${DAY_NAMES[state.simDayOfWeek]}・${cObj.districtLabel}）・${liveTag}</div>
-        <div style="display:flex; align-items:baseline; gap:6px; margin-top:2px;"><span class="weather-temp">${w.outdoorTemp}°C</span><span style="font-size:13px; font-weight:700;">${w.condition}</span></div>
-        <div style="font-size:11px; opacity:0.92; margin-top:3px;">${w.advice}</div>
-      </div></div>
-      <div class="weather-meta"><div>💧 濕度 ${w.humidity}%</div><div>☔ 降雨 ${w.rainProb}%</div><div>🍃 ${w.wind}</div></div>
+      <div class="weather-main">
+        <div style="font-size:26px; line-height:1; flex-shrink:0;">${w.icon}</div>
+        <div style="min-width:0; flex:1;">
+          <div class="stop-oneline-sm" style="color:var(--muted); font-weight:600;">${cObj.name}・週${DAY_NAMES[state.simDayOfWeek]}・<span class="weather-dot" style="background:${dotColor};"></span>${liveLabel}</div>
+          <div style="display:flex; align-items:baseline; gap:6px; margin-top:3px;"><span class="weather-temp">${w.outdoorTemp}°C</span><span style="font-size:13px; font-weight:600; color:var(--text);">${w.condition}</span></div>
+          <div class="stop-oneline-sm" style="color:var(--muted); margin-top:2px;">${w.advice}</div>
+        </div>
+      </div>
+      <div class="weather-meta"><div>濕度 ${w.humidity}%</div><div>降雨 ${w.rainProb}%</div><div>${w.wind}</div></div>
     `;
     const pill = document.getElementById("mapWeatherPill");
-    if (pill) pill.textContent = `${cObj.name} ${w.icon}${w.outdoorTemp}°C`;
+    if (pill) pill.textContent = `${cObj.name} ${w.icon} ${w.outdoorTemp}°C`;
   }
 
   function renderHome() {
     renderHolidayBanner();
-    renderBookingBanner();
     renderWeatherBanner();
     document.getElementById("areaSearchResultBox").innerHTML = state.areaSearchSummary;
     const cityRoutes = ROUTES.filter(b => b.city === state.currentCity);
@@ -2416,10 +2797,12 @@
     else if (state.filterMode === "nearest") list = list.filter(x => !x.t.offDutyToday && !x.bus.isRetired).sort((a, b) => a.t.walkMeters - b.t.walkMeters).slice(0, 4);
     else if (state.filterMode === "offduty") list = list.filter(x => x.t.offDutyToday);
 
-    const bannerHtml = state.systemAlert ? `<div class="card" style="background:#fef2f2; border-color:#fca5a5; font-size:12px; font-weight:800; color:#991b1b; padding:9px 11px;">${state.systemAlert}</div>` : "";
+    const bannerHtml = state.systemAlert
+      ? `<div class="card" style="background:var(--danger-light); border-color:rgba(220,38,38,0.18); font-size:12px; font-weight:600; color:#991b1b; padding:10px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px;"><span>${state.systemAlert}</span><button class="btn-toast-close" style="color:#991b1b;" onclick="state.systemAlert=''; renderHome();" aria-label="關閉警示">×</button></div>`
+      : "";
     const cardHtmls = list.map(({ bus, t }) => {
       const isBooked = state.bookedBusId === bus.id, isLoading = state.loadingBusId === bus.id;
-      const loadColor = (bus.load >= 100 || bus.incidentType || bus.isRetired) ? "#dc2626" : (bus.load >= 85 ? "#f59e0b" : "#0f766e");
+      const loadColor = (bus.load >= 100 || bus.incidentType || bus.isRetired) ? "#dc2626" : (bus.load >= 85 ? "#d97706" : "#0f766e");
       let badge = `<span class="badge badge-ok">● 行駛順暢</span>`;
       if (t.offDutyToday) badge = `<span class="badge badge-offduty">🛌 今日定休</span>`;
       else if (isBooked) badge = `<span class="badge badge-booked">★ 已預約鎖定</span>`;
@@ -2432,15 +2815,15 @@
       else if (t.isArrivingSoon) badge = `<span class="badge badge-soon">🔔 即將抵達</span>`;
 
       const signalNote = (!t.offDutyToday && !t.isScheduled && !bus.isRetired && bus.collectingCountdown === 0 && bus.waitingSignal)
-        ? `<div class="road-status-tag red stop-oneline-sm">🚦 紅燈機率停等中（剩 ${bus.waitingSignal.remainSec} 秒）</div>`
+        ? `<div class="road-status-tag red stop-oneline-sm num">🚦 紅燈機率停等中（剩 ${bus.waitingSignal.remainSec} 秒）</div>`
         : "";
 
       const headline = t.offDutyToday ? `首站：${bus.stops[0].name}（今日未排班）` : (bus.isRetired ? `任務已由接管車接續` : (t.isScheduled ? `首站：${bus.stops[0].name}` : (bus.collectingCountdown > 0 ? `停靠收運：${t.nextStop.name}` : `下一站（${t.nextStopIdx + 1}/${bus.stops.length}）：${t.nextStop.name}`)));
       const detailBtn = state.holidayMode === "xmas" ? "🎅 雪橇容量" : (state.holidayMode === "midautumn" ? "🐇 載量時刻" : "🚛 載量時刻");
 
       return `<div class="card bus-card ${bus.id === state.selectedBusId ? "selected" : ""} ${t.offDutyToday ? "offduty-card" : ""}">
-        <div class="card-header"><div style="font-size:17px; font-weight:900;">${bus.id} <span style="font-size:12px; color:var(--primary); font-weight:800;">[${bus.areaTag}]</span></div>${badge}</div>
-        <div class="stop-oneline-sm" style="color:${t.offDutyToday ? "#64748b" : "#334155"}; font-weight:700;">${t.offDutyToday ? `🗓️ 固定班表：${formatServiceDays(bus.serviceDays)}` : (t.hasPassedNearest ? `⏭️ 最近站「${t.nearestStop.name}」已通過` : `📍 最近：${t.nearestStop.name}（約 ${t.walkMeters}m・${t.nearestEtaStr} 抵達）`)}</div>
+        <div class="card-header"><div style="font-size:16px; font-weight:700; letter-spacing:-0.01em;">${bus.id} <span style="font-size:11.5px; color:var(--muted); font-weight:600;">· ${bus.areaTag}</span></div>${badge}</div>
+        <div class="stop-oneline-sm num" style="color:${t.offDutyToday ? "var(--muted)" : "var(--text-secondary)"}; font-weight:600;">${t.offDutyToday ? `🗓️ 固定班表：${formatServiceDays(bus.serviceDays)}` : (t.hasPassedNearest ? `⏭️ 最近站「${t.nearestStop.name}」已通過` : `📍 最近：${t.nearestStop.name}（約 ${t.walkMeters}m・${t.nearestEtaStr} 抵達）`)}</div>
         ${signalNote}
         <div class="hero-stop-box ${t.offDutyToday ? "offduty" : (t.isScheduled ? "scheduled" : (bus.collectingCountdown > 0 ? "collecting" : ""))}">
           <div class="hero-stop-title stop-oneline">${headline}</div>
@@ -2449,10 +2832,10 @@
             <span class="eta-sub">${t.offDutyToday ? "今日定休" : (bus.isRetired ? "已結束" : (t.isScheduled ? `倒數 ${formatCountdown(t.remainSecToNext)}` : (bus.collectingCountdown > 0 ? "倒垃圾中" : `剩 ${formatCountdown(t.remainSecToNext)}`)))}</span>
           </div>
         </div>
-        <div style="display:flex; justify-content:space-between; margin-top:8px; font-size:12px; color:var(--muted); font-weight:700;"><span>載量 ${bus.load}%</span><span>車斗 ${bus.temp.toFixed(1)}°C</span></div>
+        <div class="load-meta"><span>載量 ${bus.load}%</span><span>車斗 ${bus.temp.toFixed(1)}°C</span></div>
         <div class="load-bar-bg"><div class="load-bar-fill" style="width:${Math.min(bus.load, 100)}%; background:${loadColor};"></div></div>
         <div class="card-quick-actions">
-          <button class="btn-quick ${isBooked ? "booked" : ""}" onclick="bookVehicleWithLoading('${bus.id}')">${t.offDutyToday ? "🛌 定休中" : (isLoading ? "載入中..." : (isBooked ? "★ 已預約" : "📍 預約鎖定"))}</button>
+          <button class="btn-quick ${isBooked ? "booked" : "ghost"}" onclick="bookVehicleWithLoading('${bus.id}')">${t.offDutyToday ? "定休中" : (isLoading ? "載入中..." : (isBooked ? "★ 已預約" : "預約鎖定"))}</button>
           <button class="btn-quick" onclick="selectBusAndOpenDetail('${bus.id}')">${detailBtn}</button>
           <button class="btn-quick primary" onclick="selectBusAndOpenMap('${bus.id}')">🗺️ 地圖追蹤</button>
         </div>
@@ -2468,26 +2851,26 @@
     document.getElementById("detailBusPills").innerHTML = cityRoutes.map(b => `<button class="pill ${b.id === state.selectedBusId ? "active" : ""}" onclick="selectBusAndOpenDetail('${b.id}')">${b.id}</button>`).join("");
     const bus = cityRoutes.find(b => b.id === state.selectedBusId) || cityRoutes[0];
     const t = getBusTelemetry(bus), w = WEATHER_PRESETS[state.weatherIdx];
-    const fillColor = (bus.load >= 100 || bus.incidentType || bus.isRetired) ? "#dc2626" : (bus.load >= 85 ? "#f59e0b" : "#0f766e");
+    const fillColor = (bus.load >= 100 || bus.incidentType || bus.isRetired) ? "#dc2626" : (bus.load >= 85 ? "#d97706" : "#0f766e");
     const stopRows = bus.stops.map((st, idx) => {
       const stopEta = new Date(Date.now() + ((t.isScheduled ? bus.startsInSec : 0) + Math.round(Math.max(0, idx - (t.isScheduled ? 0 : bus.progress)) * 140 + t.totalDelayMin * 60)) * 1000).toTimeString().slice(0, 5);
       const isPassed = !t.offDutyToday && !t.isScheduled && idx < Math.floor(bus.progress);
-      return `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 0; border-bottom:1px dashed #e2e8f0; color:${isPassed ? "#94a3b8" : "#0f172a"};"><span class="stop-oneline-sm" style="flex:1; min-width:0; font-weight:700;">${st.name}</span><b style="font-size:12px; white-space:nowrap;">${t.offDutyToday ? "今日定休" : (isPassed ? "已通過" : stopEta)}</b></div>`;
+      return `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--border); color:${isPassed ? "var(--muted)" : "var(--text)"};"><span class="stop-oneline-sm" style="flex:1; min-width:0; font-weight:600;">${st.name}</span><b class="stop-eta" style="font-size:12px; font-weight:600; white-space:nowrap;">${t.offDutyToday ? "今日定休" : (isPassed ? "已通過" : stopEta)}</b></div>`;
     }).join("");
 
     setHtmlIfChanged("detailContainer", `
       <div class="card">
-        <div class="card-header"><div style="min-width:0; flex:1;"><div style="font-size:19px; font-weight:900;">${bus.id} <span style="font-size:12px; color:var(--primary);">[${CITIES[bus.city].name}・${bus.areaTag}]</span></div><div class="stop-oneline-sm" style="color:var(--muted);">${formatServiceDays(bus.serviceDays)}・表定 ${t.departTimeStr} 發車</div></div><span class="badge badge-ok">${t.offDutyToday ? "今日定休" : "溫控正常"}</span></div>
+        <div class="card-header"><div style="min-width:0; flex:1;"><div style="font-size:18px; font-weight:700; letter-spacing:-0.01em;">${bus.id} <span style="font-size:12px; color:var(--muted); font-weight:600;">· ${CITIES[bus.city].name} ${bus.areaTag}</span></div><div class="stop-oneline-sm num" style="color:var(--muted); margin-top:2px;">${formatServiceDays(bus.serviceDays)}・表定 ${t.departTimeStr} 發車</div></div><span class="badge ${t.offDutyToday ? "badge-offduty" : "badge-ok"}">${t.offDutyToday ? "今日定休" : "溫控正常"}</span></div>
         <div class="truck-visual">${buildVehicleIllustrationSvg(bus, fillColor)}</div>
         <div class="metrics-row">
           <div class="metric-box"><div class="metric-val">🌡️ ${bus.temp.toFixed(1)}°C</div><div class="metric-lbl">車斗溫度</div></div>
-          <div class="metric-box"><div class="metric-val" style="color:#0284c7;">${w.icon} ${w.outdoorTemp}°C</div><div class="metric-lbl">室外氣溫</div></div>
+          <div class="metric-box"><div class="metric-val" style="color:var(--primary-dark);">${w.icon} ${w.outdoorTemp}°C</div><div class="metric-lbl">室外氣溫</div></div>
           <div class="metric-box"><div class="metric-val">🕒 ${t.departTimeStr}</div><div class="metric-lbl">首站發車</div></div>
           <div class="metric-box"><div class="metric-val">${t.offDutyToday ? "今日定休" : (bus.waitingSignal ? `紅燈${bus.waitingSignal.remainSec}s` : "通行順暢")}</div><div class="metric-lbl stop-oneline-sm">${bus.waitingSignal ? "紅燈機率停等" : formatServiceDays(bus.serviceDays)}</div></div>
         </div>
         <button class="btn-primary" onclick="selectBusAndOpenMap('${bus.id}')">🗺️ 切換至真實地圖追蹤</button>
       </div>
-      <div class="card"><div style="font-size:13px; font-weight:800; margin-bottom:4px;">📋 各站動態預估時刻表</div>${stopRows}</div>
+      <div class="card"><div style="font-size:13px; font-weight:700; margin-bottom:4px;">📋 各站動態預估時刻表</div>${stopRows}</div>
     `);
   }
 
@@ -2630,8 +3013,8 @@
     const amaps = `https://maps.apple.com/?ll=${t.curLat.toFixed(5)},${t.curLng.toFixed(5)}`;
     document.getElementById("mapInfoCard").innerHTML = `
       <div class="card" style="margin-bottom:0;">
-        <div class="card-header"><div><b>${selectedBus.id}</b> <span style="font-size:12px; color:var(--muted);">載量 <b>${selectedBus.load}%</b>・車斗 <b>${selectedBus.temp.toFixed(1)}°C</b></span></div><span class="badge badge-ok">${t.offDutyToday ? "今日定休" : snapText}</span></div>
-        <div class="hero-stop-box"><div class="hero-stop-title stop-oneline">下一站：${t.nextStop.name}</div><div class="hero-stop-bottom"><span class="eta-main">預計 ${t.etaStr} 抵達</span><span class="eta-sub">剩 ${formatCountdown(t.remainSecToNext)}</span></div></div>
+        <div class="card-header"><div><b>${selectedBus.id}</b> <span class="num" style="font-size:12px; color:var(--muted);">載量 <b style="color:var(--text);">${selectedBus.load}%</b>・車斗 <b style="color:var(--text);">${selectedBus.temp.toFixed(1)}°C</b></span></div><span class="badge ${t.offDutyToday ? "badge-offduty" : "badge-ok"}">${t.offDutyToday ? "今日定休" : snapText}</span></div>
+        <div class="hero-stop-box ${t.offDutyToday ? "offduty" : (t.isScheduled ? "scheduled" : (selectedBus.collectingCountdown > 0 ? "collecting" : ""))}"><div class="hero-stop-title stop-oneline">下一站：${t.nextStop.name}</div><div class="hero-stop-bottom"><span class="eta-main">${t.offDutyToday ? formatServiceDays(selectedBus.serviceDays) : `預計 ${t.etaStr} 抵達`}</span><span class="eta-sub">${t.offDutyToday ? "今日定休" : `剩 ${formatCountdown(t.remainSecToNext)}`}</span></div></div>
         <div class="ext-maps"><a class="btn-ext" href="${gmaps}" target="_blank" rel="noopener">📍 Google Maps 街景</a><a class="btn-ext" href="${amaps}" target="_blank" rel="noopener">🍎 Apple 地圖</a></div>
       </div>
     `;
@@ -2666,13 +3049,25 @@
 
   function quickSearchArea(q) { document.getElementById("areaSearchInput").value = q; runAreaSearch(); }
 
+  function clearAreaSearch() {
+    const input = document.getElementById("areaSearchInput");
+    if (input) input.value = "";
+    state.areaSearchSummary = "";
+    setFilter("all");
+    renderHome();
+  }
+
   function runAreaSearch() {
     const raw = (document.getElementById("areaSearchInput").value || "").trim().toLowerCase();
     if (!raw) { state.areaSearchSummary = ""; renderHome(); return; }
     const hit = AREA_DIRECTORY.find(a => a.keywords.some(k => raw.includes(k.toLowerCase()) || k.toLowerCase().includes(raw)));
-    if (!hit) { state.areaSearchSummary = `<span style="color:#dc2626; font-weight:700;">查無「${raw}」</span>`; renderHome(); return; }
+    if (!hit) {
+      state.areaSearchSummary = `<div style="background:var(--danger-light); color:var(--danger); border:1px solid rgba(220,38,38,0.16); padding:6px 10px; border-radius:var(--radius-tag); font-weight:600; display:flex; align-items:center; justify-content:space-between; gap:8px;"><span>查無「${raw}」</span><button class="btn-toast-close" style="color:var(--danger);" onclick="clearAreaSearch()" aria-label="清除搜尋">×</button></div>`;
+      renderHome();
+      return;
+    }
     state.userPos = { name: hit.label, lat: hit.lat, lng: hit.lng };
-    state.areaSearchSummary = `<div style="background:#ecfdf5; color:#065f46; padding:6px 9px; border-radius:8px; font-weight:800;">📍 ${hit.label}</div>`;
+    state.areaSearchSummary = `<div style="background:var(--primary-light); color:var(--primary-dark); border:1px solid rgba(15,118,110,0.16); padding:6px 10px; border-radius:var(--radius-tag); font-weight:600; display:flex; align-items:center; justify-content:space-between; gap:8px;"><span>📍 ${hit.label}</span><button class="btn-toast-close" style="color:var(--primary-dark);" onclick="clearAreaSearch()" aria-label="清除搜尋">×</button></div>`;
     if (state.currentCity !== hit.city) switchCity(hit.city);
     setFilter("nearest");
     renderAll({ force: true });
@@ -2734,13 +3129,30 @@
     const b = ROUTES.find(x => x.id === state.selectedBusId);
     if (b) { const t = getBusTelemetry(b); leafletMap?.setView([t.curLat, t.curLng], 15); }
   }
-  function useRealGPS() { navigator.geolocation?.getCurrentPosition(p => { state.userPos = { name: "GPS 定位", lat: p.coords.latitude, lng: p.coords.longitude }; renderHome(); }); }
-  function toggleLayout() {
-    document.getElementById("appShell").classList.toggle("tablet-wide");
+  function useRealGPS() { navigator.geolocation?.getCurrentPosition(p => { state.userPos = { name: "GPS 定位", lat: p.coords.latitude, lng: p.coords.longitude }; renderHome(); showActionToast("已更新 GPS 目前位置", { durationMs: 2600 }); }); }
+
+  function toggleLayout(silent = false) {
+    const shell = document.getElementById("appShell");
+    const isWide = shell.classList.toggle("tablet-wide");
+    const btn = document.getElementById("btnLayout");
+    if (btn) {
+      btn.classList.toggle("active", isWide);
+      btn.textContent = isWide ? "標準" : "寬版";
+    }
     if (state.tab === "map" && state.mapReadyAfterTransition) {
       setTimeout(() => leafletMap?.invalidateSize(), 510);
     }
+    if (!silent) {
+      showActionToast(
+        isWide ? "已切換寬版檢視（/ 搜尋・Esc 關抽屜）" : "已切回標準寬度",
+        {
+          undoLabel: isWide ? "切回標準" : "切回寬版",
+          onUndo: () => toggleLayout(true)
+        }
+      );
+    }
   }
+
   function toggleDemo() {
     document.getElementById("demoDrawer").classList.toggle("open");
     document.getElementById("btnDemoToggle").classList.toggle("active");
@@ -2748,18 +3160,156 @@
       setTimeout(() => leafletMap.invalidateSize(), 60);
     }
   }
-  function toggleRunning() { state.running = !state.running; }
-  function toggleSpeed() { state.speedMultiplier = state.speedMultiplier === 1 ? 4 : 1; document.getElementById("btnSpeed").textContent = `⚡ 速度：${state.speedMultiplier}x（切換）`; }
-  function cycleWeather() { state.weatherIdx = (state.weatherIdx + 1) % WEATHER_PRESETS.length; renderAll({ force: true }); }
-  function forceAllRedLights() { trafficSignalEngine.toggleManualOverride(state.currentCity); renderAll({ force: true }); }
-  function launchWaitingBuses() { ROUTES.forEach(b => { if (b.city === state.currentCity && isBusScheduledToday(b)) b.startsInSec = 0; }); renderAll({ force: true }); }
+
+  function toggleRunning(silent = false) {
+    state.running = !state.running;
+    const btn = document.getElementById("btnRun");
+    if (btn) {
+      btn.classList.toggle("on", state.running);
+      btn.textContent = state.running ? "⏸️ 暫停模擬" : "▶️ 繼續模擬";
+    }
+    if (!silent) {
+      showActionToast(
+        state.running ? "已繼續即時行車模擬" : "已暫停即時行車模擬",
+        {
+          undoLabel: state.running ? "再暫停" : "繼續模擬",
+          onUndo: () => toggleRunning(true)
+        }
+      );
+    }
+  }
+
+  function toggleSpeed(silent = false) {
+    state.speedMultiplier = state.speedMultiplier === 1 ? 4 : 1;
+    const btn = document.getElementById("btnSpeed");
+    if (btn) {
+      btn.classList.toggle("on", state.speedMultiplier === 4);
+      btn.textContent = `⚡ 速度：${state.speedMultiplier}x（切 ${state.speedMultiplier === 1 ? 4 : 1}x）`;
+    }
+    if (!silent) {
+      showActionToast(`模擬速度已切換為 ${state.speedMultiplier}x`, {
+        undoLabel: `切回 ${state.speedMultiplier === 1 ? 4 : 1}x`,
+        onUndo: () => toggleSpeed(true)
+      });
+    }
+  }
+
+  function cycleWeather() {
+    const prevIdx = state.weatherIdx;
+    state.weatherIdx = (state.weatherIdx + 1) % WEATHER_PRESETS.length;
+    const curW = WEATHER_PRESETS[state.weatherIdx];
+    renderAll({ force: true });
+    showActionToast(`天氣情境：${curW.icon} ${curW.condition}`, {
+      undoLabel: "還原",
+      onUndo: () => {
+        state.weatherIdx = prevIdx;
+        renderAll({ force: true });
+        const prevW = WEATHER_PRESETS[prevIdx];
+        showActionToast(`已還原天氣：${prevW.icon} ${prevW.condition}`, { durationMs: 2400 });
+      }
+    });
+  }
+
+  function forceAllRedLights(silent = false) {
+    const candidates = ROUTES.filter(b => b.city === state.currentCity && isBusScheduledToday(b) && trafficSignalEngine.canEvaluateBus(b));
+    const hadWaiting = candidates.some(b => b.waitingSignal && b.waitingSignal.remainSec > 0);
+    trafficSignalEngine.toggleManualOverride(state.currentCity);
+    renderAll({ force: true });
+    if (!silent) {
+      if (candidates.length === 0) {
+        showActionToast("目前本市無可測試紅燈之執勤車輛", { durationMs: 2400 });
+        return;
+      }
+      showActionToast(
+        hadWaiting ? "已解除紅燈停等測試" : "已觸發紅燈停等測試（5–7秒）",
+        {
+          undoLabel: hadWaiting ? "重新測試" : "解除紅燈",
+          onUndo: () => forceAllRedLights(true)
+        }
+      );
+    }
+  }
+
+  function launchWaitingBuses() {
+    const snapshot = [];
+    ROUTES.forEach(b => {
+      if (b.city === state.currentCity && isBusScheduledToday(b) && b.startsInSec > 0) {
+        snapshot.push({ bus: b, startsInSec: b.startsInSec });
+        b.startsInSec = 0;
+      }
+    });
+    renderAll({ force: true });
+    if (snapshot.length === 0) {
+      showActionToast("目前本市沒有「待發車」班次", { durationMs: 2400 });
+      return;
+    }
+    showActionToast(`已發車 ${snapshot.length} 班待發車路線`, {
+      undoLabel: "還原排程",
+      onUndo: () => {
+        snapshot.forEach(({ bus, startsInSec }) => { bus.startsInSec = startsInSec; });
+        renderAll({ force: true });
+        showActionToast("已還原待發車排程", { durationMs: 2400 });
+      }
+    });
+  }
 
   // ===== v14.3：減少重繪造成的閃爍與點擊中斷 =====
   let uiPressing = false;
-  document.addEventListener("pointerdown", () => { uiPressing = true; }, true);
+  let uiPressReleaseTimer = null;
+  document.addEventListener("pointerdown", () => {
+    uiPressing = true;
+    if (uiPressReleaseTimer) {
+      clearTimeout(uiPressReleaseTimer);
+      uiPressReleaseTimer = null;
+    }
+  }, true);
   ["pointerup", "pointercancel"].forEach(ev =>
-    document.addEventListener(ev, () => setTimeout(() => { uiPressing = false; }, 250), true)
+    document.addEventListener(ev, () => {
+      if (uiPressReleaseTimer) clearTimeout(uiPressReleaseTimer);
+      uiPressReleaseTimer = setTimeout(() => {
+        uiPressing = false;
+        uiPressReleaseTimer = null;
+      }, 280);
+    }, true)
   );
+
+  // ===== 桌面與平板鍵盤快捷鍵：/ 聚焦搜尋、Esc 收合抽屜／提示 =====
+  document.addEventListener("keydown", (e) => {
+    const active = document.activeElement;
+    const isTyping = active && (
+      active.tagName === "INPUT" ||
+      active.tagName === "TEXTAREA" ||
+      active.tagName === "SELECT" ||
+      active.isContentEditable
+    );
+
+    if (e.key === "/" && !isTyping && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      if (state.tab !== "home") switchTab("home");
+      const searchInput = document.getElementById("areaSearchInput");
+      if (searchInput) {
+        searchInput.focus();
+        searchInput.select();
+      }
+      return;
+    }
+
+    if (e.key === "Escape") {
+      const drawer = document.getElementById("demoDrawer");
+      if (drawer && drawer.classList.contains("open")) {
+        toggleDemo();
+        return;
+      }
+      const searchInput = document.getElementById("areaSearchInput");
+      if (active === searchInput) {
+        searchInput.blur();
+        return;
+      }
+      if (state.actionToast && !state.actionToast.loading) {
+        dismissActionToast();
+      }
+    }
+  });
 
   function setHtmlIfChanged(id, html) {
     const el = document.getElementById(id);
@@ -2862,6 +3412,8 @@
   });
 
   syncViewportLayout();
+  const simDayBtn = document.getElementById("btnSimDay");
+  if (simDayBtn) simDayBtn.textContent = `📅 模擬星期：週${DAY_NAMES[state.simDayOfWeek]}（點此切換）`;
   const initialActiveBus = ROUTES.find(r => r.city === state.currentCity && !r.isRetired && isBusScheduledToday(r));
   if (initialActiveBus) state.selectedBusId = initialActiveBus.id;
   populateCitySelect();
