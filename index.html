@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#f5f5f7" id="metaThemeColor" />
-  <title>智慧垃圾清理系統 - 第三組互動原型 v15.0</title>
+  <title>智慧垃圾清理系統 - 第三組互動原型 v15.1</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
@@ -1063,43 +1063,107 @@
       box-shadow: 0 0 0 1px rgba(15, 118, 110, 0.14), var(--shadow);
     }
 
-    .hero-stop-box {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--primary);
-      padding: 10px 11px;
-      border-radius: var(--radius-inner);
-      margin-top: 8px;
+    .card-id-row {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      min-width: 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      letter-spacing: -0.01em;
     }
 
-    .hero-stop-box.scheduled { background: #f8fafc; border-left-color: #94a3b8; }
-    .hero-stop-box.offduty { background: #f8fafc; border-left-color: #cbd5e1; }
-    .hero-stop-box.collecting { background: #f4fbf7; border-left-color: #16a34a; }
+    .card-id-area {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 純柔和淺灰內框（無左側粗色條與外框線），同心圓角 10px（外卡 16px - 內距 12px） */
+    .hero-stop-box {
+      background: #f5f5f7;
+      border: none;
+      padding: 10px 12px;
+      border-radius: var(--radius-inner);
+      margin-top: 6px;
+    }
+
+    .hero-stop-box.scheduled { background: #f4f5f7; }
+    .hero-stop-box.offduty { background: #f5f5f7; }
+    .hero-stop-box.collecting { background: #effaf3; }
+
+    .hero-stop-eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 3px;
+    }
 
     .hero-stop-title {
+      font-size: 15.5px;
       font-weight: 700;
       color: var(--text);
+      letter-spacing: -0.02em;
+      line-height: 1.3;
     }
 
     .hero-stop-bottom {
-      margin-top: 5px;
+      margin-top: 6px;
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      gap: 6px;
+      gap: 8px;
     }
 
     .eta-main {
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 700;
       color: var(--primary-dark);
-      letter-spacing: -0.01em;
+      letter-spacing: -0.015em;
+    }
+
+    .hero-stop-box.offduty .eta-main {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .hero-stop-box.collecting .eta-main {
+      color: #15803d;
     }
 
     .eta-sub {
       font-size: 12px;
       font-weight: 600;
       color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .card-sub-row {
+      margin-top: 7px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .stop-sched-note {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--muted);
+      opacity: 0.85;
+      margin-left: 6px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
     .road-status-tag {
@@ -1720,7 +1784,7 @@
     </div>
     <div class="demo-sys-info" id="topbarSub">
       <span>智慧垃圾清理系統</span>
-      <span>v15.0｜OSRM慢速節流＋內建備援・輪值排班</span>
+      <span>v15.1｜OSRM慢速節流＋內建備援・輪值排班</span>
     </div>
   </div>
 
@@ -3855,6 +3919,15 @@
     return { lat: poly[i0][0] + (poly[i0 + 1][0] - poly[i0][0]) * sub, lng: poly[i0][1] + (poly[i0 + 1][1] - poly[i0][1]) * sub };
   }
 
+  function parseStopDisplay(rawName) {
+    const raw = String(rawName || "").trim();
+    const m = raw.match(/\s*[（(]\s*(\d{1,2}[:：]\d{2})\s*[）)]\s*$/);
+    const cleanName = m ? (raw.slice(0, m.index).trim() || raw) : raw;
+    const schedTime = m ? m[1].replace("：", ":") : "";
+    const nameOnly = cleanName.replace(/^\d+\.\s*/, "").trim() || cleanName;
+    return { cleanName, nameOnly, schedTime };
+  }
+
   function getBusTelemetry(bus) {
     const maxIdx = bus.stops.length - 1, clamped = Math.min(bus.progress, maxIdx);
     const segIdx = Math.min(Math.floor(clamped), maxIdx - 1), frac = clamped - segIdx;
@@ -3870,8 +3943,9 @@
     const nextStop = bus.stops[nextStopIdx];
     const totalDelayMin = bus.delayMin + (state.weatherIdx === 2 ? 1 : 0);
     const remainSecToNext = isScheduled ? bus.startsInSec : Math.round(Math.max(0, nextStopIdx - clamped) * 140 + totalDelayMin * 60);
+    const nearestRemainSec = (isScheduled ? bus.startsInSec : 0) + Math.round(Math.max(0, nearestIdx - (isScheduled ? 0 : clamped)) * 140 + totalDelayMin * 60);
     const etaStr = new Date(Date.now() + remainSecToNext * 1000).toTimeString().slice(0, 5);
-    const nearestEtaStr = new Date(Date.now() + ((isScheduled ? bus.startsInSec : 0) + Math.round(Math.max(0, nearestIdx - clamped) * 140 + totalDelayMin * 60)) * 1000).toTimeString().slice(0, 5);
+    const nearestEtaStr = new Date(Date.now() + nearestRemainSec * 1000).toTimeString().slice(0, 5);
     const isArrivingSoon = !offDutyToday && !isScheduled && !isFinished && !bus.isFullReturning && !bus.isRetired && !bus.incidentType && bus.collectingCountdown === 0 && remainSecToNext <= 60;
     const hasPassedNearest = !offDutyToday && !isScheduled && clamped > nearestIdx + 0.05 && bus.collectingCountdown === 0;
 
@@ -3879,7 +3953,7 @@
       curLat: pos.lat, curLng: pos.lng, segIdx, frac, totalDelayMin, offDutyToday, isScheduled,
       departTimeStr: formatClockOffset(bus.departOffsetMin), isFinished, nextStopIdx, nextStop,
       remainSecToNext, remainMetersToNext: (isScheduled || bus.collectingCountdown > 0) ? 0 : calcGeoMeters(pos.lat, pos.lng, nextStop.lat, nextStop.lng),
-      isArrivingSoon, etaStr, nearestStop, walkMeters: minDist, nearestEtaStr, hasPassedNearest
+      isArrivingSoon, etaStr, nearestIdx, nearestStop, walkMeters: minDist, nearestRemainSec, nearestEtaStr, hasPassedNearest
     };
   }
 
@@ -4018,26 +4092,82 @@
         ? `<div class="road-status-tag red stop-oneline-sm num">${ico("signal", "ico-xs", "color:#dc2626;")}<span>紅燈機率停等中（剩 ${bus.waitingSignal.remainSec} 秒）</span></div>`
         : "";
 
-      const headline = t.offDutyToday ? `首站：${bus.stops[0].name}（今日未排班）` : (bus.isRetired ? `任務已由接管車接續` : (t.isScheduled ? `首站：${bus.stops[0].name}` : (bus.collectingCountdown > 0 ? `停靠收運：${t.nextStop.name}` : `下一站（${t.nextStopIdx + 1}/${bus.stops.length}）：${t.nextStop.name}`)));
+      const firstClean = parseStopDisplay(bus.stops[0].name).nameOnly;
+      const nextClean = parseStopDisplay(t.nextStop.name).nameOnly;
+      const nearestClean = parseStopDisplay(t.nearestStop.name).nameOnly;
+      const distLabel = formatShortDistance(t.walkMeters);
+
+      let heroEyebrow = "";
+      let heroTitle = "";
+      let heroEtaMain = "";
+      let heroEtaSub = "";
+      let subRow = "";
+
+      if (t.offDutyToday) {
+        heroEyebrow = `${ico("calendar", "ico-xs")}<span>首站預覽・今日未排班</span>`;
+        heroTitle = firstClean;
+        heroEtaMain = formatServiceDays(bus.serviceDays);
+        heroEtaSub = "今日定休";
+        subRow = `${ico("pin", "ico-xs")}<span class="stop-oneline-sm">離我最近：${nearestClean}（約 ${distLabel}）</span>`;
+      } else if (bus.isRetired) {
+        heroEyebrow = `${ico("stopCircle", "ico-xs")}<span>任務交接狀態</span>`;
+        heroTitle = "任務已由接管車接續";
+        heroEtaMain = "已停駛";
+        heroEtaSub = "已結束";
+        subRow = `${ico("pin", "ico-xs")}<span class="stop-oneline-sm">離我最近：${nearestClean}（約 ${distLabel}）</span>`;
+      } else if (t.isScheduled) {
+        heroEyebrow = `${ico("pin", "ico-xs")}<span>離我最近・約 ${distLabel}</span>`;
+        heroTitle = nearestClean;
+        heroEtaMain = `預計 ${t.nearestEtaStr} 抵達`;
+        heroEtaSub = `發車倒數 ${formatCountdown(t.remainSecToNext)}`;
+        subRow = `${ico("clock", "ico-xs")}<span class="stop-oneline-sm">首站 ${t.departTimeStr} 發車：${firstClean}</span>`;
+      } else if (bus.collectingCountdown > 0 && t.nearestIdx === t.nextStopIdx) {
+        heroEyebrow = `${ico("pin", "ico-xs")}<span>離我最近・約 ${distLabel}</span>`;
+        heroTitle = nextClean;
+        heroEtaMain = "正在停靠收運";
+        heroEtaSub = `剩 ${bus.collectingCountdown} 秒`;
+        subRow = `${ico("truck", "ico-xs")}<span class="stop-oneline-sm">車輛已抵達離你最近的站點</span>`;
+      } else if (!t.hasPassedNearest) {
+        heroEyebrow = `${ico("pin", "ico-xs")}<span>離我最近・約 ${distLabel}</span>`;
+        heroTitle = nearestClean;
+        heroEtaMain = `預計 ${t.nearestEtaStr} 抵達`;
+        heroEtaSub = `剩 ${formatCountdown(t.nearestRemainSec)}`;
+        if (bus.collectingCountdown > 0) {
+          subRow = `${ico("truck", "ico-xs")}<span class="stop-oneline-sm">目前停靠收運：${nextClean}（${bus.collectingCountdown}s）</span>`;
+        } else if (t.nearestIdx === t.nextStopIdx) {
+          subRow = `${ico("truck", "ico-xs")}<span class="stop-oneline-sm">車輛正前往此站</span>`;
+        } else {
+          subRow = `${ico("truck", "ico-xs")}<span class="stop-oneline-sm">車輛下一站：${nextClean}・${t.etaStr}</span>`;
+        }
+      } else {
+        heroEyebrow = `${ico("truck", "ico-xs")}<span>${bus.collectingCountdown > 0 ? "目前停靠收運" : "車輛下一站"}</span>`;
+        heroTitle = nextClean;
+        heroEtaMain = bus.collectingCountdown > 0 ? "正在停靠收運" : `預計 ${t.etaStr} 抵達`;
+        heroEtaSub = bus.collectingCountdown > 0 ? `剩 ${bus.collectingCountdown} 秒` : `剩 ${formatCountdown(t.remainSecToNext)}`;
+        subRow = `${ico("skip", "ico-xs")}<span class="stop-oneline-sm">離我最近「${nearestClean}」已通過（約 ${distLabel}）</span>`;
+      }
+
       const detailBtn = state.holidayMode === "xmas" ? "🎅 雪橇容量" : (state.holidayMode === "midautumn" ? "🐇 載量時刻" : `${ico("truck", "ico-sm")}<span>載量時刻</span>`);
       const bookBtnLabel = t.offDutyToday ? "定休中" : (isLoading ? "載入中..." : (isBooked ? `${ico("star", "ico-xs", "color:#b45309;")}<span>已預約</span>` : "預約鎖定"));
-      const subRow = t.offDutyToday
-        ? `${ico("calendar", "ico-xs")} 固定班表：${formatServiceDays(bus.serviceDays)}`
-        : (t.hasPassedNearest
-          ? `${ico("skip", "ico-xs")} 最近站「${t.nearestStop.name}」已通過`
-          : `${ico("pin", "ico-xs")} 最近：${t.nearestStop.name}（約 ${t.walkMeters}m・${t.nearestEtaStr} 抵達）`);
 
       return `<div class="card bus-card ${bus.id === state.selectedBusId ? "selected" : ""} ${t.offDutyToday ? "offduty-card" : ""}">
-        <div class="card-header"><div style="font-size:16px; font-weight:700; letter-spacing:-0.015em;">${bus.id} <span style="font-size:11.5px; color:var(--muted); font-weight:600;">· ${bus.areaTag}</span></div>${badge}</div>
-        <div class="stop-oneline-sm num" style="color:${t.offDutyToday ? "var(--muted)" : "var(--text-secondary)"}; font-weight:600;">${subRow}</div>
-        ${signalNote}
+        <div class="card-header">
+          <div class="card-id-row">
+            <span>${bus.id}</span>
+            <span class="card-id-area">· ${bus.areaTag}</span>
+          </div>
+          ${badge}
+        </div>
         <div class="hero-stop-box ${t.offDutyToday ? "offduty" : (t.isScheduled ? "scheduled" : (bus.collectingCountdown > 0 ? "collecting" : ""))}">
-          <div class="hero-stop-title stop-oneline">${headline}</div>
+          <div class="hero-stop-eyebrow num">${heroEyebrow}</div>
+          <div class="hero-stop-title stop-oneline">${heroTitle}</div>
           <div class="hero-stop-bottom">
-            <span class="eta-main">${t.offDutyToday ? formatServiceDays(bus.serviceDays) : (t.isScheduled ? `發車 ${t.departTimeStr}` : `預計 ${t.etaStr} 抵達`)}</span>
-            <span class="eta-sub">${t.offDutyToday ? "今日定休" : (bus.isRetired ? "已結束" : (t.isScheduled ? `倒數 ${formatCountdown(t.remainSecToNext)}` : (bus.collectingCountdown > 0 ? "倒垃圾中" : `剩 ${formatCountdown(t.remainSecToNext)}`)))}</span>
+            <span class="eta-main">${heroEtaMain}</span>
+            <span class="eta-sub">${heroEtaSub}</span>
           </div>
         </div>
+        <div class="card-sub-row num">${subRow}</div>
+        ${signalNote}
         <div class="load-meta"><span>載量 ${bus.load}%</span><span>車斗 ${bus.temp.toFixed(1)}°C</span></div>
         <div class="load-bar-bg"><div class="load-bar-fill" style="width:${Math.min(bus.load, 100)}%; background:${loadColor};"></div></div>
         <div class="card-quick-actions">
@@ -4102,7 +4232,9 @@
     const stopRows = bus.stops.map((st, idx) => {
       const stopEta = new Date(Date.now() + ((t.isScheduled ? bus.startsInSec : 0) + Math.round(Math.max(0, idx - (t.isScheduled ? 0 : bus.progress)) * 140 + t.totalDelayMin * 60)) * 1000).toTimeString().slice(0, 5);
       const isPassed = !t.offDutyToday && !t.isScheduled && idx < Math.floor(bus.progress);
-      return `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--border); color:${isPassed ? "var(--muted)" : "var(--text)"};"><span class="stop-oneline-sm" style="flex:1; min-width:0; font-weight:600;">${st.name}</span><b class="stop-eta" style="font-size:12px; font-weight:600; white-space:nowrap;">${t.offDutyToday ? "今日定休" : (isPassed ? "已通過" : stopEta)}</b></div>`;
+      const { cleanName, schedTime } = parseStopDisplay(st.name);
+      const schedNote = schedTime ? `<span class="stop-sched-note">表定 ${schedTime}</span>` : "";
+      return `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--border); color:${isPassed ? "var(--muted)" : "var(--text)"};"><span style="flex:1; min-width:0; display:flex; align-items:baseline; overflow:hidden;"><span class="stop-oneline-sm" style="width:auto; flex:0 1 auto; font-weight:600;">${cleanName}</span>${schedNote}</span><b class="stop-eta" style="font-size:12px; font-weight:600; white-space:nowrap;">${t.offDutyToday ? "今日定休" : (isPassed ? "已通過" : stopEta)}</b></div>`;
     }).join("");
 
     setHtmlIfChanged("detailContainer", `
@@ -4329,7 +4461,7 @@
         color: selectedBus.color,
         weight: 2,
         fillOpacity: 1
-      }).bindTooltip(st.name).addTo(staticRouteLayerGroup);
+      }).bindTooltip(parseStopDisplay(st.name).nameOnly).addTo(staticRouteLayerGroup);
     });
   }
 
@@ -4480,7 +4612,7 @@
           color: "#ffffff",
           weight: 2,
           fillOpacity: 1
-        }).bindTooltip(st.name).addTo(dynamicVehicleLayerGroup);
+        }).bindTooltip(parseStopDisplay(st.name).nameOnly).addTo(dynamicVehicleLayerGroup);
       }
     });
 
@@ -4499,21 +4631,38 @@
     const roadRowHtml = !t.offDutyToday
       ? `<div class="map-road-row"><span class="stop-oneline-sm ico-inline" style="flex:1; min-width:0;">${ico("road", "ico-xs")}<span>${curRoadName ? `目前路段：${curRoadName}` : snapText}</span></span>${canShowRetry ? `<button class="btn-snap-retry" onclick="manualRetryRoadSnap('${selectedBus.id}')" ${retryDisabled ? "disabled" : ""}>${retryLabel}</button>` : ""}</div>`
       : "";
+    const mapFirstClean = parseStopDisplay(selectedBus.stops[0].name).nameOnly;
+    const mapNextClean = parseStopDisplay(t.nextStop.name).nameOnly;
+    const mapHeroEyebrow = t.offDutyToday
+      ? `${ico("calendar", "ico-xs")}<span>首站預覽・今日未排班</span>`
+      : (t.isScheduled
+        ? `${ico("clock", "ico-xs")}<span>首站待發車</span>`
+        : (selectedBus.collectingCountdown > 0
+          ? `${ico("truck", "ico-xs")}<span>停靠收運中</span>`
+          : `${ico("truck", "ico-xs")}<span>下一站</span>`));
+    const mapHeroTitle = t.offDutyToday ? mapFirstClean : mapNextClean;
+    const mapEtaMain = t.offDutyToday
+      ? formatServiceDays(selectedBus.serviceDays)
+      : (t.isScheduled ? `發車 ${t.departTimeStr}` : (selectedBus.collectingCountdown > 0 ? "正在停靠收運" : `預計 ${t.etaStr} 抵達`));
+    const mapEtaSub = t.offDutyToday
+      ? "今日定休"
+      : (selectedBus.collectingCountdown > 0 ? `剩 ${selectedBus.collectingCountdown} 秒` : `剩 ${formatCountdown(t.remainSecToNext)}`);
 
     setHtmlIfChanged("mapInfoCard", `
       <div class="map-sheet-summary-head" onclick="toggleMapSheet()">
         <div style="min-width:0; flex:1; display:flex; align-items:center; gap:7px;">
-          <b style="font-size:15px; letter-spacing:-0.015em; white-space:nowrap;">${selectedBus.id}</b>
+          <b style="font-size:13.5px; color:var(--text-secondary); letter-spacing:-0.01em; white-space:nowrap;">${selectedBus.id}</b>
           <span class="badge ${t.offDutyToday ? "badge-offduty" : "badge-ok"}">${t.offDutyToday ? "今日定休" : liveStatus.text}</span>
           <span class="num" style="font-size:11.5px; color:var(--muted); white-space:nowrap;">${selectedBus.load}%・${selectedBus.temp.toFixed(1)}°C</span>
         </div>
         <span class="map-sheet-chevron" aria-hidden="true">${ico("chevronUp", "ico-sm")}</span>
       </div>
       <div class="hero-stop-box ${t.offDutyToday ? "offduty" : (t.isScheduled ? "scheduled" : (selectedBus.collectingCountdown > 0 ? "collecting" : ""))}" style="margin-top:7px;">
-        <div class="hero-stop-title stop-oneline">${t.offDutyToday ? `首站：${selectedBus.stops[0].name}（今日未排班）` : `下一站：${t.nextStop.name}`}</div>
+        <div class="hero-stop-eyebrow num">${mapHeroEyebrow}</div>
+        <div class="hero-stop-title stop-oneline">${mapHeroTitle}</div>
         <div class="hero-stop-bottom">
-          <span class="eta-main">${t.offDutyToday ? formatServiceDays(selectedBus.serviceDays) : `預計 ${t.etaStr} 抵達`}</span>
-          <span class="eta-sub">${t.offDutyToday ? "今日定休" : `剩 ${formatCountdown(t.remainSecToNext)}`}</span>
+          <span class="eta-main">${mapEtaMain}</span>
+          <span class="eta-sub">${mapEtaSub}</span>
         </div>
       </div>
       <div class="map-sheet-extra">
