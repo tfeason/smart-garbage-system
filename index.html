@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#f5f5f7" id="metaThemeColor" />
-  <title>智慧垃圾清理系統 - 第三組互動原型 v15.2</title>
+  <title>智慧垃圾清理系統 - 第三組互動原型 v15.3</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
@@ -810,9 +810,44 @@
       outline: none;
     }
 
+    .search-input.has-value {
+      padding-right: 30px;
+    }
+
     .search-input:focus {
       background: var(--card);
       border-color: var(--primary);
+    }
+
+    .btn-input-clear {
+      position: absolute;
+      right: 7px;
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      border-radius: 50%;
+      border: none;
+      background: rgba(100, 116, 139, 0.28);
+      color: #ffffff;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .btn-input-clear.visible {
+      display: inline-flex;
+    }
+
+    .btn-input-clear:hover {
+      background: rgba(100, 116, 139, 0.42);
+    }
+
+    .btn-input-clear .ico {
+      width: 11px;
+      height: 11px;
+      stroke-width: 2.4;
     }
 
     .btn-search {
@@ -1026,6 +1061,139 @@
     .filter-chip.active {
       color: var(--text);
       font-weight: 700;
+    }
+
+    /* iOS InsetGrouped 區段小標 */
+    .list-section-header {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 2px 6px 6px;
+      letter-spacing: 0.01em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .list-section-header:empty {
+      display: none;
+    }
+
+    /* 全區定休引導提示卡 */
+    .offduty-notice-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .offduty-notice-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .offduty-notice-ico {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--surface-subtle);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .offduty-notice-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .offduty-notice-desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.48;
+      margin-top: 2px;
+    }
+
+    .btn-notice-action {
+      width: 100%;
+      height: 34px;
+      margin-top: 10px;
+      padding: 0 12px;
+      border-radius: var(--radius-inner);
+      border: none;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    /* Apple HIG 置中空白狀態卡 */
+    .empty-state-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 28px 18px 22px;
+      margin-bottom: 10px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .empty-state-ico {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--surface-subtle);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+
+    .empty-state-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .empty-state-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.5;
+      max-width: 268px;
+    }
+
+    .btn-empty-action {
+      margin-top: 8px;
+      height: 34px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: none;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
     }
 
     .badge {
@@ -1724,6 +1892,10 @@
       font-weight: 700;
     }
 
+    .nav-item:active {
+      transform: scale(0.95);
+    }
+
     .nav-icon {
       display: inline-flex;
       align-items: center;
@@ -1784,7 +1956,7 @@
     </div>
     <div class="demo-sys-info" id="topbarSub">
       <span>智慧垃圾清理系統</span>
-      <span>v15.2｜OSRM慢速節流＋內建備援・輪值排班</span>
+      <span>v15.3｜OSRM慢速節流＋內建備援・輪值排班</span>
     </div>
   </div>
 
@@ -1803,7 +1975,8 @@
             <select class="city-select" id="citySelect" aria-label="選擇縣市" onchange="switchCity(this.value)"></select>
             <div class="search-input-wrap">
               <span class="search-input-ico" aria-hidden="true"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg></span>
-              <input type="text" class="search-input" id="areaSearchInput" placeholder="區名、地標、車號或站名" onkeydown="if(event.key==='Enter') runAreaSearch()" />
+              <input type="text" class="search-input" id="areaSearchInput" placeholder="區名、地標、車號或站名" oninput="syncSearchClearButton()" onkeydown="if(event.key==='Enter') runAreaSearch()" />
+              <button type="button" class="btn-input-clear" id="btnSearchClear" aria-label="清除輸入" onclick="clearAreaSearch()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
             </div>
             <button class="btn-search" onclick="runAreaSearch()">查詢</button>
             <button class="btn-gps" onclick="useRealGPS()" title="GPS定位" aria-label="GPS定位"><svg class="ico ico-md" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg></button>
@@ -1834,6 +2007,7 @@
         <button class="filter-chip" data-filter="offduty" role="tab" aria-selected="false" onclick="setFilter('offduty')">今日定休</button>
       </div>
 
+      <div class="list-section-header" id="listSectionHeader"></div>
       <div id="busListContainer"></div>
     </div>
 
@@ -3224,6 +3398,7 @@
     areaSearchSummary: "",
     routeSearchQuery: "",
     routeSearchIds: null,
+    searchNotFoundQuery: "",
     tickCount: 0
   };
 
@@ -3270,7 +3445,7 @@
 
   function updateFilterThumb() {
     const thumb = document.getElementById("filterSegThumb");
-    const isDirectSearch = Array.isArray(state.routeSearchIds) && state.routeSearchIds.length > 0;
+    const isDirectSearch = (Array.isArray(state.routeSearchIds) && state.routeSearchIds.length > 0) || Boolean(state.searchNotFoundQuery);
     const idx = FILTER_ORDER.indexOf(state.filterMode);
     document.querySelectorAll(".filter-chip").forEach(b => {
       const isAct = !isDirectSearch && b.dataset.filter === state.filterMode;
@@ -3406,15 +3581,6 @@
       centerSelectedBus();
       scrollActiveMapPillIntoView();
     }
-    if (!silent) {
-      showActionToast(
-        nextVal ? `已顯示今日定休路線（共 ${offDutyList.length} 條）` : "已隱藏今日定休路線",
-        {
-          undoLabel: nextVal ? "關閉顯示" : "重新顯示",
-          onUndo: () => toggleMapOffDuty(!nextVal, true)
-        }
-      );
-    }
   }
 
   function jumpToBookedBus(fallbackDay = null) {
@@ -3438,7 +3604,6 @@
       scrollActiveMapPillIntoView();
       scheduleCityRoadSnapping(state.currentCity, bus.id);
     }
-    showActionToast(`已跳回預約車輛 ${bus.id}（${CITIES[bus.city].name}）`, { durationMs: 2400 });
   }
 
   function calcGeoMeters(lat1, lng1, lat2, lng2) {
@@ -3872,20 +4037,20 @@
     if (state.loadingBusId) return;
     const bus = ROUTES.find(r => r.id === busId);
     if (bus && !isBusScheduledToday(bus)) {
-      showActionToast(`${busId} 今日定休，未開放預約鎖定`, { durationMs: 2800 });
+      showActionToast(`${busId} 今日定休，無法預約`, { durationMs: 2600 });
       return;
     }
     if (state.bookedBusId === busId) {
       const prevBooked = busId;
       state.bookedBusId = null;
       renderAll({ force: true });
-      showActionToast(`已取消 ${prevBooked} 預約鎖定`, {
+      showActionToast(`已取消預約 ${prevBooked}`, {
         undoLabel: "重新預約",
         onUndo: () => {
           state.bookedBusId = prevBooked;
           state.selectedBusId = prevBooked;
           renderAll({ force: true });
-          showActionToast(`已恢復 ${prevBooked} 預約鎖定`, {
+          showActionToast(`已恢復預約 ${prevBooked}`, {
             undoLabel: "取消預約",
             onUndo: () => bookVehicleWithLoading(prevBooked)
           });
@@ -3897,21 +4062,20 @@
     state.loadingBusId = busId;
     state.selectedBusId = busId;
     renderAll({ force: true });
-    showActionToast(`正在同步 ${busId} 車況與預約席次...`, { loading: true });
     if (bookingTimeoutId) clearTimeout(bookingTimeoutId);
     bookingTimeoutId = setTimeout(() => {
       bookingTimeoutId = null;
       state.loadingBusId = null;
       state.bookedBusId = busId;
       renderAll({ force: true });
-      showActionToast(`已預約鎖定 ${busId}（即時同步 ETA）`, {
+      showActionToast(`已預約 ${busId}`, {
         undoLabel: "取消預約",
         onUndo: () => {
           state.bookedBusId = prevBooked && prevBooked !== busId ? prevBooked : null;
           renderAll({ force: true });
           showActionToast(
-            state.bookedBusId ? `已恢復預約 ${state.bookedBusId}` : `已取消 ${busId} 預約鎖定`,
-            { durationMs: 2600 }
+            state.bookedBusId ? `已恢復預約 ${state.bookedBusId}` : `已取消預約 ${busId}`,
+            { durationMs: 2400 }
           );
         }
       });
@@ -4056,38 +4220,131 @@
     const cityRoutes = ROUTES.filter(b => b.city === state.currentCity);
     const activeCount = cityRoutes.filter(b => isBusScheduledToday(b)).length;
     const offDutyCount = cityRoutes.length - activeCount;
+    const cName = CITIES[state.currentCity]?.name || "";
+    const dayName = DAY_NAMES[state.simDayOfWeek];
     const largeSub = document.getElementById("homeLargeSub");
     if (largeSub) {
-      const cName = CITIES[state.currentCity]?.name || "";
-      largeSub.textContent = `${cName}・週${DAY_NAMES[state.simDayOfWeek]}・今日出勤 ${activeCount} 輛・定休 ${offDutyCount} 條`;
+      largeSub.textContent = `${cName}・週${dayName}・今日出勤 ${activeCount} 輛・定休 ${offDutyCount} 條`;
     }
     updateFilterThumb();
 
+    const bannerHtml = state.systemAlert
+      ? `<div class="card" style="background:var(--danger-light); border-color:rgba(220,38,38,0.18); font-size:12px; font-weight:600; color:#991b1b; padding:10px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px;"><span class="ico-inline" style="min-width:0;">${state.systemAlert}</span><button class="btn-toast-close" style="color:#991b1b;" onclick="state.systemAlert=''; renderHome();" aria-label="關閉警示">×</button></div>`
+      : "";
+    const secHeaderEl = document.getElementById("listSectionHeader");
+    const doStagger = pendingListStagger;
+    pendingListStagger = false;
+
+    if (state.searchNotFoundQuery) {
+      if (secHeaderEl && secHeaderEl.textContent !== "") secHeaderEl.textContent = "";
+      const safeQ = escapeHtml(state.searchNotFoundQuery);
+      const emptyItems = [{
+        key: "__empty_search",
+        html: `
+          <div class="empty-state-card">
+            <div class="empty-state-ico">${ico("search", "ico-lg")}</div>
+            <div class="empty-state-title">找不到「${safeQ}」</div>
+            <div class="empty-state-desc">找不到相符的行政區、地標、站點或車號，可嘗試其他關鍵字。</div>
+            <button class="btn-empty-action" onclick="clearAreaSearch()">清除搜尋條件</button>
+          </div>
+        `
+      }];
+      if (bannerHtml) emptyItems.unshift({ key: "__alert", html: bannerHtml });
+      patchKeyedList(document.getElementById("busListContainer"), emptyItems, { stagger: doStagger });
+      return;
+    }
+
     let list = cityRoutes.map(bus => ({ bus, t: getBusTelemetry(bus) }));
     const isDirectRouteSearch = Array.isArray(state.routeSearchIds) && state.routeSearchIds.length > 0;
+    let sectionTitle = "";
+    let noticeHtml = "";
+    let emptyCardItem = null;
+
     if (isDirectRouteSearch) {
       const idSet = new Set(state.routeSearchIds);
       list = list
         .filter(x => idSet.has(x.bus.id))
         .sort((a, b) => Number(a.t.offDutyToday) - Number(b.t.offDutyToday) || Number(a.bus.isRetired) - Number(b.bus.isRetired) || a.t.walkMeters - b.t.walkMeters);
+      sectionTitle = `班次搜尋結果（共 ${list.length} 筆）`;
     } else if (state.filterMode === "nearest") {
-      list = list
+      const activeNearest = list
         .filter(x => !x.t.offDutyToday && !x.bus.isRetired)
-        .sort((a, b) => a.t.walkMeters - b.t.walkMeters)
-        .slice(0, 4);
+        .sort((a, b) => a.t.walkMeters - b.t.walkMeters);
+      if (activeNearest.length > 0) {
+        list = activeNearest.slice(0, 4);
+        sectionTitle = "離你最近的清運點（依距離排序）";
+      } else {
+        list = list
+          .filter(x => x.t.offDutyToday)
+          .sort((a, b) => a.t.walkMeters - b.t.walkMeters)
+          .slice(0, 4);
+        sectionTitle = "今日全區定休・最近站點預覽";
+        noticeHtml = `
+          <div class="offduty-notice-card">
+            <div class="offduty-notice-head">
+              <div class="offduty-notice-ico">${ico("moon", "ico-md")}</div>
+              <div style="min-width:0; flex:1;">
+                <div class="offduty-notice-title">今日（週${dayName}）${cName}無排班出勤車輛</div>
+                <div class="offduty-notice-desc">以下為離你最近的站點預覽，點擊卡片可查看各路線固定收運日與完整站點。</div>
+              </div>
+            </div>
+            ${offDutyCount > 0 ? `<button class="btn-notice-action" onclick="setFilter('offduty')">${ico("calendar", "ico-xs")}<span>查看全部定休路線（共 ${offDutyCount} 條）</span></button>` : ""}
+          </div>
+        `;
+      }
     } else if (state.filterMode === "all") {
       list = list
         .filter(x => !x.t.offDutyToday)
         .sort((a, b) => Number(a.bus.isRetired) - Number(b.bus.isRetired) || a.t.walkMeters - b.t.walkMeters);
+      if (list.length > 0) {
+        sectionTitle = `今日出勤班次（共 ${list.length} 輛）`;
+      } else {
+        sectionTitle = "";
+        emptyCardItem = {
+          key: "__empty_active",
+          html: `
+            <div class="empty-state-card">
+              <div class="empty-state-ico">${ico("calendar", "ico-lg")}</div>
+              <div class="empty-state-title">今日（週${dayName}）無出勤班次</div>
+              <div class="empty-state-desc">${cName}今日全區定休，可預覽各路線固定收運星期與最近站點。</div>
+              ${offDutyCount > 0 ? `<button class="btn-empty-action" onclick="setFilter('offduty')">查看全部定休路線（共 ${offDutyCount} 條）</button>` : ""}
+            </div>
+          `
+        };
+      }
     } else if (state.filterMode === "offduty") {
       list = list
         .filter(x => x.t.offDutyToday)
         .sort((a, b) => a.t.walkMeters - b.t.walkMeters);
+      if (list.length > 0) {
+        sectionTitle = `今日定休路線（共 ${list.length} 條・依距離排序）`;
+      } else {
+        sectionTitle = "";
+        emptyCardItem = {
+          key: "__empty_offduty",
+          html: `
+            <div class="empty-state-card">
+              <div class="empty-state-ico">${ico("truck", "ico-lg")}</div>
+              <div class="empty-state-title">今日（週${dayName}）無定休路線</div>
+              <div class="empty-state-desc">${cName}所有清運路線今日皆有排班出勤。</div>
+              <button class="btn-empty-action" onclick="setFilter('all')">查看今日出勤班次</button>
+            </div>
+          `
+        };
+      }
     }
 
-    const bannerHtml = state.systemAlert
-      ? `<div class="card" style="background:var(--danger-light); border-color:rgba(220,38,38,0.18); font-size:12px; font-weight:600; color:#991b1b; padding:10px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px;"><span class="ico-inline" style="min-width:0;">${state.systemAlert}</span><button class="btn-toast-close" style="color:#991b1b;" onclick="state.systemAlert=''; renderHome();" aria-label="關閉警示">×</button></div>`
-      : "";
+    if (secHeaderEl && secHeaderEl.textContent !== sectionTitle) {
+      secHeaderEl.textContent = sectionTitle;
+    }
+
+    if (emptyCardItem) {
+      const emptyItems = [emptyCardItem];
+      if (bannerHtml) emptyItems.unshift({ key: "__alert", html: bannerHtml });
+      patchKeyedList(document.getElementById("busListContainer"), emptyItems, { stagger: doStagger });
+      return;
+    }
+
     const cardHtmls = list.map(({ bus, t }) => {
       const isBooked = state.bookedBusId === bus.id, isLoading = state.loadingBusId === bus.id;
       const displayLoad = getEffectiveLoad(bus, t);
@@ -4119,11 +4376,11 @@
       let subRow = "";
 
       if (t.offDutyToday) {
-        heroEyebrow = `${ico("calendar", "ico-xs")}<span>首站預覽・今日未排班</span>`;
-        heroTitle = firstClean;
+        heroEyebrow = `${ico("pin", "ico-xs")}<span>離我最近・約 ${distLabel}</span>`;
+        heroTitle = nearestClean;
         heroEtaMain = formatServiceDays(bus.serviceDays);
         heroEtaSub = "今日定休";
-        subRow = `${ico("pin", "ico-xs")}<span class="stop-oneline-sm">離我最近：${nearestClean}（約 ${distLabel}）</span>`;
+        subRow = `${ico("calendar", "ico-xs")}<span class="stop-oneline-sm">首站：${firstClean}</span>`;
       } else if (bus.isRetired) {
         heroEyebrow = `${ico("stopCircle", "ico-xs")}<span>任務交接狀態</span>`;
         heroTitle = "任務已由接管車接續";
@@ -4193,9 +4450,8 @@
       </div>`;
     });
     const items = list.map(({ bus }, i) => ({ key: bus.id, html: cardHtmls[i] }));
+    if (noticeHtml) items.unshift({ key: "__offduty_notice", html: noticeHtml });
     if (bannerHtml) items.unshift({ key: "__alert", html: bannerHtml });
-    const doStagger = pendingListStagger;
-    pendingListStagger = false;
     patchKeyedList(document.getElementById("busListContainer"), items, { stagger: doStagger });
   }
 
@@ -4718,6 +4974,7 @@
     if (!options.preserveRouteSearch) {
       state.routeSearchQuery = "";
       state.routeSearchIds = null;
+      state.searchNotFoundQuery = "";
     }
     if (state.regionFilter !== "all" && CITIES[k] && CITIES[k].region !== state.regionFilter) {
       state.regionFilter = "all";
@@ -4732,9 +4989,11 @@
         state.userPos = { name: CITIES[k].name, lat: CITIES[k].center[0], lng: CITIES[k].center[1], isGPS: false };
       }
       state.areaSearchSummary = "";
+      state.searchNotFoundQuery = "";
       state.prevFilterBeforeSearch = null;
       const searchInput = document.getElementById("areaSearchInput");
       if (searchInput) searchInput.value = "";
+      syncSearchClearButton();
     }
     pendingListStagger = true;
     invalidateStaticMapLayers();
@@ -4835,49 +5094,39 @@
     return hits.filter(r => r.city === targetCity);
   }
 
-  function quickSearchArea(q) { document.getElementById("areaSearchInput").value = q; runAreaSearch(); }
+  function syncSearchClearButton() {
+    const input = document.getElementById("areaSearchInput");
+    const btn = document.getElementById("btnSearchClear");
+    const hasVal = Boolean(input && input.value.length > 0);
+    if (input) input.classList.toggle("has-value", hasVal);
+    if (btn) btn.classList.toggle("visible", hasVal);
+  }
+
+  function quickSearchArea(q) {
+    const input = document.getElementById("areaSearchInput");
+    if (input) input.value = q;
+    syncSearchClearButton();
+    runAreaSearch();
+  }
 
   const FILTER_LABELS = { nearest: "離我最近", all: "今日出勤", offduty: "今日定休" };
 
-  function clearAreaSearch(silent = false) {
+  function clearAreaSearch() {
     const input = document.getElementById("areaSearchInput");
-    const prevQuery = input ? input.value : "";
-    const prevSummary = state.areaSearchSummary;
-    const prevUserPos = state.userPos ? { ...state.userPos } : null;
-    const prevCity = state.currentCity;
     const prevFilter = state.filterMode;
     const savedBefore = state.prevFilterBeforeSearch;
-    const prevRouteQuery = state.routeSearchQuery;
-    const prevRouteIds = state.routeSearchIds ? [...state.routeSearchIds] : null;
 
     if (input) input.value = "";
+    syncSearchClearButton();
     state.areaSearchSummary = "";
     state.prevFilterBeforeSearch = null;
     state.routeSearchQuery = "";
     state.routeSearchIds = null;
+    state.searchNotFoundQuery = "";
     const targetFilter = (savedBefore && FILTER_ORDER.includes(savedBefore))
       ? savedBefore
       : (FILTER_ORDER.includes(prevFilter) ? prevFilter : "nearest");
     setFilter(targetFilter, true);
-
-    if (!silent && (prevQuery || prevSummary || prevRouteQuery)) {
-      showActionToast(`已清除搜尋（目前篩選：${FILTER_LABELS[targetFilter] || targetFilter}）`, {
-        undoLabel: "還原搜尋",
-        onUndo: () => {
-          if (input) input.value = prevQuery;
-          if (prevUserPos) state.userPos = prevUserPos;
-          state.areaSearchSummary = prevSummary;
-          state.prevFilterBeforeSearch = savedBefore;
-          state.routeSearchQuery = prevRouteQuery;
-          state.routeSearchIds = prevRouteIds ? [...prevRouteIds] : null;
-          if (state.currentCity !== prevCity) {
-            switchCity(prevCity, { preserveUserPos: true, preserveRouteSearch: true, skipBookedCheck: true });
-          }
-          setFilter(prevFilter, true);
-          renderAll({ force: true });
-        }
-      });
-    }
   }
 
   function applyDirectRouteSearch(displayRaw, matches) {
@@ -4885,6 +5134,7 @@
     if (state.prevFilterBeforeSearch === null) {
       state.prevFilterBeforeSearch = state.filterMode;
     }
+    state.searchNotFoundQuery = "";
     state.routeSearchQuery = displayRaw;
     state.routeSearchIds = matches.map(r => r.id);
     const safeQ = escapeHtml(displayRaw);
@@ -4899,9 +5149,10 @@
   }
 
   function runAreaSearch() {
+    syncSearchClearButton();
     const rawInput = (document.getElementById("areaSearchInput").value || "").trim();
     const raw = rawInput.toLowerCase();
-    if (!raw) { clearAreaSearch(true); return; }
+    if (!raw) { clearAreaSearch(); return; }
 
     // 1. 優先比對車號（例如 KHY-0502、0502、KHD）
     const idHits = findDirectRouteMatches(raw, "id");
@@ -4915,6 +5166,7 @@
     if (exactArea) {
       state.routeSearchQuery = "";
       state.routeSearchIds = null;
+      state.searchNotFoundQuery = "";
       if (state.prevFilterBeforeSearch === null) {
         state.prevFilterBeforeSearch = state.filterMode;
       }
@@ -4938,6 +5190,7 @@
     if (fuzzyArea) {
       state.routeSearchQuery = "";
       state.routeSearchIds = null;
+      state.searchNotFoundQuery = "";
       if (state.prevFilterBeforeSearch === null) {
         state.prevFilterBeforeSearch = state.filterMode;
       }
@@ -4949,10 +5202,15 @@
       return;
     }
 
+    if (state.prevFilterBeforeSearch === null) {
+      state.prevFilterBeforeSearch = state.filterMode;
+    }
     state.routeSearchQuery = "";
     state.routeSearchIds = null;
-    const safeRaw = escapeHtml(rawInput);
-    state.areaSearchSummary = `<div style="background:var(--danger-light); color:var(--danger); border:1px solid rgba(220,38,38,0.16); padding:6px 10px; border-radius:var(--radius-tag); font-weight:600; display:flex; align-items:center; justify-content:space-between; gap:8px;"><span>查無「${safeRaw}」</span><button class="btn-toast-close" style="color:var(--danger);" onclick="clearAreaSearch()" aria-label="清除搜尋">×</button></div>`;
+    state.areaSearchSummary = "";
+    state.searchNotFoundQuery = rawInput;
+    pendingListStagger = true;
+    updateFilterThumb();
     renderHome();
   }
 
@@ -4960,12 +5218,14 @@
     state.filterMode = FILTER_ORDER.includes(m) ? m : "nearest";
     if (!fromSearch) {
       state.prevFilterBeforeSearch = null;
-      if (state.routeSearchIds) {
+      if (state.routeSearchIds || state.searchNotFoundQuery) {
         state.routeSearchQuery = "";
         state.routeSearchIds = null;
+        state.searchNotFoundQuery = "";
         state.areaSearchSummary = "";
         const input = document.getElementById("areaSearchInput");
         if (input) input.value = "";
+        syncSearchClearButton();
       }
     }
     pendingListStagger = true;
@@ -5053,10 +5313,6 @@
     const bus = ROUTES.find(r => r.id === id);
     if (bus && !isBusScheduledToday(bus) && !state.showOffDutyOnMap) {
       state.showOffDutyOnMap = true;
-      showActionToast(`已暫時顯示定休路線以檢視 ${bus.id}`, {
-        undoLabel: "隱藏定休",
-        onUndo: () => toggleMapOffDuty(false, true)
-      });
     }
     state.selectedBusId = id;
     invalidateStaticMapLayers();
@@ -5142,6 +5398,7 @@
 
         state.routeSearchQuery = "";
         state.routeSearchIds = null;
+        state.searchNotFoundQuery = "";
         state.userPos = { name: gpsLabel, lat, lng, isGPS: true };
         state.areaSearchSummary = `<div style="background:var(--primary-light); color:var(--primary-dark); border:1px solid rgba(15,118,110,0.16); padding:6px 10px; border-radius:var(--radius-tag); font-weight:600; display:flex; align-items:center; justify-content:space-between; gap:8px;"><span class="ico-inline">${ico("locate", "ico-xs")}<span>${gpsLabel}</span></span><button class="btn-toast-close" style="color:var(--primary-dark);" onclick="clearAreaSearch()" aria-label="清除定位顯示">×</button></div>`;
 
@@ -5162,16 +5419,14 @@
         renderAll({ force: true });
         const bookedBus = state.bookedBusId ? ROUTES.find(r => r.id === state.bookedBusId) : null;
         if (bookedBus && bookedBus.city !== nearestCity) {
-          showActionToast(`已定位至 ${CITIES[nearestCity].name}（預約車 ${bookedBus.id} 在${CITIES[bookedBus.city].name}）`, {
+          showActionToast(`預約車 ${bookedBus.id} 位於${CITIES[bookedBus.city].name}`, {
             undoLabel: "跳回預約車",
             onUndo: () => jumpToBookedBus()
           });
-        } else {
-          showActionToast(`已定位至 ${CITIES[nearestCity].name}，並更新附近快搜`, { durationMs: 2600 });
         }
       },
       () => {
-        showActionToast("無法取得 GPS 定位，已維持目前所選縣市", { durationMs: 2800 });
+        showActionToast("無法取得 GPS 定位", { durationMs: 2800 });
       },
       { enableHighAccuracy: true, timeout: 8000 }
     );
@@ -5473,6 +5728,7 @@
     .sort((a, b) => a.t.walkMeters - b.t.walkMeters)[0];
   if (initialActiveEntry) state.selectedBusId = initialActiveEntry.bus.id;
   populateCitySelect();
+  syncSearchClearButton();
   syncHeaderOnScroll();
   updateFilterThumb();
   fetchRealWeather();
