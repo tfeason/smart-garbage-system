@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#f5f5f7" id="metaThemeColor" />
-  <title>智慧垃圾清理系統 - 第三組互動原型 v15.1</title>
+  <title>智慧垃圾清理系統 - 第三組互動原型 v15.2</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
@@ -978,11 +978,11 @@
       margin-right: 4px;
     }
 
-    /* iOS Segmented Control（5 格等寬滑動分段器） */
+    /* iOS Segmented Control（3 格等寬滑動分段器：離我最近｜今日出勤｜今日定休） */
     .segmented-control {
       position: relative;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       background: var(--segment-track);
       border-radius: 11px;
       padding: 2.5px;
@@ -995,7 +995,7 @@
       top: 2.5px;
       bottom: 2.5px;
       left: 2.5px;
-      width: calc((100% - 5px) / 5);
+      width: calc((100% - 5px) / 3);
       background: #ffffff;
       border-radius: 8.5px;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12), 0 1px 1px rgba(15, 23, 42, 0.06);
@@ -1784,7 +1784,7 @@
     </div>
     <div class="demo-sys-info" id="topbarSub">
       <span>智慧垃圾清理系統</span>
-      <span>v15.1｜OSRM慢速節流＋內建備援・輪值排班</span>
+      <span>v15.2｜OSRM慢速節流＋內建備援・輪值排班</span>
     </div>
   </div>
 
@@ -1829,11 +1829,9 @@
 
       <div class="segmented-control" id="filterRow" role="tablist" aria-label="班次篩選">
         <div class="segmented-thumb" id="filterSegThumb" aria-hidden="true"></div>
-        <button class="filter-chip active" data-filter="all" role="tab" aria-selected="true" onclick="setFilter('all')">出勤</button>
-        <button class="filter-chip" data-filter="running" role="tab" aria-selected="false" onclick="setFilter('running')">執勤</button>
-        <button class="filter-chip" data-filter="scheduled" role="tab" aria-selected="false" onclick="setFilter('scheduled')">待發</button>
-        <button class="filter-chip" data-filter="nearest" role="tab" aria-selected="false" onclick="setFilter('nearest')">最近</button>
-        <button class="filter-chip" data-filter="offduty" role="tab" aria-selected="false" onclick="setFilter('offduty')">定休</button>
+        <button class="filter-chip active" data-filter="nearest" role="tab" aria-selected="true" onclick="setFilter('nearest')">離我最近</button>
+        <button class="filter-chip" data-filter="all" role="tab" aria-selected="false" onclick="setFilter('all')">今日出勤</button>
+        <button class="filter-chip" data-filter="offduty" role="tab" aria-selected="false" onclick="setFilter('offduty')">今日定休</button>
       </div>
 
       <div id="busListContainer"></div>
@@ -2260,7 +2258,7 @@
       : expandStopsToCount(stops, areaTag, 14);
     return {
       id, baseId: baseIdOverride || id, city, areaTag, name,
-      departOffsetMin, startsInSec, load, temp: 29.5,
+      departOffsetMin, startsInSec, load: startsInSec > 0 ? 0 : load, temp: 29.5,
       progress, speedPerSec, delayMin: 0, serviceDays,
       incidentType: null, isFullReturning: false, isRetired: false, returnCountdown: 0,
       collectingCountdown: 0, lastCollectedStopIdx: Math.floor(progress),
@@ -3198,7 +3196,7 @@
   })();
 
   const TAB_ORDER = ["home", "map", "detail"];
-  const FILTER_ORDER = ["all", "running", "scheduled", "nearest", "offduty"];
+  const FILTER_ORDER = ["nearest", "all", "offduty"];
   let pendingListStagger = false;
 
   let state = {
@@ -3217,7 +3215,7 @@
     simDayOfWeek: new Date().getDay(),
     userPos: { name: "高雄燕巢・市區中民路周邊", lat: 22.7935, lng: 120.3645 },
     weatherIdx: 0,
-    filterMode: "all",
+    filterMode: "nearest",
     prevFilterBeforeSearch: null,
     showOffDutyOnMap: false,
     running: true,
@@ -3727,8 +3725,16 @@
     }
   }
 
-  function buildVehicleIllustrationSvg(bus, fillColor) {
-    const pct = Math.min(bus.load, 100);
+  function getEffectiveLoad(bus, t = null) {
+    if (!bus) return 0;
+    const offDuty = t ? Boolean(t.offDutyToday) : !isBusScheduledToday(bus);
+    const scheduled = t ? Boolean(t.isScheduled) : (!offDuty && bus.startsInSec > 0);
+    if (offDuty || scheduled || bus.isRetired) return 0;
+    return Math.max(0, Math.min(100, Math.round(Number(bus.load) || 0)));
+  }
+
+  function buildVehicleIllustrationSvg(bus, fillColor, displayLoad = null) {
+    const pct = displayLoad === null ? getEffectiveLoad(bus) : Math.max(0, Math.min(100, Math.round(Number(displayLoad) || 0)));
     if (state.holidayMode === "xmas") {
       const sledFillH = 38 * (pct / 100);
       const sledFillY = 42 + (38 - sledFillH);
@@ -3736,7 +3742,7 @@
         <svg width="265" height="104" viewBox="0 0 280 110">
           <path d="M22 40 H126 V74 Q126 82 116 82 H32 Q22 82 22 74 Z" fill="#ffffff" stroke="#b91c1c" stroke-width="3"/>
           <rect x="25" y="${sledFillY}" width="98" height="${sledFillH}" rx="4" fill="${fillColor}" opacity="0.36"/>
-          <text x="74" y="67" text-anchor="middle" font-size="22" font-weight="900" fill="#991b1b">${bus.load}%</text>
+          <text x="74" y="67" text-anchor="middle" font-size="22" font-weight="900" fill="#991b1b">${pct}%</text>
           <path d="M12 90 H134 Q146 90 148 80" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
           <circle cx="112" cy="27" r="9" fill="#fed7aa" stroke="#991b1b" stroke-width="2"/>
           <path d="M103 24 L112 11 L121 24 Z" fill="#dc2626"/>
@@ -3767,7 +3773,7 @@
           </g>
           <rect x="58" y="18" width="132" height="62" rx="8" fill="#ffffff" stroke="#334155" stroke-width="3"/>
           <rect x="61" y="${21 + (56 * (1 - pct / 100))}" width="126" height="${56 * (pct / 100)}" rx="5" fill="${fillColor}" opacity="0.32"/>
-          <text x="124" y="56" text-anchor="middle" font-size="24" font-weight="900" fill="#0f172a">${bus.load}%</text>
+          <text x="124" y="56" text-anchor="middle" font-size="24" font-weight="900" fill="#0f172a">${pct}%</text>
           <path d="M194 34 H228 L242 54 V80 H194 Z" fill="#e2e8f0" stroke="#334155" stroke-width="3" stroke-linejoin="round"/>
           <rect x="204" y="40" width="22" height="14" rx="2" fill="#bae6fd" stroke="#334155" stroke-width="2"/>
           <circle cx="92" cy="86" r="12" fill="#1e293b"/>
@@ -3781,7 +3787,7 @@
       <svg width="210" height="92" viewBox="0 0 230 105">
         <rect x="18" y="16" width="132" height="62" rx="8" fill="#ffffff" stroke="#334155" stroke-width="3"/>
         <rect x="21" y="${19 + (56 * (1 - pct / 100))}" width="126" height="${56 * (pct / 100)}" rx="5" fill="${fillColor}" opacity="0.32"/>
-        <text x="84" y="54" text-anchor="middle" font-size="24" font-weight="900" fill="#0f172a">${bus.load}%</text>
+        <text x="84" y="54" text-anchor="middle" font-size="24" font-weight="900" fill="#0f172a">${pct}%</text>
         <path d="M154 32 H188 L202 52 V78 H154 Z" fill="#e2e8f0" stroke="#334155" stroke-width="3" stroke-linejoin="round"/>
         <rect x="164" y="38" width="22" height="14" rx="2" fill="#bae6fd" stroke="#334155" stroke-width="2"/>
         <circle cx="52" cy="84" r="12" fill="#1e293b"/>
@@ -4063,20 +4069,29 @@
       const idSet = new Set(state.routeSearchIds);
       list = list
         .filter(x => idSet.has(x.bus.id))
-        .sort((a, b) => Number(a.t.offDutyToday) - Number(b.t.offDutyToday) || a.t.walkMeters - b.t.walkMeters);
+        .sort((a, b) => Number(a.t.offDutyToday) - Number(b.t.offDutyToday) || Number(a.bus.isRetired) - Number(b.bus.isRetired) || a.t.walkMeters - b.t.walkMeters);
+    } else if (state.filterMode === "nearest") {
+      list = list
+        .filter(x => !x.t.offDutyToday && !x.bus.isRetired)
+        .sort((a, b) => a.t.walkMeters - b.t.walkMeters)
+        .slice(0, 4);
     } else if (state.filterMode === "all") {
-      list = list.filter(x => !x.t.offDutyToday);
-    } else if (state.filterMode === "running") list = list.filter(x => !x.t.offDutyToday && !x.t.isScheduled && !x.bus.isRetired);
-    else if (state.filterMode === "scheduled") list = list.filter(x => !x.t.offDutyToday && x.t.isScheduled && !x.bus.isRetired);
-    else if (state.filterMode === "nearest") list = list.filter(x => !x.t.offDutyToday && !x.bus.isRetired).sort((a, b) => a.t.walkMeters - b.t.walkMeters).slice(0, 4);
-    else if (state.filterMode === "offduty") list = list.filter(x => x.t.offDutyToday);
+      list = list
+        .filter(x => !x.t.offDutyToday)
+        .sort((a, b) => Number(a.bus.isRetired) - Number(b.bus.isRetired) || a.t.walkMeters - b.t.walkMeters);
+    } else if (state.filterMode === "offduty") {
+      list = list
+        .filter(x => x.t.offDutyToday)
+        .sort((a, b) => a.t.walkMeters - b.t.walkMeters);
+    }
 
     const bannerHtml = state.systemAlert
       ? `<div class="card" style="background:var(--danger-light); border-color:rgba(220,38,38,0.18); font-size:12px; font-weight:600; color:#991b1b; padding:10px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px;"><span class="ico-inline" style="min-width:0;">${state.systemAlert}</span><button class="btn-toast-close" style="color:#991b1b;" onclick="state.systemAlert=''; renderHome();" aria-label="關閉警示">×</button></div>`
       : "";
     const cardHtmls = list.map(({ bus, t }) => {
       const isBooked = state.bookedBusId === bus.id, isLoading = state.loadingBusId === bus.id;
-      const loadColor = (bus.load >= 100 || bus.incidentType || bus.isRetired) ? "#dc2626" : (bus.load >= 85 ? "#d97706" : "#0f766e");
+      const displayLoad = getEffectiveLoad(bus, t);
+      const loadColor = (displayLoad >= 100 || bus.incidentType || bus.isRetired) ? "#dc2626" : (displayLoad >= 85 ? "#d97706" : "#0f766e");
       let badge = `<span class="badge badge-ok"><span class="status-dot" style="background:#0f766e;"></span>行駛順暢</span>`;
       if (t.offDutyToday) badge = `<span class="badge badge-offduty">${ico("moon", "ico-xs")}今日定休</span>`;
       else if (isBooked) badge = `<span class="badge badge-booked">${ico("star", "ico-xs", "color:#b45309;")}已預約鎖定</span>`;
@@ -4168,8 +4183,8 @@
         </div>
         <div class="card-sub-row num">${subRow}</div>
         ${signalNote}
-        <div class="load-meta"><span>載量 ${bus.load}%</span><span>車斗 ${bus.temp.toFixed(1)}°C</span></div>
-        <div class="load-bar-bg"><div class="load-bar-fill" style="width:${Math.min(bus.load, 100)}%; background:${loadColor};"></div></div>
+        <div class="load-meta"><span>載量 ${displayLoad}%</span><span>車斗 ${bus.temp.toFixed(1)}°C</span></div>
+        <div class="load-bar-bg"><div class="load-bar-fill" style="width:${displayLoad}%; background:${loadColor};"></div></div>
         <div class="card-quick-actions">
           <button class="btn-quick ${isBooked ? "booked" : "ghost"}" onclick="bookVehicleWithLoading('${bus.id}')">${bookBtnLabel}</button>
           <button class="btn-quick" onclick="selectBusAndOpenDetail('${bus.id}')">${detailBtn}</button>
@@ -4228,7 +4243,8 @@
 
     const bus = selectedEntry.bus;
     const t = selectedEntry.t, w = WEATHER_PRESETS[state.weatherIdx];
-    const fillColor = (bus.load >= 100 || bus.incidentType || bus.isRetired) ? "#dc2626" : (bus.load >= 85 ? "#d97706" : "#0f766e");
+    const displayLoad = getEffectiveLoad(bus, t);
+    const fillColor = (displayLoad >= 100 || bus.incidentType || bus.isRetired) ? "#dc2626" : (displayLoad >= 85 ? "#d97706" : "#0f766e");
     const stopRows = bus.stops.map((st, idx) => {
       const stopEta = new Date(Date.now() + ((t.isScheduled ? bus.startsInSec : 0) + Math.round(Math.max(0, idx - (t.isScheduled ? 0 : bus.progress)) * 140 + t.totalDelayMin * 60)) * 1000).toTimeString().slice(0, 5);
       const isPassed = !t.offDutyToday && !t.isScheduled && idx < Math.floor(bus.progress);
@@ -4240,7 +4256,7 @@
     setHtmlIfChanged("detailContainer", `
       <div class="card">
         <div class="card-header"><div style="min-width:0; flex:1;"><div style="font-size:18px; font-weight:700; letter-spacing:-0.015em;">${bus.id} <span style="font-size:12px; color:var(--muted); font-weight:600;">· ${CITIES[bus.city].name} ${bus.areaTag}</span></div><div class="stop-oneline-sm num" style="color:var(--muted); margin-top:2px;">${formatServiceDays(bus.serviceDays)}・表定 ${t.departTimeStr} 發車・距最近站 ${formatShortDistance(t.walkMeters)}</div></div><span class="badge ${t.offDutyToday ? "badge-offduty" : "badge-ok"}">${t.offDutyToday ? "今日定休" : "溫控正常"}</span></div>
-        <div class="truck-visual">${buildVehicleIllustrationSvg(bus, fillColor)}</div>
+        <div class="truck-visual">${buildVehicleIllustrationSvg(bus, fillColor, displayLoad)}</div>
         <div class="metrics-row">
           <div class="metric-box"><div class="metric-val">${ico("thermometer", "ico-sm")}<span>${bus.temp.toFixed(1)}°C</span></div><div class="metric-lbl">車斗溫度</div></div>
           <div class="metric-box"><div class="metric-val" style="color:var(--primary-dark);">${ico(w.iconKey || "sun", "ico-sm")}<span>${w.outdoorTemp}°C</span></div><div class="metric-lbl">室外氣溫</div></div>
@@ -4390,7 +4406,8 @@
     const pulseHtml = (!t.offDutyToday && !selectedBus.isRetired)
       ? `<span class="vehicle-pulse-ring"></span>`
       : "";
-    const markerText = `${selectedBus.id} ${shortArea}・${liveStatus.text}${t.offDutyToday ? "" : ` ${selectedBus.load}%`}`;
+    const displayLoad = getEffectiveLoad(selectedBus, t);
+    const markerText = `${selectedBus.id} ${shortArea}・${liveStatus.text}${t.offDutyToday ? "" : ` ${displayLoad}%`}`;
     const markerHtml = `<div class="vehicle-marker-wrap">${pulseHtml}<div class="vehicle-marker-pill" style="background:${liveStatus.markerBg};">${leadIcon}<span>${markerText}</span></div></div>`;
 
     const realMapEl = document.getElementById("realMap");
@@ -4648,12 +4665,14 @@
       ? "今日定休"
       : (selectedBus.collectingCountdown > 0 ? `剩 ${selectedBus.collectingCountdown} 秒` : `剩 ${formatCountdown(t.remainSecToNext)}`);
 
+    const mapDisplayLoad = getEffectiveLoad(selectedBus, t);
+
     setHtmlIfChanged("mapInfoCard", `
       <div class="map-sheet-summary-head" onclick="toggleMapSheet()">
         <div style="min-width:0; flex:1; display:flex; align-items:center; gap:7px;">
           <b style="font-size:13.5px; color:var(--text-secondary); letter-spacing:-0.01em; white-space:nowrap;">${selectedBus.id}</b>
           <span class="badge ${t.offDutyToday ? "badge-offduty" : "badge-ok"}">${t.offDutyToday ? "今日定休" : liveStatus.text}</span>
-          <span class="num" style="font-size:11.5px; color:var(--muted); white-space:nowrap;">${selectedBus.load}%・${selectedBus.temp.toFixed(1)}°C</span>
+          <span class="num" style="font-size:11.5px; color:var(--muted); white-space:nowrap;">${mapDisplayLoad}%・${selectedBus.temp.toFixed(1)}°C</span>
         </div>
         <span class="map-sheet-chevron" aria-hidden="true">${ico("chevronUp", "ico-sm")}</span>
       </div>
@@ -4818,7 +4837,7 @@
 
   function quickSearchArea(q) { document.getElementById("areaSearchInput").value = q; runAreaSearch(); }
 
-  const FILTER_LABELS = { all: "今日出勤", running: "執勤中", scheduled: "待發車", nearest: "離我最近", offduty: "今日定休" };
+  const FILTER_LABELS = { nearest: "離我最近", all: "今日出勤", offduty: "今日定休" };
 
   function clearAreaSearch(silent = false) {
     const input = document.getElementById("areaSearchInput");
@@ -4836,7 +4855,9 @@
     state.prevFilterBeforeSearch = null;
     state.routeSearchQuery = "";
     state.routeSearchIds = null;
-    const targetFilter = savedBefore || (prevFilter === "nearest" ? "all" : prevFilter);
+    const targetFilter = (savedBefore && FILTER_ORDER.includes(savedBefore))
+      ? savedBefore
+      : (FILTER_ORDER.includes(prevFilter) ? prevFilter : "nearest");
     setFilter(targetFilter, true);
 
     if (!silent && (prevQuery || prevSummary || prevRouteQuery)) {
@@ -4861,7 +4882,7 @@
 
   function applyDirectRouteSearch(displayRaw, matches) {
     const targetCity = matches[0].city;
-    if (state.prevFilterBeforeSearch === null && state.filterMode !== "nearest") {
+    if (state.prevFilterBeforeSearch === null) {
       state.prevFilterBeforeSearch = state.filterMode;
     }
     state.routeSearchQuery = displayRaw;
@@ -4894,7 +4915,7 @@
     if (exactArea) {
       state.routeSearchQuery = "";
       state.routeSearchIds = null;
-      if (state.prevFilterBeforeSearch === null && state.filterMode !== "nearest") {
+      if (state.prevFilterBeforeSearch === null) {
         state.prevFilterBeforeSearch = state.filterMode;
       }
       state.userPos = { name: exactArea.label, lat: exactArea.lat, lng: exactArea.lng, isGPS: false };
@@ -4917,7 +4938,7 @@
     if (fuzzyArea) {
       state.routeSearchQuery = "";
       state.routeSearchIds = null;
-      if (state.prevFilterBeforeSearch === null && state.filterMode !== "nearest") {
+      if (state.prevFilterBeforeSearch === null) {
         state.prevFilterBeforeSearch = state.filterMode;
       }
       state.userPos = { name: fuzzyArea.label, lat: fuzzyArea.lat, lng: fuzzyArea.lng, isGPS: false };
@@ -4936,7 +4957,7 @@
   }
 
   function setFilter(m, fromSearch = false) {
-    state.filterMode = m;
+    state.filterMode = FILTER_ORDER.includes(m) ? m : "nearest";
     if (!fromSearch) {
       state.prevFilterBeforeSearch = null;
       if (state.routeSearchIds) {
@@ -5124,7 +5145,7 @@
         state.userPos = { name: gpsLabel, lat, lng, isGPS: true };
         state.areaSearchSummary = `<div style="background:var(--primary-light); color:var(--primary-dark); border:1px solid rgba(15,118,110,0.16); padding:6px 10px; border-radius:var(--radius-tag); font-weight:600; display:flex; align-items:center; justify-content:space-between; gap:8px;"><span class="ico-inline">${ico("locate", "ico-xs")}<span>${gpsLabel}</span></span><button class="btn-toast-close" style="color:var(--primary-dark);" onclick="clearAreaSearch()" aria-label="清除定位顯示">×</button></div>`;
 
-        if (state.prevFilterBeforeSearch === null && state.filterMode !== "nearest") {
+        if (state.prevFilterBeforeSearch === null) {
           state.prevFilterBeforeSearch = state.filterMode;
         }
         if (state.regionFilter !== "all" && CITIES[nearestCity].region !== state.regionFilter) {
@@ -5268,7 +5289,13 @@
     showActionToast(`已發車 ${snapshot.length} 班待發車路線`, {
       undoLabel: "還原排程",
       onUndo: () => {
-        snapshot.forEach(({ bus, startsInSec }) => { bus.startsInSec = startsInSec; });
+        snapshot.forEach(({ bus, startsInSec }) => {
+          bus.startsInSec = startsInSec;
+          if (startsInSec > 0) {
+            bus.load = 0;
+            bus.loadFrac = 0;
+          }
+        });
         renderAll({ force: true });
         showActionToast("已還原待發車排程", { durationMs: 2400 });
       }
@@ -5357,8 +5384,21 @@
     state.tickCount += 1;
     ROUTES.forEach(bus => {
       if (bus.city !== state.currentCity || bus.isRetired || !isBusScheduledToday(bus)) return;
-      if (bus.startsInSec > 0) { bus.startsInSec = Math.max(0, bus.startsInSec - state.speedMultiplier); return; }
-      if (bus.isFullReturning || bus.incidentType) { bus.returnCountdown = Math.max(0, bus.returnCountdown - 1); if (bus.returnCountdown === 0) bus.isRetired = true; return; }
+      if (bus.startsInSec > 0) {
+        bus.startsInSec = Math.max(0, bus.startsInSec - state.speedMultiplier);
+        bus.load = 0;
+        bus.loadFrac = 0;
+        return;
+      }
+      if (bus.isFullReturning || bus.incidentType) {
+        bus.returnCountdown = Math.max(0, bus.returnCountdown - 1);
+        if (bus.returnCountdown === 0) {
+          bus.isRetired = true;
+          bus.load = 0;
+          bus.loadFrac = 0;
+        }
+        return;
+      }
       if (bus.collectingCountdown > 0) {
         bus.waitingSignal = null;
         bus.collectingCountdown = Math.max(0, bus.collectingCountdown - 1);
@@ -5382,7 +5422,12 @@
       bus.progress = Math.min(maxIdx, bus.progress + bus.speedPerSec * state.speedMultiplier);
       const curF = Math.floor(bus.progress);
       if (curF > prevF && curF > 0 && curF !== bus.lastCollectedStopIdx) { bus.progress = curF; bus.lastCollectedStopIdx = curF; bus.collectingCountdown = 3; return; }
-      if (bus.progress >= maxIdx) { bus.progress = 0; bus.lastCollectedStopIdx = 0; }
+      if (bus.progress >= maxIdx) {
+        bus.progress = 0;
+        bus.lastCollectedStopIdx = 0;
+        bus.load = 0;
+        bus.loadFrac = 0;
+      }
     });
     renderAll();
   }, 1000);
@@ -5422,8 +5467,11 @@
   initMapSheetDrag();
   const simDayBtn = document.getElementById("btnSimDay");
   if (simDayBtn) simDayBtn.innerHTML = `${ico("calendar", "ico-sm")}<span>模擬星期：週${DAY_NAMES[state.simDayOfWeek]}（點此切換）</span>`;
-  const initialActiveBus = ROUTES.find(r => r.city === state.currentCity && !r.isRetired && isBusScheduledToday(r));
-  if (initialActiveBus) state.selectedBusId = initialActiveBus.id;
+  const initialActiveEntry = ROUTES
+    .filter(r => r.city === state.currentCity && !r.isRetired && isBusScheduledToday(r))
+    .map(bus => ({ bus, t: getBusTelemetry(bus) }))
+    .sort((a, b) => a.t.walkMeters - b.t.walkMeters)[0];
+  if (initialActiveEntry) state.selectedBusId = initialActiveEntry.bus.id;
   populateCitySelect();
   syncHeaderOnScroll();
   updateFilterThumb();
