@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>智慧垃圾清理系統 - 第三組互動原型 v14.0</title>
+  <title>智慧垃圾清理系統 - 第三組互動原型 v14.0.1</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
@@ -840,7 +840,7 @@
     <div class="brand-group">
       <div>
         <div class="topbar-title" id="topbarTitle">智慧垃圾清理系統</div>
-        <div class="topbar-sub" id="topbarSub">v14.0｜內建道路模擬・輪值排班・節日彩蛋</div>
+        <div class="topbar-sub" id="topbarSub">v14.0.1｜內建道路模擬・輪值排班・節日彩蛋</div>
       </div>
     </div>
     <div class="topbar-actions">
@@ -1088,7 +1088,31 @@
     return { name, lat, lng };
   }
 
-  function expandStopsToCount(baseStops, areaTag, targetCount = 14) {
+  // 針對燕巢 KEA-8821 沿中民路／高科大燕巢校區／燕巢主要道路走廊配置站點，避開穿過石尖山、車瓜林與烏山頂泥火山
+  const YANCHAO_MAIN_CORRIDOR = [
+    makeStop("1. 燕巢清潔隊", 22.7932, 120.3622),
+    makeStop("2. 燕巢農會前", 22.7945, 120.3658),
+    makeStop("3. 高科大燕巢校區", 22.7988, 120.3748),
+    makeStop("4. 中民路585號分駐所前", 22.7962, 120.3698),
+    makeStop("5. 中民路627號路段", 22.7952, 120.3672),
+    makeStop("6. 燕巢中民路南段", 22.7908, 120.3608),
+    makeStop("7. 中民路793巷口", 22.7875, 120.3568),
+    makeStop("8. 中民路795號路段", 22.7852, 120.3535),
+    makeStop("9. 安招路137號銜接處", 22.7906, 120.3393),
+    makeStop("10. 燕巢西側道路站", 22.7935, 120.3445),
+    makeStop("11. 燕巢市區北側站", 22.7968, 120.3525),
+    makeStop("12. 燕巢中民北路站", 22.7975, 120.3642),
+    makeStop("13. 大學城聯外道路站", 22.7982, 120.3710),
+    makeStop("14. 燕巢資源轉運點", 22.7940, 120.3640)
+  ];
+
+  function expandStopsToCount(baseStops, areaTag, targetCount = 14, routeId = "") {
+    if (routeId && routeId.startsWith("KEA-8821")) {
+      return YANCHAO_MAIN_CORRIDOR.slice(0, targetCount).map((s, idx) =>
+        makeStop(`${idx + 1}. ${s.name.replace(/^\d+\.\s*/, "")}`, s.lat, s.lng)
+      );
+    }
+
     const cleanStops = baseStops.map((s, idx) =>
       makeStop(`${idx + 1}. ${s.name.replace(/^\d+\.\s*/, "")}`, s.lat, s.lng)
     );
@@ -1106,7 +1130,7 @@
     while (expanded.length < targetCount) {
       const nextNum = expanded.length + 1;
       const prev = expanded[expanded.length - 1];
-      const wave = Math.sin(nextNum * 1.15) * 0.00025;
+      const wave = Math.sin(nextNum * 1.15) * 0.0002;
       const lat = Number((prev.lat + stepLat + wave).toFixed(5));
       const lng = Number((prev.lng + stepLng - wave * 0.85).toFixed(5));
       expanded.push(makeStop(`${nextNum}. ${areaTag}沿線第${nextNum}站`, lat, lng));
@@ -1123,11 +1147,10 @@
       const dLat = b.lat - a.lat;
       const dLng = b.lng - a.lng;
       const len = Math.hypot(dLat, dLng) || 0.0001;
-      // 垂直方向單位向量，用來製造類似市區道路轉彎與微幅偏移的折點
       const nLat = -dLng / len;
       const nLng = dLat / len;
       const turnDir = (i % 2 === 0 ? 1 : -1);
-      const offsetAmp = Math.min(0.00045, len * 0.18);
+      const offsetAmp = Math.min(0.00022, len * 0.12);
 
       const p0 = [a.lat, a.lng];
       const p1 = [
@@ -1149,7 +1172,7 @@
   }
 
   function createBus(id, city, areaTag, name, departOffsetMin, startsInSec, load, progress, speedPerSec, color, stops, serviceDays = [1, 2, 4, 5, 6]) {
-    const expandedStops = expandStopsToCount(stops, areaTag, 14);
+    const expandedStops = expandStopsToCount(stops, areaTag, 14, id);
     return {
       id, baseId: id, city, areaTag, name,
       departOffsetMin, startsInSec, load, temp: 29.5,
@@ -1165,13 +1188,7 @@
   }
 
   const ROUTES = [
-    createBus("KEA-8821", "kaohsiung", "燕巢", "燕巢大學城主線", -18, 0, 64, 3.4, 0.08, "#0f766e", [
-      makeStop("1. 燕巢清潔隊", 22.7932, 120.3622),
-      makeStop("2. 燕巢農會前", 22.7945, 120.3658),
-      makeStop("3. 高科大燕巢校區", 22.7988, 120.3748),
-      makeStop("4. 橫山社區站", 22.8035, 120.3845),
-      makeStop("5. 南區資源轉運站", 22.7842, 120.4048)
-    ], [1, 2, 4, 5, 6]),
+    createBus("KEA-8821", "kaohsiung", "燕巢", "燕巢大學城主線", -18, 0, 64, 3.4, 0.08, "#0f766e", YANCHAO_MAIN_CORRIDOR, [1, 2, 4, 5, 6]),
     createBus("KEB-3095", "kaohsiung", "大社", "大社觀音山班次", 1, 25, 0, 0, 0.075, "#2563eb", [
       makeStop("1. 大社清潔隊", 22.7740, 120.3885),
       makeStop("2. 大社公有市場", 22.7768, 120.3945),
