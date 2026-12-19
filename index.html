@@ -459,48 +459,6 @@
       display: block;
     }
 
-    .demo-drawer-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 4px;
-      font-size: 11px;
-      color: #94a3b8;
-    }
-
-    .kbd-hint {
-      display: none;
-      font-size: 10.5px;
-      color: var(--muted);
-      align-items: center;
-      gap: 4px;
-    }
-
-    .kbd-key {
-      display: inline-block;
-      padding: 1px 5px;
-      border-radius: 5px;
-      font-size: 10px;
-      font-weight: 700;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border-strong);
-      color: var(--text-secondary);
-    }
-
-    .demo-drawer .kbd-key {
-      background: rgba(255, 255, 255, 0.10);
-      border-color: rgba(255, 255, 255, 0.18);
-      color: #e2e8f0;
-    }
-
-    @media (min-width: 768px) {
-      .kbd-hint { display: inline-flex; }
-    }
-
-    .app-shell.tablet-wide .kbd-hint {
-      display: inline-flex;
-    }
-
     .demo-group-lbl {
       font-size: 11px;
       color: #94a3b8;
@@ -1144,10 +1102,6 @@
   <div class="action-toast-host" id="actionToastHost" aria-live="polite"></div>
 
   <div class="demo-drawer" id="demoDrawer">
-    <div class="demo-drawer-head">
-      <span>🎛️ 演示控制面板</span>
-      <span class="kbd-hint">按 <span class="kbd-key">Esc</span> 收合</span>
-    </div>
     <div class="demo-group-lbl">📅 輪值排班日期模擬（固定星期出勤）</div>
     <div class="demo-grid">
       <button class="btn-demo on" id="btnSimDay" onclick="cycleSimDay()">📅 模擬星期：週四（點此切換）</button>
@@ -1182,7 +1136,7 @@
       <div class="search-hub">
         <div class="hub-top-row">
           <select class="city-select" id="citySelect" onchange="switchCity(this.value)"></select>
-          <input type="text" class="search-input" id="areaSearchInput" placeholder="輸入區名或地標（如：燕巢、逢甲）" onkeydown="if(event.key==='Enter') runAreaSearch()" />
+          <input type="text" class="search-input" id="areaSearchInput" placeholder="輸入區名或地標（如：燕巢、楠梓）" onkeydown="if(event.key==='Enter') runAreaSearch()" />
           <button class="btn-search" onclick="runAreaSearch()">查詢</button>
           <button class="btn-sm" onclick="useRealGPS()" title="GPS定位">📍</button>
         </div>
@@ -1194,14 +1148,7 @@
           <button class="region-chip" data-region="east" onclick="filterRegion('east')">宜花東</button>
           <button class="region-chip" data-region="islands" onclick="filterRegion('islands')">澎金馬</button>
         </div>
-        <div class="quick-area-tags">
-          <span style="font-size:11px; color:var(--muted); font-weight:700; flex-shrink:0;">快搜：</span>
-          <span class="area-tag" onclick="quickSearchArea('燕巢高科大')">燕巢高科大</span>
-          <span class="area-tag" onclick="quickSearchArea('新竹園區')">新竹園區</span>
-          <span class="area-tag" onclick="quickSearchArea('台中逢甲')">台中逢甲</span>
-          <span class="area-tag" onclick="quickSearchArea('台北信義')">台北信義</span>
-          <span class="kbd-hint" style="margin-left:auto;">按 <span class="kbd-key">/</span> 搜尋</span>
-        </div>
+        <div class="quick-area-tags" id="quickAreaTags"></div>
         <div id="areaSearchResultBox" style="margin-top:7px; font-size:12px;"></div>
       </div>
 
@@ -1288,48 +1235,126 @@
   };
 
   const AREA_DIRECTORY = [
-    { keywords: ["燕巢", "高科大", "中民", "南燕", "東燕", "西燕"], city: "kaohsiung", label: "高雄燕巢・市區中民路周邊", lat: 22.7935, lng: 120.3645 },
-    { keywords: ["深水", "橫山", "烏山", "高師大"], city: "kaohsiung", label: "高雄燕巢・深水／橫山周邊", lat: 22.7740, lng: 120.3860 },
-    { keywords: ["瓊林", "安招", "角宿", "鳳雄", "滾水"], city: "kaohsiung", label: "高雄燕巢・瓊林／安招／角宿周邊", lat: 22.7850, lng: 120.3420 },
-    { keywords: ["大社", "觀音山", "翠屏"], city: "kaohsiung", label: "高雄大社・觀音山商圈", lat: 22.7815, lng: 120.4022 },
-    { keywords: ["楠梓", "楠梓火車站", "旗楠", "興楠", "清豐", "土庫", "第一校區"], city: "kaohsiung", label: "高雄楠梓・火車站／清豐土庫周邊", lat: 22.7315, lng: 120.3295 },
-    { keywords: ["後勁", "學專", "高楠", "惠豐", "監理所"], city: "kaohsiung", label: "高雄楠梓・後勁／高楠周邊", lat: 22.7215, lng: 120.3160 },
-    { keywords: ["右昌", "後昌", "藍昌", "德民", "裕昌", "軍校"], city: "kaohsiung", label: "高雄楠梓・右昌／德民周邊", lat: 22.7175, lng: 120.2925 },
-    { keywords: ["高雄大學", "藍田", "援中", "德中", "大學南路"], city: "kaohsiung", label: "高雄楠梓・高雄大學／藍田周邊", lat: 22.7275, lng: 120.2855 },
-    { keywords: ["左營", "高鐵左營", "巨蛋"], city: "kaohsiung", label: "高雄左營・高鐵巨蛋商圈", lat: 22.6875, lng: 120.3075 },
-    { keywords: ["三民", "高雄車站", "建工"], city: "kaohsiung", label: "高雄三民・建工高科周邊", lat: 22.6515, lng: 120.3285 },
-    { keywords: ["鳳山", "衛武營", "大東"], city: "kaohsiung", label: "高雄鳳山・衛武營周邊", lat: 22.6255, lng: 120.3565 },
-    { keywords: ["新興", "新興區", "六合", "復橫", "錦田"], city: "kaohsiung", label: "高雄新興・林森復興周邊", lat: 22.6275, lng: 120.3070 },
-    { keywords: ["信義", "101", "松仁"], city: "taipei", label: "台北信義・101松仁周邊", lat: 25.0339, lng: 121.5645 },
-    { keywords: ["士林", "夜市", "劍潭"], city: "taipei", label: "台北士林・夜市文林周邊", lat: 25.0882, lng: 121.5252 },
-    { keywords: ["大安", "師大", "公館"], city: "taipei", label: "台北大安・師大公館周邊", lat: 25.0262, lng: 121.5285 },
-    { keywords: ["內湖", "瑞光", "港墘"], city: "taipei", label: "台北內湖・科學園區周邊", lat: 25.0795, lng: 121.5755 },
-    { keywords: ["板橋", "大觀路", "新北"], city: "newtaipei", label: "新北板橋・大觀路二段周邊", lat: 25.0017, lng: 121.4465 },
-    { keywords: ["新莊", "新泰"], city: "newtaipei", label: "新北新莊・中正新泰周邊", lat: 25.0350, lng: 121.4460 },
-    { keywords: ["中和", "員山", "民享", "民利"], city: "newtaipei", label: "新北中和・員山民享周邊", lat: 25.0007, lng: 121.4800 },
-    { keywords: ["永和", "福和", "國中路"], city: "newtaipei", label: "新北永和・福和國中周邊", lat: 25.0057, lng: 121.5230 },
-    { keywords: ["三重", "重新路", "五谷王", "中興北街"], city: "newtaipei", label: "新北三重・重新五谷王周邊", lat: 25.0510, lng: 121.4710 },
-    { keywords: ["淡水", "忠山", "楓樹湖", "竹圍子"], city: "newtaipei", label: "新北淡水・忠山山區周邊", lat: 25.2002, lng: 121.4798 },
-    { keywords: ["基隆", "廟口", "仁愛", "七堵", "暖暖"], city: "keelung", label: "基隆仁愛・廟口仁一周邊", lat: 25.1285, lng: 121.7418 },
-    { keywords: ["桃園", "中壢", "八德", "平鎮", "蘆竹", "龜山"], city: "taoyuan", label: "桃園市區・桃園車站周邊", lat: 24.9895, lng: 121.3135 },
-    { keywords: ["新竹", "園區", "竹科", "交大", "清大", "南寮"], city: "hsinchu_c", label: "新竹東區・科學園區周邊", lat: 24.7845, lng: 121.0005 },
-    { keywords: ["竹北", "竹東", "湖口", "新豐", "關西"], city: "hsinchu_co", label: "新竹竹北・光明六路周邊", lat: 24.8325, lng: 121.0125 },
-    { keywords: ["逢甲", "西屯", "台中"], city: "taichung", label: "台中西屯・逢甲商圈周邊", lat: 24.1788, lng: 120.6465 },
-    { keywords: ["一中", "北區", "南屯", "豐原", "大里", "太平"], city: "taichung", label: "台中北區・一中商圈周邊", lat: 24.1512, lng: 120.6848 },
-    { keywords: ["彰化", "員林", "鹿港", "和美", "溪湖"], city: "changhua", label: "彰化市區・彰化車站周邊", lat: 24.0815, lng: 120.5385 },
-    { keywords: ["南投", "草屯", "埔里", "竹山", "集集"], city: "nantou", label: "南投市區・中興路周邊", lat: 23.9125, lng: 120.6855 },
-    { keywords: ["苗栗", "頭份", "竹南", "苑裡", "通霄"], city: "miaoli", label: "苗栗市區・中正路周邊", lat: 24.5655, lng: 120.8215 },
-    { keywords: ["雲林", "斗六", "虎尾", "西螺", "斗南", "北港"], city: "yunlin", label: "雲林斗六・民生南路周邊", lat: 23.7085, lng: 120.5435 },
-    { keywords: ["嘉義市", "文化路", "嘉義", "大雅"], city: "chiayi_c", label: "嘉義市區・文化路商圈", lat: 23.4795, lng: 120.4515 },
-    { keywords: ["嘉義縣", "太保", "民雄", "朴子", "水上", "大林"], city: "chiayi_co", label: "嘉義太保・縣府特區", lat: 23.4615, lng: 120.2955 },
-    { keywords: ["台南", "安平", "永康", "中西", "安南", "新營", "善化"], city: "tainan", label: "台南中西・安平民生周邊", lat: 22.9995, lng: 120.2055 },
-    { keywords: ["屏東", "潮州", "東港", "內埔", "恆春"], city: "pingtung", label: "屏東市區・自由路周邊", lat: 22.6735, lng: 120.4885 },
-    { keywords: ["宜蘭", "羅東", "礁溪", "頭城", "蘇澳"], city: "yilan", label: "宜蘭市區・中山路周邊", lat: 24.7585, lng: 121.7535 },
-    { keywords: ["花蓮", "吉安", "新城", "壽豐", "玉里"], city: "hualien", label: "花蓮市區・中山路周邊", lat: 23.9875, lng: 121.6015 },
-    { keywords: ["台東", "知本", "卑南", "太麻里", "關山"], city: "taitung", label: "台東市區・中華路周邊", lat: 22.7585, lng: 121.1445 },
-    { keywords: ["澎湖", "馬公", "湖西", "白沙", "西嶼"], city: "penghu", label: "澎湖馬公・中正路商圈", lat: 23.5685, lng: 119.5665 },
-    { keywords: ["金門", "金城", "金湖", "金沙", "金寧", "烈嶼"], city: "kinmen", label: "金門金城・民生路周邊", lat: 24.4325, lng: 118.3185 },
-    { keywords: ["馬祖", "連江", "南竿", "北竿", "東引", "莒光"], city: "lienchiang", label: "連江南竿・介壽村周邊", lat: 26.1505, lng: 119.9495 }
+    // 高雄市（12 區）
+    { shortName: "燕巢市區", keywords: ["燕巢", "燕巢市區", "高科大", "中民", "南燕", "東燕", "西燕"], city: "kaohsiung", label: "高雄燕巢・市區中民路周邊", lat: 22.7935, lng: 120.3645 },
+    { shortName: "深水橫山", keywords: ["深水", "橫山", "深水橫山", "烏山", "高師大"], city: "kaohsiung", label: "高雄燕巢・深水／橫山周邊", lat: 22.7740, lng: 120.3860 },
+    { shortName: "瓊林安招", keywords: ["瓊林", "安招", "瓊林安招", "角宿", "鳳雄", "滾水"], city: "kaohsiung", label: "高雄燕巢・瓊林／安招／角宿周邊", lat: 22.7850, lng: 120.3420 },
+    { shortName: "大社", keywords: ["大社", "觀音山", "翠屏"], city: "kaohsiung", label: "高雄大社・觀音山商圈", lat: 22.7815, lng: 120.4022 },
+    { shortName: "楠梓車站", keywords: ["楠梓", "楠梓車站", "楠梓火車站", "旗楠", "興楠", "清豐", "土庫", "第一校區"], city: "kaohsiung", label: "高雄楠梓・火車站／清豐土庫周邊", lat: 22.7315, lng: 120.3295 },
+    { shortName: "後勁", keywords: ["後勁", "學專", "高楠", "惠豐", "監理所"], city: "kaohsiung", label: "高雄楠梓・後勁／高楠周邊", lat: 22.7215, lng: 120.3160 },
+    { shortName: "右昌德民", keywords: ["右昌", "後昌", "右昌德民", "藍昌", "德民", "裕昌", "軍校"], city: "kaohsiung", label: "高雄楠梓・右昌／德民周邊", lat: 22.7175, lng: 120.2925 },
+    { shortName: "高雄大學", keywords: ["高雄大學", "藍田", "援中", "德中", "大學南路"], city: "kaohsiung", label: "高雄楠梓・高雄大學／藍田周邊", lat: 22.7275, lng: 120.2855 },
+    { shortName: "左營巨蛋", keywords: ["左營", "左營巨蛋", "高鐵左營", "巨蛋"], city: "kaohsiung", label: "高雄左營・高鐵巨蛋商圈", lat: 22.6875, lng: 120.3075 },
+    { shortName: "三民建工", keywords: ["三民", "三民建工", "高雄車站", "建工"], city: "kaohsiung", label: "高雄三民・建工高科周邊", lat: 22.6515, lng: 120.3285 },
+    { shortName: "鳳山衛武營", keywords: ["鳳山", "鳳山衛武營", "衛武營", "大東"], city: "kaohsiung", label: "高雄鳳山・衛武營周邊", lat: 22.6255, lng: 120.3565 },
+    { shortName: "新興", keywords: ["新興", "新興區", "六合", "復橫", "錦田"], city: "kaohsiung", label: "高雄新興・林森復興周邊", lat: 22.6275, lng: 120.3070 },
+    // 台北市（4 區）
+    { shortName: "信義101", keywords: ["信義", "信義101", "101", "松仁"], city: "taipei", label: "台北信義・101松仁周邊", lat: 25.0339, lng: 121.5645 },
+    { shortName: "士林夜市", keywords: ["士林", "士林夜市", "夜市", "劍潭"], city: "taipei", label: "台北士林・夜市文林周邊", lat: 25.0882, lng: 121.5252 },
+    { shortName: "大安公館", keywords: ["大安", "大安公館", "師大", "公館"], city: "taipei", label: "台北大安・師大公館周邊", lat: 25.0262, lng: 121.5285 },
+    { shortName: "內湖科園", keywords: ["內湖", "內湖科園", "瑞光", "港墘"], city: "taipei", label: "台北內湖・科學園區周邊", lat: 25.0795, lng: 121.5755 },
+    // 新北市（6 區）
+    { shortName: "板橋大觀", keywords: ["板橋", "板橋大觀", "大觀路", "新北"], city: "newtaipei", label: "新北板橋・大觀路二段周邊", lat: 25.0017, lng: 121.4465 },
+    { shortName: "新莊新泰", keywords: ["新莊", "新莊新泰", "新泰"], city: "newtaipei", label: "新北新莊・中正新泰周邊", lat: 25.0350, lng: 121.4460 },
+    { shortName: "中和員山", keywords: ["中和", "中和員山", "員山", "民享", "民利"], city: "newtaipei", label: "新北中和・員山民享周邊", lat: 25.0007, lng: 121.4800 },
+    { shortName: "永和福和", keywords: ["永和", "永和福和", "福和", "國中路"], city: "newtaipei", label: "新北永和・福和國中周邊", lat: 25.0057, lng: 121.5230 },
+    { shortName: "三重重新", keywords: ["三重", "三重重新", "重新路", "五谷王", "中興北街"], city: "newtaipei", label: "新北三重・重新五谷王周邊", lat: 25.0510, lng: 121.4710 },
+    { shortName: "淡水忠山", keywords: ["淡水", "淡水忠山", "忠山", "楓樹湖", "竹圍子"], city: "newtaipei", label: "新北淡水・忠山山區周邊", lat: 25.2002, lng: 121.4798 },
+    // 基隆市（4 區）
+    { shortName: "仁愛廟口", keywords: ["基隆", "仁愛廟口", "廟口", "仁愛"], city: "keelung", label: "基隆仁愛・廟口仁一周邊", lat: 25.1285, lng: 121.7418 },
+    { shortName: "中正八斗子", keywords: ["中正八斗子", "八斗子", "海大", "基隆中正"], city: "keelung", label: "基隆中正・八斗子海大周邊", lat: 25.1460, lng: 121.7870 },
+    { shortName: "安樂長庚", keywords: ["安樂", "安樂長庚", "基隆長庚"], city: "keelung", label: "基隆安樂・長庚麥金路周邊", lat: 25.1210, lng: 121.7175 },
+    { shortName: "七堵暖暖", keywords: ["七堵", "暖暖", "七堵暖暖"], city: "keelung", label: "基隆七堵・車站明德周邊", lat: 25.0930, lng: 121.7135 },
+    // 桃園市（4 區）
+    { shortName: "桃園車站", keywords: ["桃園", "桃園車站", "桃園區", "藝文特區"], city: "taoyuan", label: "桃園市區・桃園車站周邊", lat: 24.9895, lng: 121.3135 },
+    { shortName: "中壢商圈", keywords: ["中壢", "中壢商圈", "平鎮", "青埔"], city: "taoyuan", label: "桃園中壢・車站商圈周邊", lat: 24.9538, lng: 121.2256 },
+    { shortName: "八德廣豐", keywords: ["八德", "八德廣豐", "廣豐"], city: "taoyuan", label: "桃園八德・廣豐介壽周邊", lat: 24.9615, lng: 121.2980 },
+    { shortName: "龜山蘆竹", keywords: ["龜山", "蘆竹", "龜山蘆竹", "南崁"], city: "taoyuan", label: "桃園龜山・長庚南崁周邊", lat: 25.0595, lng: 121.3675 },
+    // 新竹市（4 區）
+    { shortName: "新竹園區", keywords: ["新竹", "園區", "新竹園區", "竹科", "交大"], city: "hsinchu_c", label: "新竹東區・科學園區周邊", lat: 24.7845, lng: 121.0005 },
+    { shortName: "清大光復", keywords: ["清大", "清大光復", "關埔", "光復路"], city: "hsinchu_c", label: "新竹東區・清大光復路周邊", lat: 24.7960, lng: 120.9965 },
+    { shortName: "巨城東區", keywords: ["巨城", "巨城東區", "新竹車站", "城隍廟"], city: "hsinchu_c", label: "新竹東區・巨城車站周邊", lat: 24.8098, lng: 120.9752 },
+    { shortName: "南寮香山", keywords: ["南寮", "香山", "南寮香山", "新竹北區"], city: "hsinchu_c", label: "新竹北區・南寮漁港周邊", lat: 24.8475, lng: 120.9295 },
+    // 新竹縣（4 區）
+    { shortName: "竹北光明", keywords: ["竹北", "竹北光明", "光明六路", "縣府"], city: "hsinchu_co", label: "新竹竹北・光明六路周邊", lat: 24.8325, lng: 121.0125 },
+    { shortName: "竹北高鐵", keywords: ["竹北高鐵", "六家", "高鐵新竹"], city: "hsinchu_co", label: "新竹竹北・高鐵特區周邊", lat: 24.8085, lng: 121.0405 },
+    { shortName: "竹東", keywords: ["竹東", "關西", "北埔"], city: "hsinchu_co", label: "新竹竹東・長春路商圈", lat: 24.7365, lng: 121.0895 },
+    { shortName: "湖口新豐", keywords: ["湖口", "新豐", "湖口新豐", "新埔"], city: "hsinchu_co", label: "新竹湖口・新豐工業區周邊", lat: 24.8760, lng: 121.0285 },
+    // 台中市（4 區）
+    { shortName: "西屯逢甲", keywords: ["逢甲", "西屯", "西屯逢甲", "台中"], city: "taichung", label: "台中西屯・逢甲商圈周邊", lat: 24.1788, lng: 120.6465 },
+    { shortName: "北區一中", keywords: ["一中", "北區一中", "台中北區", "太平", "大里"], city: "taichung", label: "台中北區・一中商圈周邊", lat: 24.1512, lng: 120.6848 },
+    { shortName: "南屯文心", keywords: ["南屯", "南屯文心", "文心森林", "公益路"], city: "taichung", label: "台中南屯・文心公益周邊", lat: 24.1465, lng: 120.6468 },
+    { shortName: "豐原廟東", keywords: ["豐原", "豐原廟東", "廟東"], city: "taichung", label: "台中豐原・廟東商圈周邊", lat: 24.2528, lng: 120.7195 },
+    // 彰化縣（4 區）
+    { shortName: "彰化車站", keywords: ["彰化", "彰化市", "彰化車站"], city: "changhua", label: "彰化市區・彰化車站周邊", lat: 24.0815, lng: 120.5385 },
+    { shortName: "員林", keywords: ["員林", "田中", "溪湖"], city: "changhua", label: "彰化員林・中山路商圈", lat: 23.9595, lng: 120.5745 },
+    { shortName: "鹿港老街", keywords: ["鹿港", "鹿港老街", "福興"], city: "changhua", label: "彰化鹿港・老街中山路周邊", lat: 24.0565, lng: 120.4355 },
+    { shortName: "和美", keywords: ["和美", "伸港", "線西"], city: "changhua", label: "彰化和美・道周路周邊", lat: 24.1115, lng: 120.4985 },
+    // 南投縣（4 區）
+    { shortName: "南投中興", keywords: ["南投", "南投中興", "中興新村"], city: "nantou", label: "南投市區・中興路周邊", lat: 23.9125, lng: 120.6855 },
+    { shortName: "草屯", keywords: ["草屯", "名間"], city: "nantou", label: "南投草屯・太平路商圈", lat: 23.9785, lng: 120.6835 },
+    { shortName: "埔里", keywords: ["埔里", "日月潭", "魚池"], city: "nantou", label: "南投埔里・中正路商圈", lat: 23.9665, lng: 120.9675 },
+    { shortName: "竹山集集", keywords: ["竹山", "集集", "竹山集集"], city: "nantou", label: "南投竹山・集集市區周邊", lat: 23.7565, lng: 120.6825 },
+    // 苗栗縣（4 區）
+    { shortName: "苗栗車站", keywords: ["苗栗", "苗栗市", "苗栗車站"], city: "miaoli", label: "苗栗市區・中正路周邊", lat: 24.5655, lng: 120.8215 },
+    { shortName: "頭份尚順", keywords: ["頭份", "頭份尚順", "尚順"], city: "miaoli", label: "苗栗頭份・尚順廣場周邊", lat: 24.6885, lng: 120.9045 },
+    { shortName: "竹南車站", keywords: ["竹南", "竹南車站", "後龍"], city: "miaoli", label: "苗栗竹南・車站光復路周邊", lat: 24.6865, lng: 120.8805 },
+    { shortName: "苑裡通霄", keywords: ["苑裡", "通霄", "苑裡通霄"], city: "miaoli", label: "苗栗苑裡・為公路周邊", lat: 24.4415, lng: 120.6535 },
+    // 雲林縣（4 區）
+    { shortName: "斗六市區", keywords: ["雲林", "斗六", "斗六市區", "斗南"], city: "yunlin", label: "雲林斗六・民生南路周邊", lat: 23.7085, lng: 120.5435 },
+    { shortName: "虎尾高鐵", keywords: ["虎尾", "虎尾高鐵", "雲林高鐵"], city: "yunlin", label: "雲林虎尾・高鐵特區周邊", lat: 23.7365, lng: 120.4165 },
+    { shortName: "西螺", keywords: ["西螺", "麥寮", "二崙"], city: "yunlin", label: "雲林西螺・延平老街周邊", lat: 23.7995, lng: 120.4615 },
+    { shortName: "北港", keywords: ["北港", "朝天宮"], city: "yunlin", label: "雲林北港・朝天宮商圈", lat: 23.5675, lng: 120.3045 },
+    // 嘉義市（4 區）
+    { shortName: "文化路", keywords: ["嘉義市", "文化路", "嘉義", "嘉義東區"], city: "chiayi_c", label: "嘉義市區・文化路商圈", lat: 23.4795, lng: 120.4515 },
+    { shortName: "嘉義車站", keywords: ["嘉義車站", "嘉義西區", "大雅"], city: "chiayi_c", label: "嘉義西區・嘉義車站周邊", lat: 23.4791, lng: 120.4411 },
+    { shortName: "嘉基北興", keywords: ["嘉基", "北興", "嘉基北興"], city: "chiayi_c", label: "嘉義東區・嘉基北興周邊", lat: 23.4995, lng: 120.4495 },
+    { shortName: "湖子內", keywords: ["湖子內", "興業西路"], city: "chiayi_c", label: "嘉義西區・湖子內重劃區", lat: 23.4525, lng: 120.4485 },
+    // 嘉義縣（4 區）
+    { shortName: "太保高鐵", keywords: ["嘉義縣", "太保", "太保高鐵", "高鐵嘉義"], city: "chiayi_co", label: "嘉義太保・高鐵縣府特區", lat: 23.4615, lng: 120.2955 },
+    { shortName: "民雄", keywords: ["民雄", "大林", "中正大學"], city: "chiayi_co", label: "嘉義民雄・車站文化路周邊", lat: 23.5555, lng: 120.4285 },
+    { shortName: "朴子", keywords: ["朴子", "布袋", "東石"], city: "chiayi_co", label: "嘉義朴子・配天宮商圈", lat: 23.4645, lng: 120.2475 },
+    { shortName: "水上中埔", keywords: ["水上", "中埔", "水上中埔"], city: "chiayi_co", label: "嘉義水上・正義路周邊", lat: 23.4285, lng: 120.3975 },
+    // 台南市（4 區）
+    { shortName: "安平中西", keywords: ["台南", "安平", "中西", "安平中西"], city: "tainan", label: "台南中西・安平民生周邊", lat: 22.9995, lng: 120.2055 },
+    { shortName: "永康大橋", keywords: ["永康", "永康大橋", "大橋", "安南"], city: "tainan", label: "台南永康・大橋中華路周邊", lat: 23.0215, lng: 120.2335 },
+    { shortName: "東區成大", keywords: ["成大", "東區成大", "台南東區", "台南車站"], city: "tainan", label: "台南東區・成大育樂周邊", lat: 22.9975, lng: 120.2195 },
+    { shortName: "善化南科", keywords: ["善化", "南科", "善化南科", "新營"], city: "tainan", label: "台南善化・南科生活圈", lat: 23.1125, lng: 120.2955 },
+    // 屏東縣（4 區）
+    { shortName: "屏東車站", keywords: ["屏東", "屏東市", "屏東車站", "萬丹"], city: "pingtung", label: "屏東市區・自由路車站周邊", lat: 22.6735, lng: 120.4885 },
+    { shortName: "潮州", keywords: ["潮州", "圓環"], city: "pingtung", label: "屏東潮州・延平路商圈", lat: 22.5505, lng: 120.5355 },
+    { shortName: "東港", keywords: ["東港", "恆春", "林邊"], city: "pingtung", label: "屏東東港・中正路周邊", lat: 22.4665, lng: 120.4525 },
+    { shortName: "內埔", keywords: ["內埔", "屏科大"], city: "pingtung", label: "屏東內埔・廣濟路屏科大周邊", lat: 22.6175, lng: 120.5685 },
+    // 宜蘭縣（4 區）
+    { shortName: "宜蘭車站", keywords: ["宜蘭", "宜蘭市", "宜蘭車站"], city: "yilan", label: "宜蘭市區・中山路車站周邊", lat: 24.7585, lng: 121.7535 },
+    { shortName: "羅東夜市", keywords: ["羅東", "羅東夜市", "冬山", "蘇澳"], city: "yilan", label: "宜蘭羅東・夜市公正路周邊", lat: 24.6765, lng: 121.7695 },
+    { shortName: "礁溪溫泉", keywords: ["礁溪", "礁溪溫泉"], city: "yilan", label: "宜蘭礁溪・溫泉路商圈", lat: 24.8275, lng: 121.7715 },
+    { shortName: "頭城", keywords: ["頭城", "烏石港"], city: "yilan", label: "宜蘭頭城・青雲路老街周邊", lat: 24.8595, lng: 121.8235 },
+    // 花蓮縣（4 區）
+    { shortName: "花蓮車站", keywords: ["花蓮", "花蓮市", "花蓮車站", "東大門"], city: "hualien", label: "花蓮市區・中山路車站周邊", lat: 23.9875, lng: 121.6015 },
+    { shortName: "吉安", keywords: ["吉安", "中華路"], city: "hualien", label: "花蓮吉安・吉安路周邊", lat: 23.9725, lng: 121.5635 },
+    { shortName: "新城北埔", keywords: ["新城", "北埔", "新城北埔"], city: "hualien", label: "花蓮新城・北埔嘉里周邊", lat: 24.0275, lng: 121.6025 },
+    { shortName: "壽豐玉里", keywords: ["壽豐", "東華", "鳳林", "玉里", "壽豐玉里"], city: "hualien", label: "花蓮壽豐・東華志學周邊", lat: 23.8975, lng: 121.5425 },
+    // 台東縣（4 區）
+    { shortName: "台東市區", keywords: ["台東", "台東市", "台東市區", "鐵花村"], city: "taitung", label: "台東市區・中華路商圈", lat: 22.7585, lng: 121.1445 },
+    { shortName: "知本", keywords: ["知本", "太麻里"], city: "taitung", label: "台東知本・溫泉車站周邊", lat: 22.7075, lng: 121.0415 },
+    { shortName: "卑南", keywords: ["卑南", "初鹿"], city: "taitung", label: "台東卑南・太平村周邊", lat: 22.7855, lng: 121.0845 },
+    { shortName: "關山成功", keywords: ["關山", "成功", "池上", "關山成功"], city: "taitung", label: "台東關山・和平路周邊", lat: 23.0475, lng: 121.1635 },
+    // 澎湖縣（4 區）
+    { shortName: "馬公市區", keywords: ["澎湖", "馬公", "馬公市區", "文澳"], city: "penghu", label: "澎湖馬公・中正路商圈", lat: 23.5685, lng: 119.5665 },
+    { shortName: "湖西", keywords: ["湖西", "龍門"], city: "penghu", label: "澎湖湖西・湖西村周邊", lat: 23.5835, lng: 119.6585 },
+    { shortName: "白沙", keywords: ["白沙", "赤崁"], city: "penghu", label: "澎湖白沙・赤崁碼頭周邊", lat: 23.6665, lng: 119.6025 },
+    { shortName: "西嶼", keywords: ["西嶼", "山水", "外垵"], city: "penghu", label: "澎湖西嶼・池東外垵周邊", lat: 23.5665, lng: 119.4805 },
+    // 金門縣（4 區）
+    { shortName: "金城市區", keywords: ["金門", "金城", "金城市區", "烈嶼"], city: "kinmen", label: "金門金城・民生路商圈", lat: 24.4325, lng: 118.3185 },
+    { shortName: "金湖山外", keywords: ["金湖", "山外", "金湖山外", "料羅"], city: "kinmen", label: "金門金湖・山外商圈周邊", lat: 24.4415, lng: 118.4145 },
+    { shortName: "金寧", keywords: ["金寧", "金門大學"], city: "kinmen", label: "金門金寧・伯玉路大學周邊", lat: 24.4485, lng: 118.3225 },
+    { shortName: "金沙沙美", keywords: ["金沙", "沙美", "金沙沙美"], city: "kinmen", label: "金門金沙・沙美老街周邊", lat: 24.4875, lng: 118.4135 },
+    // 連江縣（4 區）
+    { shortName: "南竿介壽", keywords: ["馬祖", "連江", "南竿", "介壽", "南竿介壽"], city: "lienchiang", label: "連江南竿・介壽村周邊", lat: 26.1505, lng: 119.9495 },
+    { shortName: "南竿福澳", keywords: ["福澳", "南竿福澳", "東引"], city: "lienchiang", label: "連江南竿・福澳港周邊", lat: 26.1615, lng: 119.9445 },
+    { shortName: "南竿馬港", keywords: ["馬港", "南竿馬港", "莒光"], city: "lienchiang", label: "連江南竿・馬祖港周邊", lat: 26.1605, lng: 119.9185 },
+    { shortName: "北竿塘岐", keywords: ["北竿", "塘岐", "北竿塘岐"], city: "lienchiang", label: "連江北竿・塘岐村周邊", lat: 26.2245, lng: 119.9985 }
   ];
 
   const WEATHER_PRESETS = [
@@ -2783,6 +2808,7 @@
 
   function renderHome() {
     renderHolidayBanner();
+    renderQuickAreaTags();
     renderWeatherBanner();
     document.getElementById("areaSearchResultBox").innerHTML = state.areaSearchSummary;
     const cityRoutes = ROUTES.filter(b => b.city === state.currentCity);
@@ -3033,8 +3059,24 @@
     switchCity(document.getElementById("citySelect").value);
   }
 
-  function switchCity(k) {
+  function switchCity(k, options = {}) {
     state.currentCity = k;
+    if (state.regionFilter !== "all" && CITIES[k] && CITIES[k].region !== state.regionFilter) {
+      state.regionFilter = "all";
+      document.querySelectorAll(".region-chip").forEach(b => b.classList.toggle("active", b.dataset.region === "all"));
+    }
+    populateCitySelect();
+    if (!options.preserveUserPos) {
+      const firstArea = AREA_DIRECTORY.find(a => a.city === k);
+      if (firstArea) {
+        state.userPos = { name: firstArea.label, lat: firstArea.lat, lng: firstArea.lng, isGPS: false };
+      } else if (CITIES[k]) {
+        state.userPos = { name: CITIES[k].name, lat: CITIES[k].center[0], lng: CITIES[k].center[1], isGPS: false };
+      }
+      state.areaSearchSummary = "";
+      const searchInput = document.getElementById("areaSearchInput");
+      if (searchInput) searchInput.value = "";
+    }
     invalidateStaticMapLayers();
     const cityRoutes = ROUTES.filter(r => r.city === k);
     const active = cityRoutes.find(r => !r.isRetired && isBusScheduledToday(r)) || cityRoutes[0];
@@ -3045,6 +3087,39 @@
     if (state.tab === "map" && state.mapReadyAfterTransition) {
       leafletMap?.setView(CITIES[k].center, CITIES[k].zoom);
     }
+  }
+
+  function renderQuickAreaTags() {
+    const cityObj = CITIES[state.currentCity];
+    if (!cityObj) return;
+    const cityAreas = AREA_DIRECTORY.filter(a => a.city === state.currentCity);
+    if (cityAreas.length === 0) return;
+
+    const [centerLat, centerLng] = cityObj.center;
+    const hasValidUserPos = state.userPos && isValidCoordinate(state.userPos.lat, state.userPos.lng);
+    const distToCity = hasValidUserPos ? calcGeoMeters(state.userPos.lat, state.userPos.lng, centerLat, centerLng) : Infinity;
+    const refLat = distToCity <= 80000 ? state.userPos.lat : centerLat;
+    const refLng = distToCity <= 80000 ? state.userPos.lng : centerLng;
+
+    const topAreas = [...cityAreas]
+      .sort((a, b) => calcGeoMeters(a.lat, a.lng, refLat, refLng) - calcGeoMeters(b.lat, b.lng, refLat, refLng))
+      .slice(0, 4);
+
+    const cityShort = cityObj.name.replace(/[市縣]$/, "");
+    const prefix = state.userPos?.isGPS ? "附近快搜：" : `${cityShort}快搜：`;
+    const html = `<span style="font-size:11px; color:var(--muted); font-weight:700; flex-shrink:0;">${prefix}</span>` +
+      topAreas.map(a => `<span class="area-tag" onclick="quickSearchArea('${a.shortName}')">${a.shortName}</span>`).join("");
+    setHtmlIfChanged("quickAreaTags", html);
+  }
+
+  function findAreaMatch(raw) {
+    const q = (raw || "").trim().toLowerCase();
+    if (!q) return null;
+    const sameCity = AREA_DIRECTORY.filter(a => a.city === state.currentCity);
+    const ordered = [...sameCity, ...AREA_DIRECTORY.filter(a => a.city !== state.currentCity)];
+    return ordered.find(a => (a.shortName || "").toLowerCase() === q || a.label.toLowerCase() === q)
+      || ordered.find(a => a.keywords.some(k => k.toLowerCase() === q))
+      || ordered.find(a => a.keywords.some(k => q.includes(k.toLowerCase()) || k.toLowerCase().includes(q)));
   }
 
   function quickSearchArea(q) { document.getElementById("areaSearchInput").value = q; runAreaSearch(); }
@@ -3060,15 +3135,15 @@
   function runAreaSearch() {
     const raw = (document.getElementById("areaSearchInput").value || "").trim().toLowerCase();
     if (!raw) { state.areaSearchSummary = ""; renderHome(); return; }
-    const hit = AREA_DIRECTORY.find(a => a.keywords.some(k => raw.includes(k.toLowerCase()) || k.toLowerCase().includes(raw)));
+    const hit = findAreaMatch(raw);
     if (!hit) {
       state.areaSearchSummary = `<div style="background:var(--danger-light); color:var(--danger); border:1px solid rgba(220,38,38,0.16); padding:6px 10px; border-radius:var(--radius-tag); font-weight:600; display:flex; align-items:center; justify-content:space-between; gap:8px;"><span>查無「${raw}」</span><button class="btn-toast-close" style="color:var(--danger);" onclick="clearAreaSearch()" aria-label="清除搜尋">×</button></div>`;
       renderHome();
       return;
     }
-    state.userPos = { name: hit.label, lat: hit.lat, lng: hit.lng };
+    state.userPos = { name: hit.label, lat: hit.lat, lng: hit.lng, isGPS: false };
     state.areaSearchSummary = `<div style="background:var(--primary-light); color:var(--primary-dark); border:1px solid rgba(15,118,110,0.16); padding:6px 10px; border-radius:var(--radius-tag); font-weight:600; display:flex; align-items:center; justify-content:space-between; gap:8px;"><span>📍 ${hit.label}</span><button class="btn-toast-close" style="color:var(--primary-dark);" onclick="clearAreaSearch()" aria-label="清除搜尋">×</button></div>`;
-    if (state.currentCity !== hit.city) switchCity(hit.city);
+    if (state.currentCity !== hit.city) switchCity(hit.city, { preserveUserPos: true });
     setFilter("nearest");
     renderAll({ force: true });
   }
@@ -3129,9 +3204,69 @@
     const b = ROUTES.find(x => x.id === state.selectedBusId);
     if (b) { const t = getBusTelemetry(b); leafletMap?.setView([t.curLat, t.curLng], 15); }
   }
-  function useRealGPS() { navigator.geolocation?.getCurrentPosition(p => { state.userPos = { name: "GPS 定位", lat: p.coords.latitude, lng: p.coords.longitude }; renderHome(); showActionToast("已更新 GPS 目前位置", { durationMs: 2600 }); }); }
+  function findNearestCityByCoords(lat, lng) {
+    let bestCity = state.currentCity;
+    let minMeters = Infinity;
+    AREA_DIRECTORY.forEach(a => {
+      const d = calcGeoMeters(lat, lng, a.lat, a.lng);
+      if (d < minMeters) {
+        minMeters = d;
+        bestCity = a.city;
+      }
+    });
+    Object.keys(CITIES).forEach(cityKey => {
+      const [cLat, cLng] = CITIES[cityKey].center;
+      const d = calcGeoMeters(lat, lng, cLat, cLng);
+      if (d < minMeters) {
+        minMeters = d;
+        bestCity = cityKey;
+      }
+    });
+    return bestCity;
+  }
 
-  function toggleLayout(silent = false) {
+  function useRealGPS() {
+    if (!navigator.geolocation) {
+      showActionToast("此裝置或瀏覽器不支援 GPS 定位", { durationMs: 2800 });
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      p => {
+        const lat = p.coords.latitude;
+        const lng = p.coords.longitude;
+        const nearestCity = findNearestCityByCoords(lat, lng);
+        const cityAreas = AREA_DIRECTORY.filter(a => a.city === nearestCity)
+          .sort((a, b) => calcGeoMeters(lat, lng, a.lat, a.lng) - calcGeoMeters(lat, lng, b.lat, b.lng));
+        const nearestArea = cityAreas[0];
+        const gpsLabel = nearestArea
+          ? `GPS 定位（${CITIES[nearestCity].name}・近${nearestArea.shortName}）`
+          : `GPS 定位（${CITIES[nearestCity].name}）`;
+
+        state.userPos = { name: gpsLabel, lat, lng, isGPS: true };
+        state.areaSearchSummary = `<div style="background:var(--primary-light); color:var(--primary-dark); border:1px solid rgba(15,118,110,0.16); padding:6px 10px; border-radius:var(--radius-tag); font-weight:600; display:flex; align-items:center; justify-content:space-between; gap:8px;"><span>📍 ${gpsLabel}</span><button class="btn-toast-close" style="color:var(--primary-dark);" onclick="clearAreaSearch()" aria-label="清除定位顯示">×</button></div>`;
+
+        if (state.regionFilter !== "all" && CITIES[nearestCity].region !== state.regionFilter) {
+          state.regionFilter = "all";
+          document.querySelectorAll(".region-chip").forEach(b => b.classList.toggle("active", b.dataset.region === "all"));
+        }
+        if (state.currentCity !== nearestCity) {
+          switchCity(nearestCity, { preserveUserPos: true });
+        } else {
+          populateCitySelect();
+          fetchRealWeather();
+        }
+        setFilter("nearest");
+        renderAll({ force: true });
+        showActionToast(`已定位至 ${CITIES[nearestCity].name}，並更新附近快搜`, { durationMs: 2600 });
+      },
+      () => {
+        showActionToast("無法取得 GPS 定位，已維持目前所選縣市", { durationMs: 2800 });
+      },
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  }
+
+  function toggleLayout() {
     const shell = document.getElementById("appShell");
     const isWide = shell.classList.toggle("tablet-wide");
     const btn = document.getElementById("btnLayout");
@@ -3141,15 +3276,6 @@
     }
     if (state.tab === "map" && state.mapReadyAfterTransition) {
       setTimeout(() => leafletMap?.invalidateSize(), 510);
-    }
-    if (!silent) {
-      showActionToast(
-        isWide ? "已切換寬版檢視（/ 搜尋・Esc 關抽屜）" : "已切回標準寬度",
-        {
-          undoLabel: isWide ? "切回標準" : "切回寬版",
-          onUndo: () => toggleLayout(true)
-        }
-      );
     }
   }
 
@@ -3272,44 +3398,6 @@
       }, 280);
     }, true)
   );
-
-  // ===== 桌面與平板鍵盤快捷鍵：/ 聚焦搜尋、Esc 收合抽屜／提示 =====
-  document.addEventListener("keydown", (e) => {
-    const active = document.activeElement;
-    const isTyping = active && (
-      active.tagName === "INPUT" ||
-      active.tagName === "TEXTAREA" ||
-      active.tagName === "SELECT" ||
-      active.isContentEditable
-    );
-
-    if (e.key === "/" && !isTyping && !e.ctrlKey && !e.metaKey && !e.altKey) {
-      e.preventDefault();
-      if (state.tab !== "home") switchTab("home");
-      const searchInput = document.getElementById("areaSearchInput");
-      if (searchInput) {
-        searchInput.focus();
-        searchInput.select();
-      }
-      return;
-    }
-
-    if (e.key === "Escape") {
-      const drawer = document.getElementById("demoDrawer");
-      if (drawer && drawer.classList.contains("open")) {
-        toggleDemo();
-        return;
-      }
-      const searchInput = document.getElementById("areaSearchInput");
-      if (active === searchInput) {
-        searchInput.blur();
-        return;
-      }
-      if (state.actionToast && !state.actionToast.loading) {
-        dismissActionToast();
-      }
-    }
-  });
 
   function setHtmlIfChanged(id, html) {
     const el = document.getElementById(id);
