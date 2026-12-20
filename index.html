@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#f5f5f7" id="metaThemeColor" />
-  <title>智慧垃圾清理系統 - 第三組互動原型 v15.3</title>
+  <title>智慧垃圾清理系統 - 第三組互動原型 v15.4</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
@@ -432,6 +432,9 @@
       font-size: 12px;
       font-weight: 600;
       box-shadow: var(--shadow-float);
+      touch-action: pan-x;
+      user-select: none;
+      transition: transform 0.16s ease, opacity 0.16s ease;
       animation: toastSlideIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -554,21 +557,30 @@
     }
 
     .demo-drawer {
-      display: none;
       background: #182230;
       color: #f8fafc;
-      padding: 10px 14px 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+      padding: 0 14px;
+      border-bottom: 0 solid rgba(255, 255, 255, 0.10);
       font-size: 12px;
       flex-shrink: 0;
-      max-height: 58%;
-      overflow-y: auto;
+      max-height: 0;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      overflow: hidden;
       -webkit-overflow-scrolling: touch;
       z-index: 999;
+      transition: max-height 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, padding 0.22s ease, visibility 0.26s ease;
     }
 
     .demo-drawer.open {
-      display: block;
+      max-height: 58%;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      padding: 10px 14px 12px;
+      border-bottom-width: 1px;
+      overflow-y: auto;
     }
 
     .demo-group-lbl {
@@ -1013,6 +1025,91 @@
       margin-right: 4px;
     }
 
+    /* 預約鎖定置頂關注膠囊 */
+    .booked-watch-pill {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid rgba(15, 118, 110, 0.24);
+      border-radius: 13px;
+      padding: 8.5px 11px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .booked-watch-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .booked-watch-ico {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .booked-watch-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .booked-watch-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .booked-watch-sub {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--primary-dark);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .booked-watch-cta {
+      flex-shrink: 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: var(--primary-light);
+      padding: 4px 9px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .area-tag.suggest {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border-color: rgba(15, 118, 110, 0.22);
+    }
+
     /* iOS Segmented Control（3 格等寬滑動分段器：離我最近｜今日出勤｜今日定休） */
     .segmented-control {
       position: relative;
@@ -1023,6 +1120,7 @@
       padding: 2.5px;
       margin-bottom: 10px;
       user-select: none;
+      touch-action: pan-y;
     }
 
     .segmented-thumb {
@@ -1371,7 +1469,25 @@
     .load-bar-fill {
       height: 100%;
       border-radius: 999px;
-      transition: width 0.3s ease;
+      transition: width 0.3s ease, background-color 0.35s ease;
+    }
+
+    .load-high-tip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      margin-left: 5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(217, 119, 6, 0.12);
+      color: #b45309;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .load-high-tip.critical {
+      background: var(--danger-light);
+      color: var(--danger);
     }
 
     /* 主次動作分級：僅 1 個實底主鍵（地圖追蹤），其餘退為淺灰／線框風格 */
@@ -1470,6 +1586,87 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
+    }
+
+    /* 車輛詳情：垂直動態時間軸時刻表 */
+    .timeline-list {
+      display: flex;
+      flex-direction: column;
+      margin-top: 2px;
+    }
+
+    .timeline-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 0 8px 22px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .timeline-row:last-child {
+      border-bottom: none;
+    }
+
+    .timeline-row::before {
+      content: "";
+      position: absolute;
+      left: 6px;
+      top: 0;
+      bottom: 0;
+      width: 1.5px;
+      background: rgba(100, 116, 139, 0.22);
+    }
+
+    .timeline-row.is-first::before {
+      top: 50%;
+    }
+
+    .timeline-row.is-last::before {
+      bottom: 50%;
+    }
+
+    .timeline-row.is-first.is-last::before {
+      display: none;
+    }
+
+    .timeline-row.passed {
+      color: var(--muted);
+    }
+
+    .timeline-row.current {
+      color: var(--text);
+    }
+
+    .timeline-node {
+      position: absolute;
+      left: 2px;
+      top: 50%;
+      width: 9.5px;
+      height: 9.5px;
+      margin-top: -4.75px;
+      border-radius: 50%;
+      background: var(--card);
+      border: 2px solid #94a3b8;
+      z-index: 1;
+    }
+
+    .timeline-row.passed .timeline-node {
+      background: #cbd5e1;
+      border-color: #cbd5e1;
+    }
+
+    .timeline-row.current .timeline-node {
+      background: var(--primary);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3.5px rgba(15, 118, 110, 0.18);
+      animation: timelineDotPulse 1.9s ease-in-out infinite;
+    }
+
+    @keyframes timelineDotPulse {
+      0%, 100% { box-shadow: 0 0 0 2.5px rgba(15, 118, 110, 0.22); }
+      50% { box-shadow: 0 0 0 5px rgba(15, 118, 110, 0.10); }
     }
 
     .map-toolbar {
@@ -1647,6 +1844,42 @@
       width: 100%;
       height: 100%;
       z-index: 1;
+      background: #eceee9;
+    }
+
+    #realMap .leaflet-tile-pane {
+      filter: saturate(0.82) brightness(1.02) contrast(0.98);
+    }
+
+    /* 起點／終點輕量膠囊標記 */
+    .stop-endpoint-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.20);
+      pointer-events: auto;
+    }
+
+    .stop-endpoint-pill.start {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .stop-endpoint-pill.end {
+      background: #334155;
+      color: #ffffff;
+    }
+
+    .stop-endpoint-pill.loop {
+      background: #0f766e;
+      color: #ffffff;
     }
 
     /* 車輛 Marker 平滑移動與淡 Teal 呼吸光環（地圖縮放／拖曳時暫停過渡避免延遲） */
@@ -1956,7 +2189,7 @@
     </div>
     <div class="demo-sys-info" id="topbarSub">
       <span>智慧垃圾清理系統</span>
-      <span>v15.3｜OSRM慢速節流＋內建備援・輪值排班</span>
+      <span>v15.4｜OSRM慢速節流＋內建備援・輪值排班</span>
     </div>
   </div>
 
@@ -1997,6 +2230,8 @@
         </div>
         <div class="grouped-row search-result-row" id="areaSearchResultBox"></div>
       </div>
+
+      <div id="bookedWatchBox"></div>
 
       <div class="weather-strip" id="weatherBanner"></div>
 
@@ -3461,6 +3696,60 @@
     thumb.style.transform = `translateX(${idx * 100}%)`;
   }
 
+  function stepSegmentedFilterByDelta(dx, dy = 0) {
+    if (Math.abs(dx) < 24 || Math.abs(dx) <= Math.abs(dy) * 1.35) return false;
+    const curIdx = Math.max(0, FILTER_ORDER.indexOf(state.filterMode));
+    const step = dx > 0 ? 1 : -1;
+    const nextIdx = Math.max(0, Math.min(FILTER_ORDER.length - 1, curIdx + step));
+    if (nextIdx === curIdx && !state.routeSearchIds && !state.searchNotFoundQuery) return false;
+    setFilter(FILTER_ORDER[nextIdx]);
+    return true;
+  }
+
+  function initSegmentedSwipe() {
+    const row = document.getElementById("filterRow");
+    if (!row || row.__swipeBound) return;
+    row.__swipeBound = true;
+
+    let startX = 0;
+    let startY = 0;
+    let lastDx = 0;
+    let lastDy = 0;
+    let tracking = false;
+    let suppressClickUntil = 0;
+
+    row.addEventListener("pointerdown", e => {
+      tracking = true;
+      startX = e.clientX || 0;
+      startY = e.clientY || 0;
+      lastDx = 0;
+      lastDy = 0;
+    });
+
+    row.addEventListener("pointermove", e => {
+      if (!tracking) return;
+      lastDx = (e.clientX || 0) - startX;
+      lastDy = (e.clientY || 0) - startY;
+    });
+
+    const endSwipe = () => {
+      if (!tracking) return;
+      tracking = false;
+      if (stepSegmentedFilterByDelta(lastDx, lastDy)) {
+        suppressClickUntil = Date.now() + 320;
+      }
+    };
+
+    row.addEventListener("pointerup", endSwipe);
+    row.addEventListener("pointercancel", () => { tracking = false; });
+    row.addEventListener("click", e => {
+      if (Date.now() < suppressClickUntil) {
+        e.stopPropagation();
+        e.preventDefault();
+      }
+    }, true);
+  }
+
   function escapeHtml(str) {
     return String(str || "")
       .replace(/&/g, "&amp;")
@@ -3967,12 +4256,16 @@
   let bookingTimeoutId = null;
 
   function showActionToast(message, options = {}) {
-    const { loading = false, undoLabel = "", onUndo = null, durationMs = 4500 } = options;
+    const { loading = false, undoLabel = "", onUndo = null } = options;
+    const hasUndo = typeof onUndo === "function";
+    const durationMs = typeof options.durationMs === "number"
+      ? options.durationMs
+      : (hasUndo ? 3800 : 2200);
     if (actionToastTimer) {
       clearTimeout(actionToastTimer);
       actionToastTimer = null;
     }
-    actionToastUndoFn = typeof onUndo === "function" ? onUndo : null;
+    actionToastUndoFn = hasUndo ? onUndo : null;
     state.actionToast = { message, loading, undoLabel: actionToastUndoFn ? (undoLabel || "還原") : "" };
     renderActionToast();
     if (!loading && durationMs > 0) {
@@ -3999,6 +4292,61 @@
     const fn = actionToastUndoFn;
     dismissActionToast();
     if (typeof fn === "function") fn();
+  }
+
+  function initActionToastSwipe() {
+    const host = document.getElementById("actionToastHost");
+    if (!host || host.__swipeBound) return;
+    host.__swipeBound = true;
+
+    let startY = 0;
+    let startX = 0;
+    let activeToast = null;
+    let tracking = false;
+
+    host.addEventListener("pointerdown", e => {
+      const toastEl = host.querySelector ? host.querySelector(".action-toast") : null;
+      if (!toastEl || !state.actionToast) return;
+      tracking = true;
+      activeToast = toastEl;
+      startY = e.clientY || 0;
+      startX = e.clientX || 0;
+    });
+
+    host.addEventListener("pointermove", e => {
+      if (!tracking || !activeToast) return;
+      const dy = (e.clientY || 0) - startY;
+      const dx = (e.clientX || 0) - startX;
+      if (dy < 0 && Math.abs(dy) > Math.abs(dx)) {
+        const pull = Math.max(-36, dy * 0.75);
+        activeToast.style.transform = `translateY(${pull.toFixed(1)}px)`;
+        activeToast.style.opacity = String(Math.max(0.35, 1 + dy / 56).toFixed(2));
+        if (dy <= -24) {
+          tracking = false;
+          activeToast = null;
+          dismissActionToast();
+        }
+      }
+    });
+
+    const resetToastSwipe = e => {
+      if (!tracking) return;
+      const dy = ((e && e.clientY) || startY) - startY;
+      tracking = false;
+      if (dy <= -24) {
+        activeToast = null;
+        dismissActionToast();
+        return;
+      }
+      if (activeToast) {
+        activeToast.style.transform = "";
+        activeToast.style.opacity = "";
+        activeToast = null;
+      }
+    };
+
+    host.addEventListener("pointerup", resetToastSwipe);
+    host.addEventListener("pointercancel", resetToastSwipe);
   }
 
   function renderActionToast() {
@@ -4212,9 +4560,65 @@
     setHtmlIfChanged("mapWeatherPill", `${ico(wIconKey, "ico-xs")}<span>${cObj.name} ${w.outdoorTemp}°C</span>`);
   }
 
+  function getShortUserPosLabel() {
+    const raw = String(state.userPos?.name || "").trim();
+    const cityName = CITIES[state.currentCity]?.name || "";
+    if (!raw) return cityName || "目前位置";
+    if (state.userPos?.isGPS) {
+      const m = raw.match(/近([^）)]+)/);
+      return m ? `近${m[1]}` : "GPS 定位周邊";
+    }
+    const parts = raw.split("・");
+    let short = parts.length > 1 ? parts.slice(1).join("・") : raw;
+    short = short.replace(/\s*[（(][^）)]*[）)]\s*/g, "").trim();
+    return short || raw;
+  }
+
+  function renderBookedWatchPill() {
+    const box = document.getElementById("bookedWatchBox");
+    if (!box) return;
+    if (!state.bookedBusId) {
+      setHtmlIfChanged("bookedWatchBox", "");
+      return;
+    }
+    const bus = ROUTES.find(r => r.id === state.bookedBusId);
+    if (!bus || bus.city !== state.currentCity || !isBusScheduledToday(bus)) {
+      setHtmlIfChanged("bookedWatchBox", "");
+      return;
+    }
+    const t = getBusTelemetry(bus);
+    const nearestClean = parseStopDisplay(t.nearestStop.name).nameOnly;
+    const nextClean = parseStopDisplay(t.nextStop.name).nameOnly;
+    let statusSub = "";
+    if (bus.isRetired) {
+      statusSub = "任務已交接停駛";
+    } else if (t.isScheduled) {
+      statusSub = `${nearestClean}・發車倒數 ${formatCountdown(t.remainSecToNext)}`;
+    } else if (bus.collectingCountdown > 0 && t.nearestIdx === t.nextStopIdx) {
+      statusSub = `${nextClean}・正在停靠收運（${bus.collectingCountdown}s）`;
+    } else if (!t.hasPassedNearest) {
+      statusSub = `${nearestClean}・剩 ${formatCountdown(t.nearestRemainSec)}（${t.nearestEtaStr}）`;
+    } else {
+      statusSub = `下一站 ${nextClean}・剩 ${formatCountdown(t.remainSecToNext)}`;
+    }
+    setHtmlIfChanged("bookedWatchBox", `
+      <button type="button" class="booked-watch-pill" onclick="selectBusAndOpenMap('${bus.id}')">
+        <div class="booked-watch-left">
+          <span class="booked-watch-ico">${ico("star", "ico-xs", "color:#b45309;")}</span>
+          <div class="booked-watch-main">
+            <div class="booked-watch-title"><span>已預約 ${bus.id}</span><span style="font-weight:600; color:var(--muted);">· ${bus.areaTag}</span></div>
+            <div class="booked-watch-sub">${statusSub}</div>
+          </div>
+        </div>
+        <span class="booked-watch-cta">${ico("map", "ico-xs")}<span>追蹤</span></span>
+      </button>
+    `);
+  }
+
   function renderHome() {
     renderHolidayBanner();
     renderQuickAreaTags();
+    renderBookedWatchPill();
     renderWeatherBanner();
     setHtmlIfChanged("areaSearchResultBox", state.areaSearchSummary);
     const cityRoutes = ROUTES.filter(b => b.city === state.currentCity);
@@ -4224,7 +4628,7 @@
     const dayName = DAY_NAMES[state.simDayOfWeek];
     const largeSub = document.getElementById("homeLargeSub");
     if (largeSub) {
-      largeSub.textContent = `${cName}・週${dayName}・今日出勤 ${activeCount} 輛・定休 ${offDutyCount} 條`;
+      largeSub.textContent = `${cName}・週${dayName}・${getShortUserPosLabel()}`;
     }
     updateFilterThumb();
 
@@ -4421,6 +4825,9 @@
 
       const detailBtn = state.holidayMode === "xmas" ? "🎅 雪橇容量" : (state.holidayMode === "midautumn" ? "🐇 載量時刻" : `${ico("truck", "ico-sm")}<span>載量時刻</span>`);
       const bookBtnLabel = t.offDutyToday ? "定休中" : (isLoading ? "載入中..." : (isBooked ? `${ico("star", "ico-xs", "color:#b45309;")}<span>已預約</span>` : "預約鎖定"));
+      const highLoadTip = displayLoad >= 90
+        ? `<span class="load-high-tip ${displayLoad >= 100 ? "critical" : ""}">${displayLoad >= 100 ? "已滿載" : "即將滿載"}</span>`
+        : "";
 
       return `<div class="card bus-card ${bus.id === state.selectedBusId ? "selected" : ""} ${t.offDutyToday ? "offduty-card" : ""}">
         <div class="card-header">
@@ -4440,7 +4847,7 @@
         </div>
         <div class="card-sub-row num">${subRow}</div>
         ${signalNote}
-        <div class="load-meta"><span>載量 ${displayLoad}%</span><span>車斗 ${bus.temp.toFixed(1)}°C</span></div>
+        <div class="load-meta"><span>載量 ${displayLoad}%${highLoadTip}</span><span>車斗 ${bus.temp.toFixed(1)}°C</span></div>
         <div class="load-bar-bg"><div class="load-bar-fill" style="width:${displayLoad}%; background:${loadColor};"></div></div>
         <div class="card-quick-actions">
           <button class="btn-quick ${isBooked ? "booked" : "ghost"}" onclick="bookVehicleWithLoading('${bus.id}')">${bookBtnLabel}</button>
@@ -4501,12 +4908,30 @@
     const t = selectedEntry.t, w = WEATHER_PRESETS[state.weatherIdx];
     const displayLoad = getEffectiveLoad(bus, t);
     const fillColor = (displayLoad >= 100 || bus.incidentType || bus.isRetired) ? "#dc2626" : (displayLoad >= 85 ? "#d97706" : "#0f766e");
+    const totalStops = bus.stops.length;
+    const activeTimelineIdx = (!t.offDutyToday && !bus.isRetired)
+      ? (t.isScheduled ? 0 : t.nextStopIdx)
+      : -1;
     const stopRows = bus.stops.map((st, idx) => {
       const stopEta = new Date(Date.now() + ((t.isScheduled ? bus.startsInSec : 0) + Math.round(Math.max(0, idx - (t.isScheduled ? 0 : bus.progress)) * 140 + t.totalDelayMin * 60)) * 1000).toTimeString().slice(0, 5);
-      const isPassed = !t.offDutyToday && !t.isScheduled && idx < Math.floor(bus.progress);
+      const isCurrent = idx === activeTimelineIdx;
+      const isPassed = !t.offDutyToday && !t.isScheduled && !isCurrent && idx < activeTimelineIdx;
       const { cleanName, schedTime } = parseStopDisplay(st.name);
       const schedNote = schedTime ? `<span class="stop-sched-note">表定 ${schedTime}</span>` : "";
-      return `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--border); color:${isPassed ? "var(--muted)" : "var(--text)"};"><span style="flex:1; min-width:0; display:flex; align-items:baseline; overflow:hidden;"><span class="stop-oneline-sm" style="width:auto; flex:0 1 auto; font-weight:600;">${cleanName}</span>${schedNote}</span><b class="stop-eta" style="font-size:12px; font-weight:600; white-space:nowrap;">${t.offDutyToday ? "今日定休" : (isPassed ? "已通過" : stopEta)}</b></div>`;
+      const rowCls = [
+        "timeline-row",
+        idx === 0 ? "is-first" : "",
+        idx === totalStops - 1 ? "is-last" : "",
+        isPassed ? "passed" : "",
+        isCurrent ? "current" : ""
+      ].filter(Boolean).join(" ");
+      const rightText = t.offDutyToday
+        ? "今日定休"
+        : (isPassed
+          ? "已通過"
+          : (isCurrent && !t.isScheduled && bus.collectingCountdown > 0 ? `收運中 ${bus.collectingCountdown}s` : stopEta));
+      const rightColor = isCurrent && !t.offDutyToday ? "color:var(--primary-dark); font-weight:700;" : "font-weight:600;";
+      return `<div class="${rowCls}"><span class="timeline-node" aria-hidden="true"></span><span style="flex:1; min-width:0; display:flex; align-items:baseline; overflow:hidden;"><span class="stop-oneline-sm" style="width:auto; flex:0 1 auto; font-weight:${isCurrent ? "700" : "600"};">${cleanName}</span>${schedNote}</span><b class="stop-eta" style="font-size:12px; ${rightColor} white-space:nowrap;">${rightText}</b></div>`;
     }).join("");
 
     setHtmlIfChanged("detailContainer", `
@@ -4521,7 +4946,7 @@
         </div>
         <button class="btn-primary" onclick="selectBusAndOpenMap('${bus.id}')">${ico("map", "ico-md")}<span>切換至真實地圖追蹤</span></button>
       </div>
-      <div class="card"><div style="font-size:13px; font-weight:700; margin-bottom:4px; display:flex; align-items:center; gap:6px;">${ico("list", "ico-sm")}<span>各站動態預估時刻表</span></div>${stopRows}</div>
+      <div class="card"><div style="font-size:13px; font-weight:700; margin-bottom:4px; display:flex; align-items:center; gap:6px;">${ico("list", "ico-sm")}<span>各站動態預估時刻表</span></div><div class="timeline-list">${stopRows}</div></div>
     `);
   }
 
@@ -4548,12 +4973,19 @@
     vehicleMarkerHtml = "";
   }
 
-  function setMapSheetExpanded(expanded) {
-    state.mapSheetExpanded = Boolean(expanded);
+  function setMapSheetExpanded(expanded, options = {}) {
+    const next = Boolean(expanded);
+    const changed = state.mapSheetExpanded !== next;
+    state.mapSheetExpanded = next;
     const sheet = document.getElementById("mapSheet");
     const handle = document.getElementById("mapSheetHandle");
     if (sheet) sheet.classList.toggle("expanded", state.mapSheetExpanded);
     if (handle) handle.setAttribute("aria-expanded", state.mapSheetExpanded ? "true" : "false");
+    if (changed && !options.skipPan && state.tab === "map" && state.mapReadyAfterTransition && leafletMap && ensureValidMapSelection()) {
+      if (typeof leafletMap.panBy === "function") {
+        leafletMap.panBy([0, state.mapSheetExpanded ? 72 : -72], { animate: true });
+      }
+    }
   }
 
   function toggleMapSheet() {
@@ -4589,8 +5021,11 @@
       if (!dragging) return;
       const dy = (e.clientY || 0) - startY;
       lastDy = dy;
-      const clamped = Math.max(-44, Math.min(44, dy * 0.45));
-      sheet.style.transform = `translateY(${clamped.toFixed(1)}px)`;
+      const sign = dy < 0 ? -1 : 1;
+      const sameDir = (state.mapSheetExpanded && dy < 0) || (!state.mapSheetExpanded && dy > 0);
+      const maxPull = sameDir ? 26 : 54;
+      const damped = sign * (1 - Math.exp(-Math.abs(dy) / 88)) * maxPull;
+      sheet.style.transform = `translateY(${damped.toFixed(1)}px)`;
     });
 
     const finishDrag = () => {
@@ -4727,15 +5162,52 @@
         opacity: 0.35
       }).addTo(staticRouteLayerGroup);
     }
-    selectedBus.stops.forEach(st => {
+    const lastIdx = selectedBus.stops.length - 1;
+    selectedBus.stops.forEach((st, idx) => {
+      const isEndpoint = idx === 0 || idx === lastIdx;
       L.circleMarker([st.lat, st.lng], {
-        radius: 4.5,
-        fillColor: "#ffffff",
-        color: selectedBus.color,
+        radius: isEndpoint ? 5.5 : 4.5,
+        fillColor: idx === 0 ? selectedBus.color : (idx === lastIdx ? "#334155" : "#ffffff"),
+        color: idx === lastIdx && idx !== 0 ? "#334155" : selectedBus.color,
         weight: 2,
         fillOpacity: 1
       }).bindTooltip(parseStopDisplay(st.name).nameOnly).addTo(staticRouteLayerGroup);
     });
+
+    if (selectedBus.stops.length >= 2) {
+      const firstSt = selectedBus.stops[0];
+      const lastSt = selectedBus.stops[lastIdx];
+      const firstName = parseStopDisplay(firstSt.name).nameOnly;
+      const lastName = parseStopDisplay(lastSt.name).nameOnly;
+      const endGapMeters = calcGeoMeters(firstSt.lat, firstSt.lng, lastSt.lat, lastSt.lng);
+      if (endGapMeters < 45) {
+        const loopIcon = L.divIcon({
+          className: "",
+          html: `<div class="stop-endpoint-pill loop">起終點</div>`,
+          iconAnchor: [22, 24]
+        });
+        L.marker([firstSt.lat, firstSt.lng], { icon: loopIcon, interactive: true })
+          .bindTooltip(`起點：${firstName} ／ 終點：${lastName}`)
+          .addTo(staticRouteLayerGroup);
+      } else {
+        const startIcon = L.divIcon({
+          className: "",
+          html: `<div class="stop-endpoint-pill start">起點</div>`,
+          iconAnchor: [18, 24]
+        });
+        const endIcon = L.divIcon({
+          className: "",
+          html: `<div class="stop-endpoint-pill end">終點</div>`,
+          iconAnchor: [18, -8]
+        });
+        L.marker([firstSt.lat, firstSt.lng], { icon: startIcon, interactive: true })
+          .bindTooltip(`起點：${firstName}`)
+          .addTo(staticRouteLayerGroup);
+        L.marker([lastSt.lat, lastSt.lng], { icon: endIcon, interactive: true })
+          .bindTooltip(`終點：${lastName}`)
+          .addTo(staticRouteLayerGroup);
+      }
+    }
   }
 
   function renderMapPage(options = {}) {
@@ -4906,20 +5378,25 @@
       : "";
     const mapFirstClean = parseStopDisplay(selectedBus.stops[0].name).nameOnly;
     const mapNextClean = parseStopDisplay(t.nextStop.name).nameOnly;
+    const nextDistText = (!t.offDutyToday && !t.isScheduled && selectedBus.collectingCountdown === 0)
+      ? formatShortDistance(t.remainMetersToNext)
+      : "";
     const mapHeroEyebrow = t.offDutyToday
       ? `${ico("calendar", "ico-xs")}<span>首站預覽・今日未排班</span>`
       : (t.isScheduled
-        ? `${ico("clock", "ico-xs")}<span>首站待發車</span>`
+        ? `${ico("clock", "ico-xs")}<span>首站待發車・距你約 ${formatShortDistance(t.walkMeters)}</span>`
         : (selectedBus.collectingCountdown > 0
-          ? `${ico("truck", "ico-xs")}<span>停靠收運中</span>`
-          : `${ico("truck", "ico-xs")}<span>下一站</span>`));
+          ? `${ico("truck", "ico-xs")}<span>停靠收運中・已到站</span>`
+          : `${ico("truck", "ico-xs")}<span>下一站・距站約 ${nextDistText}</span>`));
     const mapHeroTitle = t.offDutyToday ? mapFirstClean : mapNextClean;
     const mapEtaMain = t.offDutyToday
       ? formatServiceDays(selectedBus.serviceDays)
       : (t.isScheduled ? `發車 ${t.departTimeStr}` : (selectedBus.collectingCountdown > 0 ? "正在停靠收運" : `預計 ${t.etaStr} 抵達`));
     const mapEtaSub = t.offDutyToday
-      ? "今日定休"
-      : (selectedBus.collectingCountdown > 0 ? `剩 ${selectedBus.collectingCountdown} 秒` : `剩 ${formatCountdown(t.remainSecToNext)}`);
+      ? `距最近站約 ${formatShortDistance(t.walkMeters)}`
+      : (selectedBus.collectingCountdown > 0
+        ? `剩 ${selectedBus.collectingCountdown} 秒`
+        : (nextDistText ? `約 ${nextDistText}・剩 ${formatCountdown(t.remainSecToNext)}` : `剩 ${formatCountdown(t.remainSecToNext)}`));
 
     const mapDisplayLoad = getEffectiveLoad(selectedBus, t);
 
@@ -5018,9 +5495,91 @@
     }
   }
 
+  function buildSearchSuggestions(rawInput) {
+    const raw = String(rawInput || "").trim();
+    const q = raw.toLowerCase();
+    if (!q) return [];
+    const qCompact = q.replace(/[\s-]+/g, "");
+    const results = [];
+    const seenValues = new Set();
+    const pushItem = (label, query) => {
+      const val = String(query || "").trim();
+      if (!val || seenValues.has(val) || results.length >= 3) return;
+      seenValues.add(val);
+      results.push({ label, query: val });
+    };
+
+    const cityFirstRoutes = [
+      ...ROUTES.filter(r => r.city === state.currentCity),
+      ...ROUTES.filter(r => r.city !== state.currentCity)
+    ];
+
+    // 1. 車號聯想
+    cityFirstRoutes.forEach(r => {
+      if (results.length >= 3) return;
+      const idLow = r.id.toLowerCase();
+      const idCompact = idLow.replace(/-/g, "");
+      if (idLow.includes(q) || (qCompact.length >= 2 && idCompact.includes(qCompact))) {
+        pushItem(`${r.id} · ${getShortAreaLabel(r)}`, r.id);
+      }
+    });
+
+    // 2. 行政區／地標聯想
+    if (results.length < 3) {
+      const cityFirstAreas = [
+        ...AREA_DIRECTORY.filter(a => a.city === state.currentCity),
+        ...AREA_DIRECTORY.filter(a => a.city !== state.currentCity)
+      ];
+      cityFirstAreas.forEach(a => {
+        if (results.length >= 3) return;
+        const hit = (a.shortName || "").toLowerCase().includes(q)
+          || (a.label || "").toLowerCase().includes(q)
+          || (Array.isArray(a.keywords) && a.keywords.some(k => k.toLowerCase().includes(q)));
+        if (hit) pushItem(a.shortName, a.shortName);
+      });
+    }
+
+    // 3. 停靠站名聯想
+    if (results.length < 3) {
+      for (const r of cityFirstRoutes) {
+        if (results.length >= 3) break;
+        for (const st of (r.stops || [])) {
+          if (results.length >= 3) break;
+          const cleanStop = parseStopDisplay(st.name).nameOnly;
+          if (cleanStop.toLowerCase().includes(q)) {
+            const shortStop = cleanStop.length > 10 ? `${cleanStop.slice(0, 10)}…` : cleanStop;
+            pushItem(shortStop, cleanStop);
+          }
+        }
+      }
+    }
+
+    return results;
+  }
+
+  function applySuggestionChip(el) {
+    const q = el && el.dataset ? el.dataset.q : "";
+    if (!q) return;
+    quickSearchArea(q);
+  }
+
   function renderQuickAreaTags() {
     const cityObj = CITIES[state.currentCity];
     if (!cityObj) return;
+    const input = document.getElementById("areaSearchInput");
+    const typed = input ? (input.value || "").trim() : "";
+    const isAppliedQuery = typed && (typed === state.routeSearchQuery || typed === state.searchNotFoundQuery);
+
+    if (typed && !isAppliedQuery) {
+      const suggestions = buildSearchSuggestions(typed);
+      if (suggestions.length > 0) {
+        const sHtml = `<span style="font-size:11px; color:var(--primary-dark); font-weight:700; flex-shrink:0;">聯想快選：</span>` +
+          suggestions.map(s => `<button type="button" class="area-tag suggest" data-q="${escapeHtml(s.query)}" onclick="applySuggestionChip(this)">${escapeHtml(s.label)}</button>`).join("");
+        setHtmlIfChanged("quickAreaTags", sHtml);
+        return;
+      }
+    }
+
     const cityAreas = AREA_DIRECTORY.filter(a => a.city === state.currentCity);
     if (cityAreas.length === 0) return;
 
@@ -5100,6 +5659,7 @@
     const hasVal = Boolean(input && input.value.length > 0);
     if (input) input.classList.toggle("has-value", hasVal);
     if (btn) btn.classList.toggle("visible", hasVal);
+    renderQuickAreaTags();
   }
 
   function quickSearchArea(q) {
@@ -5270,7 +5830,7 @@
     syncHeaderOnScroll();
 
     if (t === "map") {
-      setMapSheetExpanded(false);
+      setMapSheetExpanded(false, { skipPan: true });
       ensureValidMapSelection();
       state.mapReadyAfterTransition = false;
       renderMapPage({ force: true });
@@ -5449,7 +6009,7 @@
     document.getElementById("demoDrawer").classList.toggle("open");
     document.getElementById("btnDemoToggle").classList.toggle("active");
     if (state.tab === "map" && state.mapReadyAfterTransition && leafletMap) {
-      setTimeout(() => leafletMap.invalidateSize(), 60);
+      setTimeout(() => leafletMap.invalidateSize(), 275);
     }
   }
 
@@ -5720,6 +6280,8 @@
 
   syncViewportLayout();
   initMapSheetDrag();
+  initActionToastSwipe();
+  initSegmentedSwipe();
   const simDayBtn = document.getElementById("btnSimDay");
   if (simDayBtn) simDayBtn.innerHTML = `${ico("calendar", "ico-sm")}<span>模擬星期：週${DAY_NAMES[state.simDayOfWeek]}（點此切換）</span>`;
   const initialActiveEntry = ROUTES
