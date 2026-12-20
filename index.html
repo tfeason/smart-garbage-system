@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#f5f5f7" id="metaThemeColor" />
-  <title>智慧垃圾清理系統 - 第三組互動原型 v15.7</title>
+  <title>智慧垃圾清理系統 - 第三組互動原型 v15.8</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='9' width='13.5' height='10.5' rx='1.8'/%3E%3Cpath d='M18 12.5h4.5L26 16.5v3h-8v-7Z'/%3E%3Ccircle cx='9.5' cy='22' r='2.2'/%3E%3Ccircle cx='21.5' cy='22' r='2.2'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -35,6 +35,8 @@
       --radius-tag: 8px;
       --app-height: 100dvh;
       --vv-top: 0px;
+      --scrollbar-thumb: rgba(15, 23, 42, 0.24);
+      --scrollbar-thumb-hover: rgba(15, 23, 42, 0.38);
       color-scheme: light dark;
     }
 
@@ -672,6 +674,54 @@
       overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-y: contain;
+    }
+
+    /* Apple 風格極細 4px 膠囊捲軸：靜止時透明隱藏，捲動或移入時顯現 */
+    .content,
+    .demo-drawer {
+      scrollbar-width: thin;
+      scrollbar-color: transparent transparent;
+    }
+
+    .content.is-scrolling {
+      scrollbar-color: var(--scrollbar-thumb) transparent;
+    }
+
+    .demo-drawer.is-scrolling {
+      scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
+    }
+
+    .content::-webkit-scrollbar,
+    .demo-drawer::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+
+    .content::-webkit-scrollbar-track,
+    .demo-drawer::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .content::-webkit-scrollbar-thumb,
+    .demo-drawer::-webkit-scrollbar-thumb {
+      background: transparent;
+      border-radius: 999px;
+    }
+
+    .content.is-scrolling::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+    }
+
+    .content::-webkit-scrollbar-thumb:hover {
+      background: var(--scrollbar-thumb-hover);
+    }
+
+    .demo-drawer.is-scrolling::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .demo-drawer::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.42);
     }
 
     /* 地圖頁滿版視野模式：取消外層垂直捲動，由地圖撐滿高度與底部抽屜承載資訊 */
@@ -2362,6 +2412,8 @@
         --shadow: 0 1px 2px rgba(0, 0, 0, 0.40), 0 4px 12px rgba(0, 0, 0, 0.28);
         --shadow-float: 0 4px 18px rgba(0, 0, 0, 0.50);
         --shadow-sheet: 0 10px 30px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
+        --scrollbar-thumb: rgba(255, 255, 255, 0.26);
+        --scrollbar-thumb-hover: rgba(255, 255, 255, 0.40);
       }
 
       body { background: #0b0f14; }
@@ -2453,7 +2505,7 @@
     <button class="btn-demo btn-demo-reset" id="btnResetDemo" onclick="resetDemoState()"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 5 20 10 15 10"/><path d="M19.5 10A8 8 0 1 0 19 16"/></svg><span>一鍵重置演示狀態</span></button>
     <div class="demo-sys-info" id="topbarSub">
       <span>智慧垃圾清理系統</span>
-      <span>v15.7｜OSRM慢速節流＋內建備援・輪值排班</span>
+      <span>v15.8｜OSRM慢速節流＋內建備援・輪值排班</span>
     </div>
   </div>
 
@@ -7012,10 +7064,26 @@
       syncViewportLayout();
     }, 80);
   });
+  function bindAutoHideScrollbar(el) {
+    if (!el || el.__sbBound) return;
+    el.__sbBound = true;
+    let hideTimer = null;
+    el.addEventListener("scroll", () => {
+      el.classList.add("is-scrolling");
+      if (hideTimer) clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => {
+        el.classList.remove("is-scrolling");
+        hideTimer = null;
+      }, 750);
+    }, { passive: true });
+  }
+
   const mainContentEl = document.getElementById("mainContent") || document.querySelector(".content");
   if (mainContentEl) {
     mainContentEl.addEventListener("scroll", syncHeaderOnScroll, { passive: true });
+    bindAutoHideScrollbar(mainContentEl);
   }
+  bindAutoHideScrollbar(document.getElementById("demoDrawer"));
 
   syncViewportLayout();
   initMapSheetDrag();
