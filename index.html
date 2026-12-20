@@ -198,7 +198,7 @@
 
     /* iOS 淺色動態頂欄：頂端融入淺灰背景，往下捲動或切入子頁才浮現白底與 1px 底線 */
     .topbar {
-      background: var(--bg);
+      background: transparent;
       color: var(--text);
       padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 8px;
       display: flex;
@@ -2207,7 +2207,7 @@
     .global-watch-bar {
       flex-shrink: 0;
       padding: 4px 14px 0;
-      background: var(--bg);
+      background: transparent;
       position: relative;
       z-index: 1200;
     }
@@ -2442,6 +2442,59 @@
     .theme-pill-switch:not(.is-dark) .theme-pill-ico.sun,
     .theme-pill-switch.is-dark .theme-pill-ico.moon {
       color: var(--text);
+    }
+
+    /* 外觀切換瞬間全畫面同步優雅漸變（僅切換 460ms 期間啟用，平時零負擔） */
+    html.theme-switching,
+    html.theme-switching body,
+    html.theme-switching .app-shell,
+    html.theme-switching .topbar,
+    html.theme-switching .topbar-title,
+    html.theme-switching .large-title,
+    html.theme-switching .large-sub,
+    html.theme-switching .btn-top,
+    html.theme-switching .theme-pill-switch,
+    html.theme-switching .search-hub,
+    html.theme-switching .city-select,
+    html.theme-switching .search-input,
+    html.theme-switching .region-chip,
+    html.theme-switching .area-tag,
+    html.theme-switching .weather-strip,
+    html.theme-switching .weather-ico-box,
+    html.theme-switching .segmented-control,
+    html.theme-switching .card,
+    html.theme-switching .hero-stop-box,
+    html.theme-switching .metric-box,
+    html.theme-switching .truck-visual,
+    html.theme-switching .badge,
+    html.theme-switching .btn-quick,
+    html.theme-switching .btn-ext,
+    html.theme-switching .pill,
+    html.theme-switching .booked-watch-pill,
+    html.theme-switching .booked-watch-mini,
+    html.theme-switching .map-wrap,
+    html.theme-switching #realMap,
+    html.theme-switching #realMap .leaflet-tile-pane,
+    html.theme-switching .map-ctrl-btn,
+    html.theme-switching .map-mode-badge,
+    html.theme-switching .map-weather-pill,
+    html.theme-switching .map-sheet,
+    html.theme-switching .bottom-nav,
+    html.theme-switching .nav-item,
+    html.theme-switching .action-toast,
+    html.theme-switching .offduty-notice-card,
+    html.theme-switching .empty-state-card {
+      transition: background-color 0.42s cubic-bezier(0.2, 0.9, 0.25, 1),
+                  color 0.42s cubic-bezier(0.2, 0.9, 0.25, 1),
+                  border-color 0.42s cubic-bezier(0.2, 0.9, 0.25, 1),
+                  box-shadow 0.42s cubic-bezier(0.2, 0.9, 0.25, 1),
+                  filter 0.42s cubic-bezier(0.2, 0.9, 0.25, 1) !important;
+    }
+
+    html.theme-switching .segmented-thumb {
+      transition: transform 0.34s cubic-bezier(0.2, 0.9, 0.25, 1),
+                  background-color 0.42s cubic-bezier(0.2, 0.9, 0.25, 1),
+                  box-shadow 0.42s cubic-bezier(0.2, 0.9, 0.25, 1) !important;
     }
 
     /* 外觀深色模式（支援跟隨系統與手動切換） */
@@ -4705,8 +4758,18 @@
     return darkSchemeMq && darkSchemeMq.matches ? "dark" : "light";
   }
 
-  function applyResolvedTheme() {
+  let themeSwitchTimer = null;
+  function applyResolvedTheme(animate = false) {
     const resolved = getResolvedTheme();
+    const prev = document.documentElement.dataset.theme;
+    if (animate && prev && prev !== resolved) {
+      document.documentElement.classList.add("theme-switching");
+      if (themeSwitchTimer) clearTimeout(themeSwitchTimer);
+      themeSwitchTimer = setTimeout(() => {
+        document.documentElement.classList.remove("theme-switching");
+        themeSwitchTimer = null;
+      }, 460);
+    }
     document.documentElement.dataset.theme = resolved;
     const themeColorMeta = document.getElementById("metaThemeColor");
     if (themeColorMeta) themeColorMeta.setAttribute("content", resolved === "dark" ? "#0b0f14" : "#f5f5f7");
@@ -4727,14 +4790,14 @@
   }
 
   function syncThemeColorMeta() {
-    applyResolvedTheme();
+    applyResolvedTheme(false);
   }
 
   function setThemePreference(mode) {
     if (mode !== "auto" && mode !== "light" && mode !== "dark") return;
     themePreference = mode;
     try { localStorage.setItem(THEME_STORAGE_KEY, mode); } catch (_) {}
-    applyResolvedTheme();
+    applyResolvedTheme(true);
   }
 
   let themePillSwipedAt = 0;
@@ -4768,8 +4831,9 @@
   }
 
   if (darkSchemeMq) {
-    if (typeof darkSchemeMq.addEventListener === "function") darkSchemeMq.addEventListener("change", applyResolvedTheme);
-    else if (typeof darkSchemeMq.addListener === "function") darkSchemeMq.addListener(applyResolvedTheme);
+    const onSchemeChange = () => applyResolvedTheme(true);
+    if (typeof darkSchemeMq.addEventListener === "function") darkSchemeMq.addEventListener("change", onSchemeChange);
+    else if (typeof darkSchemeMq.addListener === "function") darkSchemeMq.addListener(onSchemeChange);
   }
 
   // 橫向捲動列表邊緣漸層遮罩：僅在尚有內容可捲動的一側顯示淡出
