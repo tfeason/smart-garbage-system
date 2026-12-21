@@ -2678,7 +2678,7 @@
 
     <div class="page" id="page-detail">
       <div class="map-toolbar" id="detailToolbar">
-        <div class="map-toolbar-meta" id="detailToolbarMeta">離目前位置最近 3 台</div>
+        <div class="map-toolbar-meta" id="detailToolbarMeta">離目前位置最近 4 台</div>
       </div>
       <div class="bus-pills" id="detailBusPills"></div>
       <div id="detailContainer"></div>
@@ -4465,10 +4465,10 @@
     const pool = isFallbackOffDuty
       ? cityEntries.filter(x => !x.bus.isRetired).sort((a, b) => a.t.walkMeters - b.t.walkMeters)
       : activeEntries;
-    const nearestTop3 = pool.slice(0, 3);
-    const nearestIds = new Set(nearestTop3.map(x => x.bus.id));
+    const nearestTop4 = pool.slice(0, 4);
+    const nearestIds = new Set(nearestTop4.map(x => x.bus.id));
 
-    let candidates = [...nearestTop3];
+    let candidates = [...nearestTop4];
     let hasPinnedExtra = false;
     if (state.detailPinnedBusId && !nearestIds.has(state.detailPinnedBusId)) {
       const pinnedEntry = cityEntries.find(x => x.bus.id === state.detailPinnedBusId);
@@ -5271,6 +5271,10 @@
     return m === 0 ? `${s}秒` : `${m}分${s.toString().padStart(2, "0")}秒`;
   }
 
+  function formatRemainText(sec) {
+    return sec <= 0 ? "已到站" : `剩 ${formatCountdown(sec)}`;
+  }
+
   async function fetchRealWeather() {
     try {
       const url = `https://api.open-meteo.com/v1/forecast?latitude=${state.userPos.lat}&longitude=${state.userPos.lng}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=Asia%2FTaipei`;
@@ -5392,9 +5396,9 @@
     } else if (bus.collectingCountdown > 0 && t.nearestIdx === t.nextStopIdx) {
       statusSub = `${nextClean}・正在停靠收運（${bus.collectingCountdown}s）`;
     } else if (!t.hasPassedNearest) {
-      statusSub = `${nearestClean}・剩 ${formatCountdown(t.nearestRemainSec)}（${t.nearestEtaStr}）`;
+      statusSub = `${nearestClean}・${formatRemainText(t.nearestRemainSec)}（${t.nearestEtaStr}）`;
     } else {
-      statusSub = `下一站 ${nextClean}・剩 ${formatCountdown(t.remainSecToNext)}`;
+      statusSub = `下一站 ${nextClean}・${formatRemainText(t.remainSecToNext)}`;
     }
     const onMap = state.tab === "map";
     if (onMap && !state.watchExpanded) {
@@ -5630,7 +5634,7 @@
         heroEyebrow = `${ico("pin", "ico-xs")}<span>離我最近・約 ${distLabel}</span>`;
         heroTitle = nearestClean;
         heroEtaMain = `預計 ${t.nearestEtaStr} 抵達`;
-        heroEtaSub = `剩 ${formatCountdown(t.nearestRemainSec)}`;
+        heroEtaSub = formatRemainText(t.nearestRemainSec);
         if (bus.collectingCountdown > 0) {
           subRow = `${ico("truck", "ico-xs")}<span class="stop-oneline-sm">目前停靠收運：${nextClean}（${bus.collectingCountdown}s）</span>`;
         } else if (t.nearestIdx === t.nextStopIdx) {
@@ -5642,7 +5646,7 @@
         heroEyebrow = `${ico("truck", "ico-xs")}<span>${bus.collectingCountdown > 0 ? "目前停靠收運" : "車輛下一站"}</span>`;
         heroTitle = nextClean;
         heroEtaMain = bus.collectingCountdown > 0 ? "正在停靠收運" : `預計 ${t.etaStr} 抵達`;
-        heroEtaSub = bus.collectingCountdown > 0 ? `剩 ${bus.collectingCountdown} 秒` : `剩 ${formatCountdown(t.remainSecToNext)}`;
+        heroEtaSub = bus.collectingCountdown > 0 ? `剩 ${bus.collectingCountdown} 秒` : formatRemainText(t.remainSecToNext);
         subRow = `${ico("skip", "ico-xs")}<span class="stop-oneline-sm">離我最近「${nearestClean}」已通過（約 ${distLabel}）</span>`;
       }
 
@@ -6320,7 +6324,7 @@
       ? `距最近站約 ${formatShortDistance(t.walkMeters)}`
       : (selectedBus.collectingCountdown > 0
         ? `剩 ${selectedBus.collectingCountdown} 秒`
-        : (nextDistText ? `約 ${nextDistText}・剩 ${formatCountdown(t.remainSecToNext)}` : `剩 ${formatCountdown(t.remainSecToNext)}`));
+        : (nextDistText ? `約 ${nextDistText}・${formatRemainText(t.remainSecToNext)}` : formatRemainText(t.remainSecToNext)));
 
     const mapDisplayLoad = getEffectiveLoad(selectedBus, t);
 
