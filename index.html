@@ -285,6 +285,23 @@
       color: #ffffff;
     }
 
+    .version-pill {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      user-select: none;
+    }
+
     /* 首頁 iOS Large Title 區塊 */
     .large-header {
       padding: 0 2px 10px;
@@ -2575,53 +2592,11 @@
     <div class="topbar-actions">
       <button type="button" class="theme-pill-switch" id="btnThemeToggle" role="switch" aria-checked="false" onclick="toggleThemeQuick()" title="切換淺色／深色外觀" aria-label="切換淺色／深色外觀"><span class="theme-pill-thumb" aria-hidden="true"></span><span class="theme-pill-ico sun" aria-hidden="true"><svg class="ico ico-xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><line x1="12" y1="2.5" x2="12" y2="4.5"/><line x1="12" y1="19.5" x2="12" y2="21.5"/><line x1="4.2" y1="4.2" x2="5.7" y2="5.7"/><line x1="18.3" y1="18.3" x2="19.8" y2="19.8"/><line x1="2.5" y1="12" x2="4.5" y2="12"/><line x1="19.5" y1="12" x2="21.5" y2="12"/><line x1="4.2" y1="19.8" x2="5.7" y2="18.3"/><line x1="18.3" y1="5.7" x2="19.8" y2="4.2"/></svg></span><span class="theme-pill-ico moon" aria-hidden="true"><svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"/></svg></span></button>
       <button class="btn-top" id="btnLayout" onclick="toggleLayout()">寬版</button>
-      <button class="btn-top" id="btnDemoToggle" onclick="toggleDemo()"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2"/></svg><span>演示</span></button>
+      <span class="version-pill num" id="topbarVersion" aria-label="系統版本 v15.9">v15.9</span>
     </div>
   </div>
 
   <div class="action-toast-host" id="actionToastHost" aria-live="polite"></div>
-
-  <div class="demo-drawer" id="demoDrawer">
-    <div class="demo-group-lbl"><svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><line x1="12" y1="2.5" x2="12" y2="4.5"/><line x1="12" y1="19.5" x2="12" y2="21.5"/><line x1="2.5" y1="12" x2="4.5" y2="12"/><line x1="19.5" y1="12" x2="21.5" y2="12"/></svg>外觀顯示（淺色／深色手動調整）</div>
-    <div class="demo-grid" style="grid-template-columns: repeat(3, 1fr);">
-      <button class="btn-demo on" id="btnThemeAuto" onclick="setThemePreference('auto')" style="justify-content:center;">跟隨系統</button>
-      <button class="btn-demo" id="btnThemeLight" onclick="setThemePreference('light')" style="justify-content:center;">淺色</button>
-      <button class="btn-demo" id="btnThemeDark" onclick="setThemePreference('dark')" style="justify-content:center;">深色</button>
-    </div>
-    <div class="demo-group-lbl"><svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="16" y1="3" x2="16" y2="7"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="3" y1="10" x2="21" y2="10"/></svg>輪值排班日期模擬（固定星期出勤）</div>
-    <div class="demo-grid">
-      <button class="btn-demo on" id="btnSimDay" onclick="cycleSimDay()">模擬星期：週四（點此切換）</button>
-      <button class="btn-demo" id="btnLaunchNow" onclick="launchWaitingBuses()"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>本日「待發車」立即發車</button>
-    </div>
-    <div class="demo-group-lbl">🎉 節日彩蛋模式（細緻輕量特效）</div>
-    <div class="demo-grid" style="grid-template-columns: repeat(4, 1fr);">
-      <button class="btn-demo on" id="btnHolidayNone" onclick="setHolidayMode('none')">日常模式</button>
-      <button class="btn-demo" id="btnHolidayXmas" onclick="setHolidayMode('xmas')">🎄 聖誕雪橇</button>
-      <button class="btn-demo" id="btnHolidayMidautumn" onclick="setHolidayMode('midautumn')">🌕 中秋跳兔</button>
-      <button class="btn-demo" id="btnHolidayCny" onclick="setHolidayMode('cny')">🧧 過年紅包雨</button>
-    </div>
-    <div class="demo-group-lbl"><svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>行車節奏、天候與紅綠燈機率（2%・5-7s）</div>
-    <div class="demo-grid">
-      <div class="demo-switch-card">
-        <span style="display:inline-flex; align-items:center; gap:6px; font-weight:600; color:#f1f5f9;" id="btnRunLabel"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>即時行車模擬（進行中）</span>
-        <button class="ios-switch on" id="btnRun" role="switch" aria-checked="true" aria-label="切換即時行車模擬" onclick="toggleRunning()"><span class="ios-switch-knob"></span></button>
-      </div>
-      <button class="btn-demo" id="btnSpeed" onclick="toggleSpeed()"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>速度：1x（切 4x）</button>
-      <button class="btn-demo" id="btnToggleSignals" onclick="forceAllRedLights()"><svg class="ico ico-sm" style="color:#f87171;" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="3"/><circle cx="12" cy="7" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="17" r="1.6"/></svg>紅燈停等測試（5-7s）</button>
-      <button class="btn-demo" id="btnWeather" onclick="cycleWeather()" style="grid-column: span 2;"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 19H9a5 5 0 1 1 .9-9.92A6 6 0 0 1 21 11a4 4 0 0 1-3.5 8Z"/></svg>切換天氣情境</button>
-    </div>
-    <div class="demo-group-lbl"><svg class="ico ico-xs" style="color:#f87171;" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>突發事件與自動加派接管</div>
-    <div class="demo-grid">
-      <button class="btn-demo" id="btnFire" onclick="triggerIncident('fire')"><svg class="ico ico-sm" style="color:#f87171;" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.5 4-2.5 6-2.5 9.5a3.5 3.5 0 0 0 7 0c0-2-1-3.5-1.5-4.5 2.5 1.5 4 4.5 4 7.5a7 7 0 1 1-14 0c0-4 3-7.5 7-12.5Z"/></svg>失火接管（0.0002%）</button>
-      <button class="btn-demo" id="btnCrash" onclick="triggerIncident('crash')"><svg class="ico ico-sm" style="color:#fbbf24;" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>車禍接管（0.00001%）</button>
-      <button class="btn-demo" id="btnFullDemo" onclick="triggerIncident('full')" style="grid-column: span 2;"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><polyline points="3.3 7 12 12 20.7 7"/><line x1="12" y1="22" x2="12" y2="12"/></svg>載量 100% 滿載・自動加派新車接管</button>
-    </div>
-    <button class="btn-demo btn-demo-reset" id="btnResetDemo" onclick="resetDemoState()"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 5 20 10 15 10"/><path d="M19.5 10A8 8 0 1 0 19 16"/></svg><span>一鍵重置演示狀態</span></button>
-    <div class="demo-sys-info" id="topbarSub">
-      <span>智慧垃圾清理系統</span>
-      <span>v15.9｜OSRM慢速節流＋內建備援・輪值排班</span>
-    </div>
-  </div>
 
   <div class="global-watch-bar" id="globalWatchBar"></div>
 
@@ -7298,10 +7273,87 @@
     .map(bus => ({ bus, t: getBusTelemetry(bus) }))
     .sort((a, b) => a.t.walkMeters - b.t.walkMeters)[0];
   if (initialActiveEntry) state.selectedBusId = initialActiveEntry.bus.id;
+  // 正式版節日彩蛋自動開啟（台灣時區，節日前 3 天起）：
+  // 聖誕 12/22–12/25、中秋 農曆 8/12–8/15、過年 除夕前2天–初五（共 8 天）
+  const TAIWAN_LUNAR_HOLIDAYS = {
+    2025: { cny: "2025-01-29", mid: "2025-10-06" },
+    2026: { cny: "2026-02-17", mid: "2026-09-25" },
+    2027: { cny: "2027-02-07", mid: "2027-09-15" },
+    2028: { cny: "2028-01-26", mid: "2028-10-03" },
+    2029: { cny: "2029-02-13", mid: "2029-09-22" },
+    2030: { cny: "2030-02-02", mid: "2030-09-12" },
+    2031: { cny: "2031-01-23", mid: "2031-10-01" },
+    2032: { cny: "2032-02-11", mid: "2032-09-19" },
+    2033: { cny: "2033-01-31", mid: "2033-09-08" },
+    2034: { cny: "2034-02-19", mid: "2034-09-27" },
+    2035: { cny: "2035-02-08", mid: "2035-09-16" }
+  };
+
+  function getTaipeiYmd(now = new Date()) {
+    try {
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit"
+      }).formatToParts(now);
+      return {
+        y: Number(parts.find(p => p.type === "year").value),
+        m: Number(parts.find(p => p.type === "month").value),
+        d: Number(parts.find(p => p.type === "day").value)
+      };
+    } catch (_) {
+      const tw = new Date(now.getTime() + 8 * 3600000);
+      return { y: tw.getUTCFullYear(), m: tw.getUTCMonth() + 1, d: tw.getUTCDate() };
+    }
+  }
+
+  function detectAutoHolidayMode(now = new Date()) {
+    const { y, m, d } = getTaipeiYmd(now);
+    const todayMs = Date.UTC(y, m - 1, d);
+    const dayDiff = ymd => {
+      const [ty, tm, td] = ymd.split("-").map(Number);
+      return Math.round((todayMs - Date.UTC(ty, tm - 1, td)) / 86400000);
+    };
+
+    // 1. 聖誕節：12/22–12/25（前 3 天～當天）
+    if (m === 12 && d >= 22 && d <= 25) return "xmas";
+
+    // 2. 農曆新年（前 3 天～初五，diff -3..+4）與中秋節（前 3 天～當天，diff -3..0）
+    const yearsToCheck = [y - 1, y, y + 1];
+    let hasTableForYear = false;
+    for (const yr of yearsToCheck) {
+      const rec = TAIWAN_LUNAR_HOLIDAYS[yr];
+      if (!rec) continue;
+      if (yr === y) hasTableForYear = true;
+      const cnyDiff = dayDiff(rec.cny);
+      if (cnyDiff >= -3 && cnyDiff <= 4) return "cny";
+      const midDiff = dayDiff(rec.mid);
+      if (midDiff >= -3 && midDiff <= 0) return "midautumn";
+    }
+
+    // 3. 超出 2025–2035 表時以內建農曆曆法動態推算
+    if (!hasTableForYear) {
+      try {
+        const lunarFmt = new Intl.DateTimeFormat("en-u-ca-chinese", {
+          timeZone: "Asia/Taipei", month: "numeric", day: "numeric"
+        });
+        for (let delta = -4; delta <= 3; delta++) {
+          const probe = new Date(todayMs + delta * 86400000 + 4 * 3600000);
+          const parts = lunarFmt.formatToParts(probe);
+          const lm = parts.find(p => p.type === "month")?.value;
+          const ld = parts.find(p => p.type === "day")?.value;
+          if (lm === "1" && ld === "1" && -delta >= -3 && -delta <= 4) return "cny";
+          if (lm === "8" && ld === "15" && -delta >= -3 && -delta <= 0) return "midautumn";
+        }
+      } catch (_) {}
+    }
+    return "none";
+  }
+
   populateCitySelect();
   syncSearchClearButton();
   syncHeaderOnScroll();
   updateFilterThumb();
+  const autoHoliday = detectAutoHolidayMode();
+  if (autoHoliday !== "none") setHolidayMode(autoHoliday, true);
   fetchRealWeather();
   scheduleCityRoadSnapping("kaohsiung");
   renderAll({ force: true });
