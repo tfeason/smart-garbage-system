@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#f5f5f7" id="metaThemeColor" />
-  <title>智慧垃圾清理系統 - 第三組互動原型 v15.9</title>
+  <title>智慧垃圾清理系統 - 第三組互動原型 v16.0</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='9' width='13.5' height='10.5' rx='1.8'/%3E%3Cpath d='M18 12.5h4.5L26 16.5v3h-8v-7Z'/%3E%3Ccircle cx='9.5' cy='22' r='2.2'/%3E%3Ccircle cx='21.5' cy='22' r='2.2'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -217,17 +217,17 @@
       border-bottom-color: var(--border);
     }
 
-    /* 節日彩蛋極簡降噪：維持淺色克制主調，僅以細淡底線點綴 */
+    /* 節日氛圍極簡降噪：維持克制主調，僅以極淡 1px 季節色底線點綴 */
     .app-shell.theme-xmas .topbar {
-      border-bottom: 2px solid #fca5a5;
+      border-bottom: 1px solid rgba(15, 118, 110, 0.22);
     }
 
     .app-shell.theme-midautumn .topbar {
-      border-bottom: 2px solid #a5b4fc;
+      border-bottom: 1px solid rgba(99, 102, 241, 0.22);
     }
 
     .app-shell.theme-cny .topbar {
-      border-bottom: 2px solid #fcd34d;
+      border-bottom: 1px solid rgba(180, 83, 9, 0.24);
     }
 
     .brand-group {
@@ -327,61 +327,93 @@
 
     .fx-particle {
       position: absolute;
-      top: -28px;
+      top: -24px;
       user-select: none;
       will-change: transform, opacity;
       animation: fxGentleFall ease-in-out infinite;
     }
 
     @keyframes fxGentleFall {
-      0% { transform: translate3d(0, -16px, 0) rotate(0deg); opacity: 0; }
-      15% { opacity: var(--fx-opacity, 0.65); }
-      50% { transform: translate3d(var(--fx-sway, 14px), 50vh, 0) rotate(140deg); }
-      85% { opacity: var(--fx-opacity, 0.65); }
-      100% { transform: translate3d(calc(var(--fx-sway, 14px) * -0.6), 104vh, 0) rotate(280deg); opacity: 0; }
-    }
-
-    @keyframes bunnyHop {
-      0%, 100% { transform: translateY(0px); }
-      45% { transform: translateY(-13px); }
-    }
-
-    .bunny-hop-group {
-      animation: bunnyHop 0.72s ease-in-out infinite;
+      0% { transform: translate3d(0, -12px, 0) rotate(0deg); opacity: 0; }
+      14% { opacity: var(--fx-opacity, 0.42); }
+      50% { transform: translate3d(var(--fx-sway, 12px), 50vh, 0) rotate(90deg); }
+      86% { opacity: var(--fx-opacity, 0.42); }
+      100% { transform: translate3d(calc(var(--fx-sway, 12px) * -0.5), 104vh, 0) rotate(180deg); opacity: 0; }
     }
 
     .holiday-banner {
       border-radius: var(--radius-card);
-      padding: 9px 12px;
+      padding: 10px 12px;
       margin-bottom: 10px;
-      font-size: 12px;
-      font-weight: 600;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       background: var(--card);
       border: 1px solid var(--border);
-      color: var(--text-secondary);
+      color: var(--text);
       box-shadow: var(--shadow);
     }
 
-    .holiday-banner.xmas {
-      background: #fffafa;
-      border-color: rgba(220, 38, 38, 0.16);
-      color: #7f1d1d;
+    .holiday-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
     }
 
-    .holiday-banner.midautumn {
-      background: #f8faff;
-      border-color: rgba(99, 102, 241, 0.18);
-      color: #334155;
+    .holiday-ico-box {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-inner);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--primary-light);
+      color: var(--primary-dark);
     }
 
-    .holiday-banner.cny {
-      background: #fffdf5;
-      border-color: rgba(217, 119, 6, 0.20);
-      color: #78350f;
+    .holiday-banner.xmas .holiday-ico-box {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border-color: rgba(15, 118, 110, 0.16);
+    }
+
+    .holiday-banner.midautumn .holiday-ico-box {
+      background: rgba(99, 102, 241, 0.08);
+      color: #4338ca;
+      border-color: rgba(99, 102, 241, 0.16);
+    }
+
+    .holiday-banner.cny .holiday-ico-box {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(180, 83, 9, 0.18);
+    }
+
+    .holiday-banner-body {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .holiday-banner-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .holiday-banner-sub {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .btn-sm {
@@ -2540,9 +2572,19 @@
     html[data-theme="dark"] .truck-visual { background: #1c2128; }
     html[data-theme="dark"] .badge-collect { background: rgba(34, 197, 94, 0.14); color: #4ade80; }
     html[data-theme="dark"] .weather-ico-box.rain { background: rgba(59, 130, 246, 0.16); color: #93c5fd; border-color: rgba(147, 197, 253, 0.22); }
-    html[data-theme="dark"] .holiday-banner.xmas,
-    html[data-theme="dark"] .holiday-banner.midautumn,
-    html[data-theme="dark"] .holiday-banner.cny { background: var(--card); color: var(--text-secondary); }
+    html[data-theme="dark"] .holiday-banner.midautumn .holiday-ico-box { background: rgba(129, 140, 248, 0.16); color: #a5b4fc; border-color: rgba(165, 180, 252, 0.22); }
+    html[data-theme="dark"] .fx-xmas-a { color: rgba(203, 213, 225, 0.62); }
+    html[data-theme="dark"] .fx-xmas-b { color: rgba(94, 234, 212, 0.52); }
+    html[data-theme="dark"] .fx-mid-a { color: rgba(251, 191, 36, 0.52); }
+    html[data-theme="dark"] .fx-mid-b { color: rgba(165, 180, 252, 0.50); }
+    html[data-theme="dark"] .fx-cny-a { color: rgba(251, 191, 36, 0.55); }
+    html[data-theme="dark"] .fx-cny-b { color: rgba(248, 113, 113, 0.48); }
+    .fx-xmas-a { color: rgba(100, 116, 139, 0.48); }
+    .fx-xmas-b { color: rgba(15, 118, 110, 0.42); }
+    .fx-mid-a { color: rgba(180, 83, 9, 0.42); }
+    .fx-mid-b { color: rgba(99, 102, 241, 0.36); }
+    .fx-cny-a { color: rgba(180, 83, 9, 0.46); }
+    .fx-cny-b { color: rgba(185, 28, 28, 0.38); }
     html[data-theme="dark"] .load-bar-bg { background: rgba(255, 255, 255, 0.10); }
     html[data-theme="dark"] .load-high-tip { color: #fbbf24; }
     html[data-theme="dark"] .timeline-row::before { background: rgba(148, 163, 184, 0.30); }
@@ -2593,12 +2635,12 @@
       <button class="btn-demo on" id="btnSimDay" onclick="cycleSimDay()">模擬星期：週四（點此切換）</button>
       <button class="btn-demo" id="btnLaunchNow" onclick="launchWaitingBuses()"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>本日「待發車」立即發車</button>
     </div>
-    <div class="demo-group-lbl">🎉 節日彩蛋模式（細緻輕量特效）</div>
+    <div class="demo-group-lbl"><svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/></svg>節日氛圍特效（克制幾何微粒）</div>
     <div class="demo-grid" style="grid-template-columns: repeat(4, 1fr);">
-      <button class="btn-demo on" id="btnHolidayNone" onclick="setHolidayMode('none')">日常模式</button>
-      <button class="btn-demo" id="btnHolidayXmas" onclick="setHolidayMode('xmas')">🎄 聖誕雪橇</button>
-      <button class="btn-demo" id="btnHolidayMidautumn" onclick="setHolidayMode('midautumn')">🌕 中秋跳兔</button>
-      <button class="btn-demo" id="btnHolidayCny" onclick="setHolidayMode('cny')">🧧 過年紅包雨</button>
+      <button class="btn-demo on" id="btnHolidayNone" onclick="setHolidayMode('none')" style="justify-content:center;">日常</button>
+      <button class="btn-demo" id="btnHolidayXmas" onclick="setHolidayMode('xmas')" style="justify-content:center;">聖誕</button>
+      <button class="btn-demo" id="btnHolidayMidautumn" onclick="setHolidayMode('midautumn')" style="justify-content:center;">中秋</button>
+      <button class="btn-demo" id="btnHolidayCny" onclick="setHolidayMode('cny')" style="justify-content:center;">新春</button>
     </div>
     <div class="demo-group-lbl"><svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>行車節奏、天候與紅綠燈機率（2%・5-7s）</div>
     <div class="demo-grid">
@@ -2619,7 +2661,7 @@
     <button class="btn-demo btn-demo-reset" id="btnResetDemo" onclick="resetDemoState()"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 5 20 10 15 10"/><path d="M19.5 10A8 8 0 1 0 19 16"/></svg><span>一鍵重置演示狀態</span></button>
     <div class="demo-sys-info" id="topbarSub">
       <span>智慧垃圾清理系統</span>
-      <span>v15.9｜OSRM慢速節流＋內建備援・輪值排班</span>
+      <span>v16.0｜OSRM慢速節流＋內建備援・輪值排班</span>
     </div>
   </div>
 
@@ -4294,9 +4336,6 @@
   function getActiveTopbarTitle() {
     if (state.tab === "map") return "即時地圖";
     if (state.tab === "detail") return "車輛詳情";
-    if (state.holidayMode === "xmas") return "🎅 班次搜尋・聖誕特輯";
-    if (state.holidayMode === "midautumn") return "🌕 班次搜尋・中秋月圓";
-    if (state.holidayMode === "cny") return "🧧 班次搜尋・新春清運";
     return "班次搜尋";
   }
 
@@ -4309,11 +4348,8 @@
 
     const activeTitle = getActiveTopbarTitle();
     if (titleEl && titleEl.textContent !== activeTitle) titleEl.textContent = activeTitle;
-    if (largeTitle) {
-      const homeBig = state.holidayMode === "xmas" ? "🎅 班次搜尋"
-        : (state.holidayMode === "midautumn" ? "🌕 班次搜尋"
-        : (state.holidayMode === "cny" ? "🧧 班次搜尋" : "班次搜尋"));
-      if (largeTitle.textContent !== homeBig) largeTitle.textContent = homeBig;
+    if (largeTitle && largeTitle.textContent !== "班次搜尋") {
+      largeTitle.textContent = "班次搜尋";
     }
 
     if (state.tab !== "home") {
@@ -4886,7 +4922,7 @@
     spawnHolidayParticles(mode);
     renderAll({ force: true });
 
-    const modeNames = { none: "日常模式", xmas: "聖誕雪橇", midautumn: "中秋跳兔", cny: "過年紅包雨" };
+    const modeNames = { none: "日常模式", xmas: "聖誕氛圍", midautumn: "中秋氛圍", cny: "新春氛圍" };
     if (!silent && prevMode !== mode) {
       showActionToast(`已切換主題：${modeNames[mode] || mode}`, {
         undoLabel: prevMode === "none" ? "恢復日常" : `還原${modeNames[prevMode]}`,
@@ -4902,35 +4938,33 @@
     const layer = document.getElementById("holidayFxLayer");
     if (!layer) return;
     layer.innerHTML = "";
-    if (mode !== "xmas" && mode !== "cny") return;
+    if (mode !== "xmas" && mode !== "midautumn" && mode !== "cny") return;
 
-    const count = 10;
-    const snowflakeSvg = (size) => `
-      <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" style="filter: drop-shadow(0 1px 3px rgba(15,23,42,0.22));">
-        <path d="M12 2V22M2 12H22M4.9 4.9L19.1 19.1M19.1 4.9L4.9 19.1" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
-        <path d="M12 5L9.5 2.8M12 5L14.5 2.8M12 19L9.5 21.2M12 19L14.5 21.2M5 12L2.8 9.5M5 12L2.8 14.5M19 12L21.2 9.5M19 12L21.2 14.5" stroke="#e0f2fe" stroke-width="1.4" stroke-linecap="round"/>
-        <circle cx="12" cy="12" r="2.2" fill="#ffffff"/>
-      </svg>
-    `;
-    const redEnvelopeSvg = (size) => `
-      <svg width="${size}" height="${Math.round(size * 1.32)}" viewBox="0 0 24 32" fill="none" style="filter: drop-shadow(0 2px 4px rgba(127,29,29,0.24));">
-        <rect x="2" y="2" width="20" height="28" rx="3.5" fill="#dc2626" stroke="#fbbf24" stroke-width="1.5"/>
-        <path d="M2.5 8.5 Q12 15 21.5 8.5" fill="none" stroke="#fde047" stroke-width="1.4"/>
-        <circle cx="12" cy="14" r="3.6" fill="#fbbf24"/>
-        <text x="12" y="15.6" text-anchor="middle" font-size="4.6" font-weight="900" fill="#991b1b">福</text>
-      </svg>
-    `;
+    const count = 9;
+    const xmasFlake = (size, cls) => `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none"><path d="M12 3V21M3 12H21M5.6 5.6L18.4 18.4M18.4 5.6L5.6 18.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+    const softDot = (size, cls) => `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 12 12"><circle cx="6" cy="6" r="3.2" fill="currentColor"/></svg>`;
+    const starGlint = (size, cls) => `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5L13.8 10.2L21.5 12L13.8 13.8L12 21.5L10.2 13.8L2.5 12L10.2 10.2Z"/></svg>`;
+    const goldDiamond = (size, cls) => `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 16 16" fill="currentColor"><rect x="4" y="4" width="8" height="8" rx="1.6" transform="rotate(45 8 8)"/></svg>`;
 
     for (let i = 0; i < count; i++) {
       const item = document.createElement("div");
       item.className = "fx-particle";
-      const size = mode === "xmas" ? Math.round(12 + (i % 4) * 1.5) : Math.round(14 + (i % 3) * 1.5);
-      item.innerHTML = mode === "xmas" ? snowflakeSvg(size) : redEnvelopeSvg(size);
-      item.style.left = `${4 + (i * 9.2) + (i % 3)}%`;
-      item.style.setProperty("--fx-opacity", mode === "xmas" ? "0.75" : "0.72");
-      item.style.setProperty("--fx-sway", `${(i % 2 === 0 ? 1 : -1) * (10 + (i % 5) * 2)}px`);
-      item.style.animationDuration = `${7.5 + (i % 4) * 1.1}s`;
-      item.style.animationDelay = `${-i * 0.9}s`;
+      const alt = i % 2 === 1;
+      if (mode === "xmas") {
+        const size = alt ? Math.round(7 + (i % 3) * 1.5) : Math.round(11 + (i % 3) * 1.5);
+        item.innerHTML = alt ? softDot(size, "fx-xmas-b") : xmasFlake(size, "fx-xmas-a");
+      } else if (mode === "midautumn") {
+        const size = alt ? Math.round(6 + (i % 3) * 1.5) : Math.round(10 + (i % 3) * 1.5);
+        item.innerHTML = alt ? softDot(size, "fx-mid-b") : starGlint(size, "fx-mid-a");
+      } else {
+        const size = alt ? Math.round(7 + (i % 2) * 1.5) : Math.round(9 + (i % 3) * 1.5);
+        item.innerHTML = alt ? softDot(size, "fx-cny-b") : goldDiamond(size, "fx-cny-a");
+      }
+      item.style.left = `${5 + (i * 10.2) + (i % 3)}%`;
+      item.style.setProperty("--fx-opacity", alt ? "0.46" : "0.52");
+      item.style.setProperty("--fx-sway", `${(i % 2 === 0 ? 1 : -1) * (8 + (i % 4) * 2)}px`);
+      item.style.animationDuration = `${9.5 + (i % 4) * 1.4}s`;
+      item.style.animationDelay = `${-i * 1.2}s`;
       layer.appendChild(item);
     }
   }
@@ -4938,15 +4972,43 @@
   function renderHolidayBanner() {
     const el = document.getElementById("holidayBannerBox");
     if (!el) return;
-    if (state.holidayMode === "xmas") {
-      el.innerHTML = `<div class="holiday-banner xmas"><span>🎄 聖誕彩蛋：微雪飄落中・詳情頁已變身聖誕老人拉雪橇！</span><button class="btn-sm" onclick="switchTab('detail')">看雪橇</button></div>`;
-    } else if (state.holidayMode === "midautumn") {
-      el.innerHTML = `<div class="holiday-banner midautumn"><span>🌕 中秋彩蛋：烤肉炭灰請先澆熄冷卻・詳情頁有小兔子跟車跳躍！</span><button class="btn-sm" onclick="switchTab('detail')">看跳兔</button></div>`;
-    } else if (state.holidayMode === "cny") {
-      el.innerHTML = `<div class="holiday-banner cny"><span>🧧 過年彩蛋：新春燙金紅包雨・年終大掃除請做好分類！</span><button class="btn-sm" onclick="setHolidayMode('none')">關閉</button></div>`;
-    } else {
+    const cfgMap = {
+      xmas: {
+        cls: "xmas",
+        icon: `<svg class="ico ico-md" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3V21M3 12H21M5.6 5.6L18.4 18.4M18.4 5.6L5.6 18.4"/></svg>`,
+        title: "聖誕清運期間",
+        sub: "佳節愉快，各路線維持正常清運服務"
+      },
+      midautumn: {
+        cls: "midautumn",
+        icon: ico("moon", "ico-md"),
+        title: "中秋清運期間",
+        sub: "烤肉炭灰請先完全澆熄冷卻後再交付"
+      },
+      cny: {
+        cls: "cny",
+        icon: `<svg class="ico ico-md" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/></svg>`,
+        title: "新春清運期間",
+        sub: "年終大掃除請協助落實資源回收分類"
+      }
+    };
+    const cfg = cfgMap[state.holidayMode];
+    if (!cfg) {
       el.innerHTML = "";
+      return;
     }
+    el.innerHTML = `
+      <div class="holiday-banner ${cfg.cls}">
+        <div class="holiday-banner-left">
+          <div class="holiday-ico-box">${cfg.icon}</div>
+          <div class="holiday-banner-body">
+            <div class="holiday-banner-title">${cfg.title}</div>
+            <div class="holiday-banner-sub">${cfg.sub}</div>
+          </div>
+        </div>
+        <button type="button" class="btn-toast-close" onclick="setHolidayMode('none')" aria-label="關閉節日特效">×</button>
+      </div>
+    `;
   }
 
   function getEffectiveLoad(bus, t = null) {
@@ -4959,54 +5021,6 @@
 
   function buildVehicleIllustrationSvg(bus, fillColor, displayLoad = null) {
     const pct = displayLoad === null ? getEffectiveLoad(bus) : Math.max(0, Math.min(100, Math.round(Number(displayLoad) || 0)));
-    if (state.holidayMode === "xmas") {
-      const sledFillH = 38 * (pct / 100);
-      const sledFillY = 42 + (38 - sledFillH);
-      return `
-        <svg width="265" height="104" viewBox="0 0 280 110">
-          <path d="M22 40 H126 V74 Q126 82 116 82 H32 Q22 82 22 74 Z" fill="#ffffff" stroke="#b91c1c" stroke-width="3"/>
-          <rect x="25" y="${sledFillY}" width="98" height="${sledFillH}" rx="4" fill="${fillColor}" opacity="0.36"/>
-          <text x="74" y="67" text-anchor="middle" font-size="22" font-weight="900" fill="#991b1b">${pct}%</text>
-          <path d="M12 90 H134 Q146 90 148 80" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
-          <circle cx="112" cy="27" r="9" fill="#fed7aa" stroke="#991b1b" stroke-width="2"/>
-          <path d="M103 24 L112 11 L121 24 Z" fill="#dc2626"/>
-          <circle cx="112" cy="10" r="3" fill="#ffffff"/>
-          <path d="M104 31 Q112 39 120 31" fill="#ffffff"/>
-          <line x1="126" y1="54" x2="184" y2="56" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="4 3"/>
-          <rect x="184" y="48" width="44" height="22" rx="9" fill="#92400e"/>
-          <circle cx="232" cy="40" r="11" fill="#92400e"/>
-          <circle cx="243" cy="41" r="4" fill="#ef4444"/>
-          <path d="M228 29 L223 17 M225 22 L219 20 M235 29 L240 17 M238 22 L244 20" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/>
-          <line x1="192" y1="70" x2="188" y2="90" stroke="#78350f" stroke-width="3.5" stroke-linecap="round"/>
-          <line x1="220" y1="70" x2="225" y2="90" stroke="#78350f" stroke-width="3.5" stroke-linecap="round"/>
-        </svg>
-        <div style="font-size:11px; color:#991b1b; font-weight:800;">🎅 聖誕老人拉雪橇清運中・雪橇貨斗容量即時同步</div>
-      `;
-    }
-    if (state.holidayMode === "midautumn") {
-      return `
-        <svg width="265" height="104" viewBox="0 0 280 110">
-          <circle cx="246" cy="24" r="16" fill="#fef08a" opacity="0.85"/>
-          <g class="bunny-hop-group">
-            <ellipse cx="26" cy="44" rx="4" ry="12" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
-            <ellipse cx="35" cy="44" rx="4" ry="12" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
-            <circle cx="31" cy="60" r="11" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
-            <ellipse cx="28" cy="76" rx="12" ry="10" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
-            <circle cx="16" cy="77" r="4" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
-            <circle cx="35" cy="58" r="2" fill="#dc2626"/>
-          </g>
-          <rect x="58" y="18" width="132" height="62" rx="8" fill="#ffffff" stroke="#334155" stroke-width="3"/>
-          <rect x="61" y="${21 + (56 * (1 - pct / 100))}" width="126" height="${56 * (pct / 100)}" rx="5" fill="${fillColor}" opacity="0.32"/>
-          <text x="124" y="56" text-anchor="middle" font-size="24" font-weight="900" fill="#0f172a">${pct}%</text>
-          <path d="M194 34 H228 L242 54 V80 H194 Z" fill="#e2e8f0" stroke="#334155" stroke-width="3" stroke-linejoin="round"/>
-          <rect x="204" y="40" width="22" height="14" rx="2" fill="#bae6fd" stroke="#334155" stroke-width="2"/>
-          <circle cx="92" cy="86" r="12" fill="#1e293b"/>
-          <circle cx="162" cy="86" r="12" fill="#1e293b"/>
-          <circle cx="220" cy="86" r="12" fill="#1e293b"/>
-        </svg>
-        <div style="font-size:11px; color:#312e81; font-weight:800;">🌕 中秋月兔護送清運・車斗載量與炭灰溫控監測中</div>
-      `;
-    }
     return `
       <svg width="210" height="92" viewBox="0 0 230 105">
         <rect x="18" y="16" width="132" height="62" rx="8" fill="#ffffff" stroke="#334155" stroke-width="3"/>
@@ -5650,7 +5664,7 @@
         subRow = `${ico("skip", "ico-xs")}<span class="stop-oneline-sm">離我最近「${nearestClean}」已通過（約 ${distLabel}）</span>`;
       }
 
-      const detailBtn = state.holidayMode === "xmas" ? "🎅 雪橇容量" : (state.holidayMode === "midautumn" ? "🐇 載量時刻" : `${ico("truck", "ico-sm")}<span>載量時刻</span>`);
+      const detailBtn = `${ico("truck", "ico-sm")}<span>載量時刻</span>`;
       const bookBtnLabel = t.offDutyToday ? "定休中" : (isLoading ? "載入中..." : (isBooked ? `${ico("star", "ico-xs", "color:#b45309;")}<span>已預約</span>` : "預約鎖定"));
       const highLoadTip = displayLoad >= 90
         ? `<span class="load-high-tip ${displayLoad >= 100 ? "critical" : ""}">${displayLoad >= 100 ? "已滿載" : "即將滿載"}</span>`
@@ -5978,9 +5992,7 @@
 
   function upsertVehicleMarker(selectedBus, t, liveStatus, shortArea) {
     if (!vehicleMarkerLayerGroup || typeof L === "undefined") return;
-    const leadIcon = state.holidayMode === "xmas" ? "🎅"
-      : (state.holidayMode === "midautumn" ? "🐇"
-      : (state.holidayMode === "cny" ? "🧧" : ico("truck", "ico-xs")));
+    const leadIcon = ico("truck", "ico-xs");
     const pulseHtml = (!t.offDutyToday && !selectedBus.isRetired)
       ? `<span class="vehicle-pulse-ring"></span>`
       : "";
