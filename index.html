@@ -1023,77 +1023,161 @@
       display: none;
     }
 
+    /* Apple iOS Weather Widget 風格氣象卡（柔和天空微漸層＋輕量等寬大字溫度＋漸層溫度條） */
     .weather-strip {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
+      background: linear-gradient(148deg, #2266c2 0%, #3d8ae0 56%, #61a9f2 100%);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: var(--radius-card);
-      padding: 11px 12px;
+      padding: 13px 14px 11px;
       margin-bottom: 10px;
       display: flex;
+      flex-direction: column;
+      gap: 9px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), var(--shadow);
+    }
+
+    .weather-strip.tone-hot {
+      background: linear-gradient(148deg, #1d65b8 0%, #3a8ad6 58%, #6fa8d6 100%);
+    }
+
+    .weather-strip.tone-rain {
+      background: linear-gradient(148deg, #475569 0%, #5b6d82 58%, #73879c 100%);
+    }
+
+    .weather-top {
+      display: flex;
       justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      box-shadow: var(--shadow);
+      align-items: flex-start;
+      gap: 12px;
     }
 
-    .weather-main {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    .weather-left {
       min-width: 0;
-      flex: 1;
-    }
-
-    .weather-ico-box {
-      width: 38px;
-      height: 38px;
-      border-radius: var(--radius-inner);
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--primary-dark);
       display: flex;
+      flex-direction: column;
+    }
+
+    .weather-loc {
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+      gap: 5px;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      line-height: 1.25;
     }
 
-    .weather-ico-box.hot {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border-color: rgba(180, 83, 9, 0.16);
-    }
-
-    .weather-ico-box.rain {
-      background: #eff6ff;
-      color: #1d4ed8;
-      border-color: rgba(29, 78, 216, 0.15);
+    .weather-loc-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.78);
     }
 
     .weather-temp {
-      font-size: 21px;
-      font-weight: 700;
-      line-height: 1;
-      color: var(--text);
-      letter-spacing: -0.025em;
+      font-size: 40px;
+      font-weight: 300;
+      line-height: 1.02;
+      color: #ffffff;
+      letter-spacing: -0.04em;
+      margin-top: 3px;
+      text-shadow: 0 1px 8px rgba(15, 23, 42, 0.14);
+    }
+
+    .weather-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      text-align: right;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+
+    .weather-sky-ico {
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+
+    .weather-sky-ico.sun-warm {
+      color: #fde047;
+    }
+
+    .weather-cond {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.96);
+      line-height: 1.3;
     }
 
     .weather-meta {
       font-size: 11px;
-      color: var(--muted);
-      text-align: right;
-      line-height: 1.5;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.80);
+      margin-top: 2px;
+      line-height: 1.35;
       white-space: nowrap;
+    }
+
+    .weather-foot {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 7px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .weather-scale-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .weather-scale-lbl {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.72);
+      font-variant-numeric: tabular-nums;
       flex-shrink: 0;
+    }
+
+    .weather-scale-track {
+      position: relative;
+      flex: 1;
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #60a5fa 0%, #34d399 36%, #facc15 70%, #fb923c 100%);
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08);
+    }
+
+    .weather-scale-dot {
+      position: absolute;
+      top: 50%;
+      width: 7.5px;
+      height: 7.5px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1.5px solid rgba(15, 23, 42, 0.22);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.30);
+      transform: translate(-50%, -50%);
+    }
+
+    .weather-advice {
+      font-size: 11px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.86);
+      line-height: 1.3;
     }
 
     .weather-dot {
       display: inline-block;
-      width: 6px;
-      height: 6px;
+      width: 5.5px;
+      height: 5.5px;
       border-radius: 50%;
       vertical-align: middle;
-      margin-right: 4px;
     }
 
     /* 預約鎖定置頂關注膠囊 */
@@ -2558,7 +2642,9 @@
     html[data-theme="dark"] .metric-box,
     html[data-theme="dark"] .truck-visual { background: #1c2128; }
     html[data-theme="dark"] .badge-collect { background: rgba(34, 197, 94, 0.14); color: #4ade80; }
-    html[data-theme="dark"] .weather-ico-box.rain { background: rgba(59, 130, 246, 0.16); color: #93c5fd; border-color: rgba(147, 197, 253, 0.22); }
+    html[data-theme="dark"] .weather-strip { background: linear-gradient(150deg, #13223b 0%, #1c3254 58%, #254168 100%); border-color: rgba(255, 255, 255, 0.12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), var(--shadow); }
+    html[data-theme="dark"] .weather-strip.tone-hot { background: linear-gradient(150deg, #182742 0%, #243b5e 58%, #344a66 100%); }
+    html[data-theme="dark"] .weather-strip.tone-rain { background: linear-gradient(150deg, #1b2430 0%, #273444 58%, #334357 100%); }
     html[data-theme="dark"] .holiday-banner.midautumn .holiday-ico-box { background: rgba(129, 140, 248, 0.16); color: #a5b4fc; border-color: rgba(165, 180, 252, 0.22); }
     html[data-theme="dark"] .fx-xmas-a { color: rgba(203, 213, 225, 0.62); }
     html[data-theme="dark"] .fx-xmas-b { color: rgba(94, 234, 212, 0.52); }
@@ -5337,22 +5423,44 @@
 
   function renderWeatherBanner() {
     const w = WEATHER_PRESETS[state.weatherIdx], cObj = CITIES[state.currentCity];
-    const dotColor = w.isLive ? "#0f766e" : "#b45309";
-    const liveLabel = w.isLive ? "即時氣象" : "模擬氣象";
+    const dotColor = w.isLive ? "#5eead4" : "#fde047";
     const wIconKey = w.iconKey || "sun";
+    const shortCond = String(w.condition || "").replace(/[（(][^）)]*[）)]/g, "").replace(/^即時/, "").trim() || w.condition;
+    const tempPct = Math.max(4, Math.min(96, Math.round(((Number(w.outdoorTemp) - 10) / 28) * 100)));
+    const isWarmSun = wIconKey === "sun" || wIconKey === "sunHot";
+    const bannerEl = document.getElementById("weatherBanner");
+    if (bannerEl) {
+      bannerEl.classList.toggle("tone-hot", w.tone === "hot");
+      bannerEl.classList.toggle("tone-rain", w.tone === "rain");
+    }
     const weatherHtml = `
-      <div class="weather-main">
-        <div class="weather-ico-box ${w.tone || ""}">${ico(wIconKey, "ico-lg")}</div>
-        <div style="min-width:0; flex:1;">
-          <div class="stop-oneline-sm" style="color:var(--muted); font-weight:600;">${cObj.name}・週${DAY_NAMES[state.simDayOfWeek]}・<span class="weather-dot" style="background:${dotColor};"></span>${liveLabel}</div>
-          <div style="display:flex; align-items:baseline; gap:6px; margin-top:3px;"><span class="weather-temp">${w.outdoorTemp}°C</span><span style="font-size:13px; font-weight:600; color:var(--text);">${w.condition}</span></div>
-          <div class="stop-oneline-sm" style="color:var(--muted); margin-top:2px;">${w.advice}</div>
+      <div class="weather-top">
+        <div class="weather-left">
+          <div class="weather-loc">
+            <span>${cObj.name}</span>
+            <span class="weather-dot" style="background:${dotColor};" title="${w.isLive ? "即時氣象" : "模擬氣象"}"></span>
+            <span class="weather-loc-sub">週${DAY_NAMES[state.simDayOfWeek]}</span>
+          </div>
+          <div class="weather-temp">${w.outdoorTemp}°</div>
+        </div>
+        <div class="weather-right">
+          <div class="weather-sky-ico ${isWarmSun ? "sun-warm" : ""}">${ico(wIconKey, "ico-lg")}</div>
+          <div class="weather-cond">${shortCond}</div>
+          <div class="weather-meta">濕度 ${w.humidity}% · 降雨 ${w.rainProb}%</div>
+          <div class="weather-meta">${w.wind}</div>
         </div>
       </div>
-      <div class="weather-meta"><div>濕度 ${w.humidity}%</div><div>降雨 ${w.rainProb}%</div><div>${w.wind}</div></div>
+      <div class="weather-foot">
+        <div class="weather-scale-row" aria-label="氣溫區間 ${w.outdoorTemp}°C">
+          <span class="weather-scale-lbl">10°</span>
+          <div class="weather-scale-track"><span class="weather-scale-dot" style="left:${tempPct}%;"></span></div>
+          <span class="weather-scale-lbl">38°</span>
+        </div>
+        <div class="weather-advice stop-oneline-sm">${w.advice}</div>
+      </div>
     `;
     setHtmlIfChanged("weatherBanner", weatherHtml);
-    setHtmlIfChanged("mapWeatherPill", `${ico(wIconKey, "ico-xs")}<span>${cObj.name} ${w.outdoorTemp}°C</span>`);
+    setHtmlIfChanged("mapWeatherPill", `${ico(wIconKey, "ico-xs")}<span>${cObj.name} ${w.outdoorTemp}°</span>`);
   }
 
   function getShortUserPosLabel() {
