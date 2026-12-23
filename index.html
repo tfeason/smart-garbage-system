@@ -1116,71 +1116,84 @@
       line-height: 1.3;
     }
 
-    .weather-meta {
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--muted);
-      margin-top: 2px;
-      line-height: 1.35;
+    .weather-hilo {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 7px;
+      margin-top: 3px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
 
+    .weather-hilo-lbl {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-right: 1px;
+    }
+
     .weather-foot {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      padding-top: 7px;
+      padding-top: 9px;
       border-top: 1px solid var(--border);
     }
 
-    .weather-scale-row {
-      display: flex;
-      align-items: center;
-      gap: 7px;
+    .weather-hourly-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+      text-align: center;
     }
 
-    .weather-scale-lbl {
+    .weather-hour-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .weather-hour-lbl {
       font-size: 10.5px;
       font-weight: 600;
       color: var(--muted);
+      white-space: nowrap;
+      letter-spacing: -0.02em;
+    }
+
+    .weather-hour-ico {
+      color: var(--primary-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 18px;
+    }
+
+    .weather-hour-ico.is-rain {
+      color: #2563eb;
+    }
+
+    .weather-hour-ico.is-hot {
+      color: var(--accent);
+    }
+
+    .weather-hour-temp {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
       font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .weather-loc-arrow {
+      width: 11px;
+      height: 11px;
+      fill: currentColor;
+      stroke: none;
+      opacity: 0.72;
       flex-shrink: 0;
-    }
-
-    .weather-scale-track {
-      position: relative;
-      flex: 1;
-      height: 3.5px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #60a5fa 0%, #2dd4bf 36%, #facc15 70%, #fb923c 100%);
-      opacity: 0.85;
-    }
-
-    .weather-scale-dot {
-      position: absolute;
-      top: 50%;
-      width: 7.5px;
-      height: 7.5px;
-      border-radius: 50%;
-      background: #ffffff;
-      border: 1.5px solid rgba(15, 23, 42, 0.32);
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.18);
-      transform: translate(-50%, -50%);
-    }
-
-    .weather-advice {
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--muted);
-      line-height: 1.3;
-    }
-
-    .weather-dot {
-      display: inline-block;
-      width: 5.5px;
-      height: 5.5px;
-      border-radius: 50%;
-      vertical-align: middle;
     }
 
     /* 預約鎖定置頂關注膠囊 */
@@ -2648,7 +2661,8 @@
     html[data-theme="dark"] .weather-strip { background: radial-gradient(circle at 92% 14%, rgba(45, 212, 191, 0.11) 0%, rgba(45, 212, 191, 0) 60%), var(--card); border-color: var(--border); box-shadow: var(--shadow); }
     html[data-theme="dark"] .weather-strip.tone-hot { background: radial-gradient(circle at 92% 14%, rgba(251, 191, 36, 0.11) 0%, rgba(251, 191, 36, 0) 60%), var(--card); }
     html[data-theme="dark"] .weather-strip.tone-rain { background: radial-gradient(circle at 92% 14%, rgba(96, 165, 250, 0.11) 0%, rgba(96, 165, 250, 0) 60%), var(--card); }
-    html[data-theme="dark"] .weather-strip.tone-rain .weather-sky-ico { color: #93c5fd; }
+    html[data-theme="dark"] .weather-strip.tone-rain .weather-sky-ico,
+    html[data-theme="dark"] .weather-hour-ico.is-rain { color: #93c5fd; }
     html[data-theme="dark"] .holiday-banner.midautumn .holiday-ico-box { background: rgba(129, 140, 248, 0.16); color: #a5b4fc; border-color: rgba(165, 180, 252, 0.22); }
     html[data-theme="dark"] .fx-xmas-a { color: rgba(203, 213, 225, 0.62); }
     html[data-theme="dark"] .fx-xmas-b { color: rgba(94, 234, 212, 0.52); }
@@ -5366,24 +5380,77 @@
     return sec <= 0 ? "已到站" : `剩 ${formatCountdown(sec)}`;
   }
 
+  function formatTaiwanHourLabel(hour24) {
+    const h = ((hour24 % 24) + 24) % 24;
+    if (h === 0) return "凌晨12時";
+    if (h < 6) return `凌晨${h}時`;
+    if (h < 12) return `上午${h}時`;
+    if (h === 12) return "中午12時";
+    if (h < 18) return `下午${h - 12}時`;
+    return `晚上${h - 12}時`;
+  }
+
+  function renderWeatherSlotIcon(code, sizeClass = "ico-md") {
+    if (code === "cloudRain" || (typeof code === "number" && code >= 51)) {
+      return ico("cloudRain", sizeClass);
+    }
+    if (code === "cloud" || (typeof code === "number" && code >= 2)) {
+      return `<svg class="ico ${sizeClass}" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 18H8a4.5 4.5 0 1 1 .9-8.9A5.5 5.5 0 0 1 19.8 11a3.5 3.5 0 0 1-2.3 7Z"/></svg>`;
+    }
+    return ico(code === "sunHot" ? "sunHot" : "sun", sizeClass);
+  }
+
+  function buildFallbackHourly(w) {
+    const nowHour = new Date().getHours();
+    const base = Number(w.outdoorTemp) || 25;
+    const offsets = [0, 1, 1, 0, -1, -2];
+    const baseKey = w.tone === "rain" ? "cloudRain" : (w.tone === "hot" ? "sunHot" : "cloud");
+    return offsets.map((diff, idx) => ({
+      hour: (nowHour + idx + 1) % 24,
+      temp: Math.round(base + diff),
+      code: idx < 2 ? (w.iconKey || baseKey) : baseKey
+    }));
+  }
+
   async function fetchRealWeather() {
     try {
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${state.userPos.lat}&longitude=${state.userPos.lng}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=Asia%2FTaipei`;
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${state.userPos.lat}&longitude=${state.userPos.lng}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&forecast_days=2&timezone=Asia%2FTaipei`;
       const res = await fetch(url);
       if (!res.ok) return;
       const data = await res.json();
       const cur = data.current;
       if (!cur) return;
       const temp = Math.round(cur.temperature_2m), humidity = Math.round(cur.relative_humidity_2m);
-      const isRain = cur.weather_code >= 51, isHot = !isRain && temp >= 31;
+      const isRain = cur.weather_code >= 51, isCloudy = !isRain && cur.weather_code >= 2, isHot = !isRain && !isCloudy && temp >= 31;
       const cityName = CITIES[state.currentCity].name;
+      const highTemp = Array.isArray(data.daily?.temperature_2m_max) ? Math.round(data.daily.temperature_2m_max[0]) : temp + 2;
+      const lowTemp = Array.isArray(data.daily?.temperature_2m_min) ? Math.round(data.daily.temperature_2m_min[0]) : temp - 4;
+
+      const hourly = [];
+      const hTimes = data.hourly?.time || [];
+      const hTemps = data.hourly?.temperature_2m || [];
+      const hCodes = data.hourly?.weather_code || [];
+      const curPrefix = String(cur.time || "").slice(0, 13);
+      let startIdx = hTimes.findIndex(t => String(t).slice(0, 13) > curPrefix);
+      if (startIdx < 0) startIdx = 0;
+      for (let i = 0; i < 6 && startIdx + i < hTimes.length; i++) {
+        const ts = String(hTimes[startIdx + i]);
+        const hr = Number(ts.slice(11, 13));
+        hourly.push({
+          hour: Number.isFinite(hr) ? hr : ((new Date().getHours() + i + 1) % 24),
+          temp: Math.round(hTemps[startIdx + i]),
+          code: Number(hCodes[startIdx + i] || 0)
+        });
+      }
+
       WEATHER_PRESETS[0] = {
-        iconKey: isRain ? "cloudRain" : (isHot ? "sunHot" : "sun"),
+        iconKey: isRain ? "cloudRain" : (isCloudy ? "cloud" : (isHot ? "sunHot" : "sun")),
         tone: isRain ? "rain" : (isHot ? "hot" : ""),
-        condition: isRain ? "即時降雨（現實氣象）" : (isHot ? "即時晴朗高溫（現實氣象）" : "即時晴時多雲（現實氣象）"),
-        outdoorTemp: temp, humidity, rainProb: isRain ? 80 : 15,
+        condition: isRain ? "降雨" : (isCloudy ? "多雲" : (isHot ? "晴朗高溫" : "晴時多雲")),
+        outdoorTemp: temp, highTemp, lowTemp, humidity, rainProb: isRain ? 80 : 15,
         wind: `風速 ${Math.round(cur.wind_speed_10m)} km/h`,
         advice: isRain ? `偵測到${cityName}降雨，自動微調行車節奏` : (isHot ? `偵測到${cityName}高溫，加強車斗蓄熱監測` : `已即時同步${cityName}室外氣溫與濕度`),
+        hourly,
         isLive: true
       };
       state.weatherIdx = 0;
@@ -5427,44 +5494,52 @@
 
   function renderWeatherBanner() {
     const w = WEATHER_PRESETS[state.weatherIdx], cObj = CITIES[state.currentCity];
-    const dotColor = w.isLive ? "var(--primary)" : "var(--accent)";
     const wIconKey = w.iconKey || "sun";
     const shortCond = String(w.condition || "").replace(/[（(][^）)]*[）)]/g, "").replace(/^即時/, "").trim() || w.condition;
-    const tempPct = Math.max(4, Math.min(96, Math.round(((Number(w.outdoorTemp) - 10) / 28) * 100)));
-    const isWarmSun = wIconKey === "sun" || wIconKey === "sunHot";
+    const highTemp = typeof w.highTemp === "number" ? w.highTemp : Math.round(Number(w.outdoorTemp) + 2);
+    const lowTemp = typeof w.lowTemp === "number" ? w.lowTemp : Math.round(Number(w.outdoorTemp) - 5);
+    const hourlyList = Array.isArray(w.hourly) && w.hourly.length === 6 ? w.hourly : buildFallbackHourly(w);
     const bannerEl = document.getElementById("weatherBanner");
     if (bannerEl) {
       bannerEl.classList.toggle("tone-hot", w.tone === "hot");
       bannerEl.classList.toggle("tone-rain", w.tone === "rain");
     }
+    const hourlyHtml = hourlyList.map(slot => {
+      const isSlotRain = slot.code === "cloudRain" || (typeof slot.code === "number" && slot.code >= 51);
+      const isSlotHot = slot.code === "sunHot";
+      const cls = isSlotRain ? "is-rain" : (isSlotHot ? "is-hot" : "");
+      return `
+        <div class="weather-hour-col">
+          <span class="weather-hour-lbl">${formatTaiwanHourLabel(slot.hour)}</span>
+          <span class="weather-hour-ico ${cls}">${renderWeatherSlotIcon(slot.code, "ico-sm")}</span>
+          <span class="weather-hour-temp">${slot.temp}°</span>
+        </div>
+      `;
+    }).join("");
     const weatherHtml = `
       <div class="weather-top">
         <div class="weather-left">
           <div class="weather-loc">
             <span>${cObj.name}</span>
-            <span class="weather-dot" style="background:${dotColor};" title="${w.isLive ? "即時氣象" : "模擬氣象"}"></span>
-            <span class="weather-loc-sub">週${DAY_NAMES[state.simDayOfWeek]}</span>
+            <svg class="weather-loc-arrow" viewBox="0 0 24 24" aria-hidden="true"><polygon points="3 11 21 3 13 21 11 13 3 11"/></svg>
           </div>
           <div class="weather-temp">${w.outdoorTemp}°</div>
         </div>
         <div class="weather-right">
-          <div class="weather-sky-ico ${isWarmSun ? "sun-warm" : ""}">${ico(wIconKey, "ico-lg")}</div>
+          <div class="weather-sky-ico">${renderWeatherSlotIcon(wIconKey, "ico-lg")}</div>
           <div class="weather-cond">${shortCond}</div>
-          <div class="weather-meta">濕度 ${w.humidity}% · 降雨 ${w.rainProb}%</div>
-          <div class="weather-meta">${w.wind}</div>
+          <div class="weather-hilo">
+            <span><span class="weather-hilo-lbl">最高</span>${highTemp}°</span>
+            <span><span class="weather-hilo-lbl">最低</span>${lowTemp}°</span>
+          </div>
         </div>
       </div>
       <div class="weather-foot">
-        <div class="weather-scale-row" aria-label="氣溫區間 ${w.outdoorTemp}°C">
-          <span class="weather-scale-lbl">10°</span>
-          <div class="weather-scale-track"><span class="weather-scale-dot" style="left:${tempPct}%;"></span></div>
-          <span class="weather-scale-lbl">38°</span>
-        </div>
-        <div class="weather-advice stop-oneline-sm">${w.advice}</div>
+        <div class="weather-hourly-grid">${hourlyHtml}</div>
       </div>
     `;
     setHtmlIfChanged("weatherBanner", weatherHtml);
-    setHtmlIfChanged("mapWeatherPill", `${ico(wIconKey, "ico-xs")}<span>${cObj.name} ${w.outdoorTemp}°</span>`);
+    setHtmlIfChanged("mapWeatherPill", `${renderWeatherSlotIcon(wIconKey, "ico-xs")}<span>${cObj.name} ${w.outdoorTemp}°</span>`);
   }
 
   function getShortUserPosLabel() {
