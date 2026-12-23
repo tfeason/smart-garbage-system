@@ -1023,26 +1023,26 @@
       display: none;
     }
 
-    /* Apple iOS Weather Widget 風格氣象卡（柔和天空微漸層＋輕量等寬大字溫度＋漸層溫度條） */
+    /* Apple 克制氣象卡：統一卡片底色＋右上角極淡 8% 天氣微光暈＋輕量等寬大字溫度 */
     .weather-strip {
-      background: linear-gradient(148deg, #2266c2 0%, #3d8ae0 56%, #61a9f2 100%);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: radial-gradient(circle at 92% 14%, rgba(15, 118, 110, 0.085) 0%, rgba(15, 118, 110, 0) 58%), var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
       border-radius: var(--radius-card);
-      padding: 13px 14px 11px;
+      padding: 12px 14px 10px;
       margin-bottom: 10px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), var(--shadow);
+      gap: 8px;
+      box-shadow: var(--shadow);
     }
 
     .weather-strip.tone-hot {
-      background: linear-gradient(148deg, #1d65b8 0%, #3a8ad6 58%, #6fa8d6 100%);
+      background: radial-gradient(circle at 92% 14%, rgba(217, 119, 6, 0.09) 0%, rgba(217, 119, 6, 0) 58%), var(--card);
     }
 
     .weather-strip.tone-rain {
-      background: linear-gradient(148deg, #475569 0%, #5b6d82 58%, #73879c 100%);
+      background: radial-gradient(circle at 92% 14%, rgba(59, 130, 246, 0.085) 0%, rgba(59, 130, 246, 0) 58%), var(--card);
     }
 
     .weather-top {
@@ -1062,27 +1062,26 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       letter-spacing: -0.01em;
-      color: #ffffff;
+      color: var(--text);
       line-height: 1.25;
     }
 
     .weather-loc-sub {
       font-size: 11px;
       font-weight: 600;
-      color: rgba(255, 255, 255, 0.78);
+      color: var(--muted);
     }
 
     .weather-temp {
-      font-size: 40px;
+      font-size: 38px;
       font-weight: 300;
-      line-height: 1.02;
-      color: #ffffff;
+      line-height: 1.04;
+      color: var(--text);
       letter-spacing: -0.04em;
       margin-top: 3px;
-      text-shadow: 0 1px 8px rgba(15, 23, 42, 0.14);
     }
 
     .weather-right {
@@ -1095,28 +1094,32 @@
     }
 
     .weather-sky-ico {
-      color: #ffffff;
+      color: var(--primary-dark);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
-    .weather-sky-ico.sun-warm {
-      color: #fde047;
+    .weather-strip.tone-hot .weather-sky-ico {
+      color: var(--accent);
+    }
+
+    .weather-strip.tone-rain .weather-sky-ico {
+      color: #2563eb;
     }
 
     .weather-cond {
       font-size: 12.5px;
       font-weight: 600;
-      color: rgba(255, 255, 255, 0.96);
+      color: var(--text);
       line-height: 1.3;
     }
 
     .weather-meta {
       font-size: 11px;
       font-weight: 500;
-      color: rgba(255, 255, 255, 0.80);
+      color: var(--muted);
       margin-top: 2px;
       line-height: 1.35;
       white-space: nowrap;
@@ -1125,9 +1128,9 @@
     .weather-foot {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
       padding-top: 7px;
-      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      border-top: 1px solid var(--border);
     }
 
     .weather-scale-row {
@@ -1139,7 +1142,7 @@
     .weather-scale-lbl {
       font-size: 10.5px;
       font-weight: 600;
-      color: rgba(255, 255, 255, 0.72);
+      color: var(--muted);
       font-variant-numeric: tabular-nums;
       flex-shrink: 0;
     }
@@ -1147,10 +1150,10 @@
     .weather-scale-track {
       position: relative;
       flex: 1;
-      height: 4px;
+      height: 3.5px;
       border-radius: 999px;
-      background: linear-gradient(90deg, #60a5fa 0%, #34d399 36%, #facc15 70%, #fb923c 100%);
-      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08);
+      background: linear-gradient(90deg, #60a5fa 0%, #2dd4bf 36%, #facc15 70%, #fb923c 100%);
+      opacity: 0.85;
     }
 
     .weather-scale-dot {
@@ -1160,15 +1163,15 @@
       height: 7.5px;
       border-radius: 50%;
       background: #ffffff;
-      border: 1.5px solid rgba(15, 23, 42, 0.22);
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.30);
+      border: 1.5px solid rgba(15, 23, 42, 0.32);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.18);
       transform: translate(-50%, -50%);
     }
 
     .weather-advice {
       font-size: 11px;
       font-weight: 500;
-      color: rgba(255, 255, 255, 0.86);
+      color: var(--muted);
       line-height: 1.3;
     }
 
@@ -2642,9 +2645,10 @@
     html[data-theme="dark"] .metric-box,
     html[data-theme="dark"] .truck-visual { background: #1c2128; }
     html[data-theme="dark"] .badge-collect { background: rgba(34, 197, 94, 0.14); color: #4ade80; }
-    html[data-theme="dark"] .weather-strip { background: linear-gradient(150deg, #13223b 0%, #1c3254 58%, #254168 100%); border-color: rgba(255, 255, 255, 0.12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), var(--shadow); }
-    html[data-theme="dark"] .weather-strip.tone-hot { background: linear-gradient(150deg, #182742 0%, #243b5e 58%, #344a66 100%); }
-    html[data-theme="dark"] .weather-strip.tone-rain { background: linear-gradient(150deg, #1b2430 0%, #273444 58%, #334357 100%); }
+    html[data-theme="dark"] .weather-strip { background: radial-gradient(circle at 92% 14%, rgba(45, 212, 191, 0.11) 0%, rgba(45, 212, 191, 0) 60%), var(--card); border-color: var(--border); box-shadow: var(--shadow); }
+    html[data-theme="dark"] .weather-strip.tone-hot { background: radial-gradient(circle at 92% 14%, rgba(251, 191, 36, 0.11) 0%, rgba(251, 191, 36, 0) 60%), var(--card); }
+    html[data-theme="dark"] .weather-strip.tone-rain { background: radial-gradient(circle at 92% 14%, rgba(96, 165, 250, 0.11) 0%, rgba(96, 165, 250, 0) 60%), var(--card); }
+    html[data-theme="dark"] .weather-strip.tone-rain .weather-sky-ico { color: #93c5fd; }
     html[data-theme="dark"] .holiday-banner.midautumn .holiday-ico-box { background: rgba(129, 140, 248, 0.16); color: #a5b4fc; border-color: rgba(165, 180, 252, 0.22); }
     html[data-theme="dark"] .fx-xmas-a { color: rgba(203, 213, 225, 0.62); }
     html[data-theme="dark"] .fx-xmas-b { color: rgba(94, 234, 212, 0.52); }
@@ -5423,7 +5427,7 @@
 
   function renderWeatherBanner() {
     const w = WEATHER_PRESETS[state.weatherIdx], cObj = CITIES[state.currentCity];
-    const dotColor = w.isLive ? "#5eead4" : "#fde047";
+    const dotColor = w.isLive ? "var(--primary)" : "var(--accent)";
     const wIconKey = w.iconKey || "sun";
     const shortCond = String(w.condition || "").replace(/[（(][^）)]*[）)]/g, "").replace(/^即時/, "").trim() || w.condition;
     const tempPct = Math.max(4, Math.min(96, Math.round(((Number(w.outdoorTemp) - 10) / 28) * 100)));
