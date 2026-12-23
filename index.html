@@ -5412,17 +5412,99 @@
     }));
   }
 
-  async function fetchRealWeather() {
+  const WEATHER_COOLDOWN_MS = 1500;
+  const WEATHER_RETRY_MS = 30000;
+  const WEATHER_REFRESH_MS = 15 * 60 * 1000;
+  let weatherLastReqAt = 0;
+  let weatherLastSuccessAt = 0;
+  let weatherCooldownTimer = null;
+  let weatherRetryTimer = null;
+  let weatherReqSeq = 0;
+
+  function getWeatherDistrictLabel() {
+    const cObj = CITIES[state.currentCity];
+    const cityName = cObj?.name || "";
+    const cityShort = cityName.replace(/[市縣]$/, "");
+    const rawName = String(state.userPos?.name || "").trim();
+    const isMunicipality = cityName.endsWith("市");
+    const normalizeDistrict = s => {
+      let d = String(s || "").trim();
+      if (!d) return "";
+      if (cityName && d.startsWith(cityName)) d = d.slice(cityName.length);
+      else if (cityShort && d.startsWith(cityShort)) d = d.slice(cityShort.length);
+      d = d.trim();
+      if (!d) return "";
+      if (/[區鎮鄉市]$/.test(d)) return d;
+      if (isMunicipality && d.length <= 3) return `${d}區`;
+      return d;
+    };
+
+    if (rawName && !state.userPos?.isGPS) {
+      const parsed = normalizeDistrict(rawName.split("・")[0]);
+      if (parsed) return parsed;
+    }
+    if (state.userPos && isValidCoordinate(state.userPos.lat, state.userPos.lng)) {
+      let best = null, minD = Infinity;
+      AREA_DIRECTORY.forEach(a => {
+        if (a.city !== state.currentCity) return;
+        const dist = calcGeoMeters(state.userPos.lat, state.userPos.lng, a.lat, a.lng);
+        if (dist < minD) { minD = dist; best = a; }
+      });
+      if (best && best.label) {
+        const parsed = normalizeDistrict(best.label.split("・")[0]);
+        if (parsed) return parsed;
+      }
+    }
+    return cityName || "目前位置";
+  }
+
+  function fetchRealWeather(options = {}) {
+    if (weatherRetryTimer) {
+      clearTimeout(weatherRetryTimer);
+      weatherRetryTimer = null;
+    }
+    const wait = options.immediate ? 0 : Math.max(0, WEATHER_COOLDOWN_MS - (Date.now() - weatherLastReqAt));
+    if (wait > 0) {
+      if (weatherCooldownTimer) clearTimeout(weatherCooldownTimer);
+      weatherCooldownTimer = setTimeout(() => {
+        weatherCooldownTimer = null;
+        fetchRealWeatherNow();
+      }, wait);
+      return;
+    }
+    if (weatherCooldownTimer) {
+      clearTimeout(weatherCooldownTimer);
+      weatherCooldownTimer = null;
+    }
+    fetchRealWeatherNow();
+  }
+
+  function scheduleWeatherRetry() {
+    if (weatherRetryTimer) return;
+    weatherRetryTimer = setTimeout(() => {
+      weatherRetryTimer = null;
+      fetchRealWeatherNow();
+    }, WEATHER_RETRY_MS);
+  }
+
+  async function fetchRealWeatherNow() {
+    const seq = ++weatherReqSeq;
+    weatherLastReqAt = Date.now();
     try {
       const url = `https://api.open-meteo.com/v1/forecast?latitude=${state.userPos.lat}&longitude=${state.userPos.lng}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&forecast_days=2&timezone=Asia%2FTaipei`;
       const res = await fetch(url);
-      if (!res.ok) return;
+      if (seq !== weatherReqSeq) return;
+      if (!res.ok) {
+        scheduleWeatherRetry();
+        return;
+      }
       const data = await res.json();
+      if (seq !== weatherReqSeq) return;
       const cur = data.current;
       if (!cur) return;
       const temp = Math.round(cur.temperature_2m), humidity = Math.round(cur.relative_humidity_2m);
       const isRain = cur.weather_code >= 51, isCloudy = !isRain && cur.weather_code >= 2, isHot = !isRain && !isCloudy && temp >= 31;
-      const cityName = CITIES[state.currentCity].name;
+      const locLabel = getWeatherDistrictLabel();
       const highTemp = Array.isArray(data.daily?.temperature_2m_max) ? Math.round(data.daily.temperature_2m_max[0]) : temp + 2;
       const lowTemp = Array.isArray(data.daily?.temperature_2m_min) ? Math.round(data.daily.temperature_2m_min[0]) : temp - 4;
 
@@ -5449,13 +5531,16 @@
         condition: isRain ? "降雨" : (isCloudy ? "多雲" : (isHot ? "晴朗高溫" : "晴時多雲")),
         outdoorTemp: temp, highTemp, lowTemp, humidity, rainProb: isRain ? 80 : 15,
         wind: `風速 ${Math.round(cur.wind_speed_10m)} km/h`,
-        advice: isRain ? `偵測到${cityName}降雨，自動微調行車節奏` : (isHot ? `偵測到${cityName}高溫，加強車斗蓄熱監測` : `已即時同步${cityName}室外氣溫與濕度`),
+        advice: isRain ? `偵測到${locLabel}降雨，自動微調行車節奏` : (isHot ? `偵測到${locLabel}高溫，加強車斗蓄熱監測` : `已即時同步${locLabel}室外氣溫與濕度`),
         hourly,
         isLive: true
       };
+      weatherLastSuccessAt = Date.now();
       state.weatherIdx = 0;
       renderAll({ force: true });
-    } catch (e) {}
+    } catch (e) {
+      if (seq === weatherReqSeq) scheduleWeatherRetry();
+    }
   }
 
   function dispatchReplacementVehicle(problemBus, reason) {
@@ -5493,7 +5578,8 @@
   }
 
   function renderWeatherBanner() {
-    const w = WEATHER_PRESETS[state.weatherIdx], cObj = CITIES[state.currentCity];
+    const w = WEATHER_PRESETS[state.weatherIdx];
+    const locLabel = getWeatherDistrictLabel();
     const wIconKey = w.iconKey || "sun";
     const shortCond = String(w.condition || "").replace(/[（(][^）)]*[）)]/g, "").replace(/^即時/, "").trim() || w.condition;
     const highTemp = typeof w.highTemp === "number" ? w.highTemp : Math.round(Number(w.outdoorTemp) + 2);
@@ -5520,7 +5606,7 @@
       <div class="weather-top">
         <div class="weather-left">
           <div class="weather-loc">
-            <span>${cObj.name}</span>
+            <span>${locLabel}</span>
             <svg class="weather-loc-arrow" viewBox="0 0 24 24" aria-hidden="true"><polygon points="3 11 21 3 13 21 11 13 3 11"/></svg>
           </div>
           <div class="weather-temp">${w.outdoorTemp}°</div>
@@ -5539,7 +5625,7 @@
       </div>
     `;
     setHtmlIfChanged("weatherBanner", weatherHtml);
-    setHtmlIfChanged("mapWeatherPill", `${renderWeatherSlotIcon(wIconKey, "ico-xs")}<span>${cObj.name} ${w.outdoorTemp}°</span>`);
+    setHtmlIfChanged("mapWeatherPill", `${renderWeatherSlotIcon(wIconKey, "ico-xs")}<span>${locLabel} ${w.outdoorTemp}°</span>`);
   }
 
   function getShortUserPosLabel() {
@@ -6847,6 +6933,7 @@
       state.userPos = { name: exactArea.label, lat: exactArea.lat, lng: exactArea.lng, isGPS: false };
       state.areaSearchSummary = `<div style="background:var(--primary-light); color:var(--primary-dark); border:1px solid rgba(15,118,110,0.16); padding:6px 10px; border-radius:var(--radius-tag); font-weight:600; display:flex; align-items:center; justify-content:space-between; gap:8px;"><span class="ico-inline">${ico("pin", "ico-xs")}<span>${exactArea.label}</span></span><button class="btn-toast-close" style="color:var(--primary-dark);" onclick="clearAreaSearch()" aria-label="清除搜尋">×</button></div>`;
       if (state.currentCity !== exactArea.city) switchCity(exactArea.city, { preserveUserPos: true });
+      else fetchRealWeather();
       setFilter("nearest", true);
       renderAll({ force: true });
       return;
@@ -6871,6 +6958,7 @@
       state.userPos = { name: fuzzyArea.label, lat: fuzzyArea.lat, lng: fuzzyArea.lng, isGPS: false };
       state.areaSearchSummary = `<div style="background:var(--primary-light); color:var(--primary-dark); border:1px solid rgba(15,118,110,0.16); padding:6px 10px; border-radius:var(--radius-tag); font-weight:600; display:flex; align-items:center; justify-content:space-between; gap:8px;"><span class="ico-inline">${ico("pin", "ico-xs")}<span>${fuzzyArea.label}</span></span><button class="btn-toast-close" style="color:var(--primary-dark);" onclick="clearAreaSearch()" aria-label="清除搜尋">×</button></div>`;
       if (state.currentCity !== fuzzyArea.city) switchCity(fuzzyArea.city, { preserveUserPos: true });
+      else fetchRealWeather();
       setFilter("nearest", true);
       renderAll({ force: true });
       return;
@@ -7488,7 +7576,13 @@
   syncSearchClearButton();
   syncHeaderOnScroll();
   updateFilterThumb();
-  fetchRealWeather();
+  fetchRealWeather({ immediate: true });
+  setInterval(() => fetchRealWeather({ immediate: true }), WEATHER_REFRESH_MS);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && Date.now() - weatherLastSuccessAt >= WEATHER_REFRESH_MS) {
+      fetchRealWeather({ immediate: true });
+    }
+  });
   scheduleCityRoadSnapping("kaohsiung");
   renderAll({ force: true });
 </script>
