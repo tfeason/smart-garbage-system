@@ -5257,52 +5257,23 @@
   }
 
   function bookVehicleWithLoading(busId) {
-    if (state.loadingBusId) return;
     const bus = ROUTES.find(r => r.id === busId);
     if (bus && !isBusScheduledToday(bus)) {
-      showActionToast(`${busId} 今日定休，無法預約`, { durationMs: 2600 });
+      showActionToast(`${busId} 今日定休，無法預約`, { durationMs: 2200 });
       return;
     }
-    if (state.bookedBusId === busId) {
-      const prevBooked = busId;
-      state.bookedBusId = null;
-      renderAll({ force: true });
-      showActionToast(`已取消預約 ${prevBooked}`, {
-        undoLabel: "重新預約",
-        onUndo: () => {
-          state.bookedBusId = prevBooked;
-          state.selectedBusId = prevBooked;
-          renderAll({ force: true });
-          showActionToast(`已恢復預約 ${prevBooked}`, {
-            undoLabel: "取消預約",
-            onUndo: () => bookVehicleWithLoading(prevBooked)
-          });
-        }
-      });
-      return;
-    }
-    const prevBooked = state.bookedBusId;
-    state.loadingBusId = busId;
-    state.selectedBusId = busId;
-    renderAll({ force: true });
-    if (bookingTimeoutId) clearTimeout(bookingTimeoutId);
-    bookingTimeoutId = setTimeout(() => {
+    if (bookingTimeoutId) {
+      clearTimeout(bookingTimeoutId);
       bookingTimeoutId = null;
-      state.loadingBusId = null;
+    }
+    state.loadingBusId = null;
+    if (state.bookedBusId === busId) {
+      state.bookedBusId = null;
+    } else {
       state.bookedBusId = busId;
-      renderAll({ force: true });
-      showActionToast(`已預約 ${busId}`, {
-        undoLabel: "取消預約",
-        onUndo: () => {
-          state.bookedBusId = prevBooked && prevBooked !== busId ? prevBooked : null;
-          renderAll({ force: true });
-          showActionToast(
-            state.bookedBusId ? `已恢復預約 ${state.bookedBusId}` : `已取消預約 ${busId}`,
-            { durationMs: 2400 }
-          );
-        }
-      });
-    }, 900);
+      state.selectedBusId = busId;
+    }
+    renderAll({ force: true });
   }
 
   function calcBearingDeg(lat1, lng1, lat2, lng2) {
