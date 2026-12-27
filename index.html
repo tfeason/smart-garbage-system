@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#f5f5f7" id="metaThemeColor" />
-  <title>智慧垃圾清理系統 - 第三組互動原型 v17.0</title>
+  <title>智慧垃圾清理系統 - 第三組互動原型 v17.1</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='9' width='13.5' height='10.5' rx='1.8'/%3E%3Cpath d='M18 12.5h4.5L26 16.5v3h-8v-7Z'/%3E%3Ccircle cx='9.5' cy='22' r='2.2'/%3E%3Ccircle cx='21.5' cy='22' r='2.2'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -1325,6 +1325,11 @@
       margin-bottom: 10px;
       user-select: none;
       touch-action: pan-y;
+      cursor: grab;
+    }
+
+    .segmented-control.dragging {
+      cursor: grabbing;
     }
 
     .segmented-thumb {
@@ -1339,6 +1344,10 @@
       transition: transform 0.34s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.16s ease;
       pointer-events: none;
       z-index: 0;
+    }
+
+    .segmented-thumb.dragging {
+      transition: none !important;
     }
 
     .filter-chip {
@@ -2225,12 +2234,15 @@
       border-radius: var(--radius-card);
       box-shadow: var(--shadow-sheet);
       padding: 0 12px 12px;
+      touch-action: none;
+      user-select: none;
       transition: transform 0.36s cubic-bezier(0.2, 0.9, 0.25, 1);
       will-change: transform;
     }
 
     .map-sheet.dragging {
       transition: none;
+      cursor: grabbing;
     }
 
     .map-sheet-handle {
@@ -2574,7 +2586,7 @@
       justify-content: space-between;
       cursor: pointer;
       flex-shrink: 0;
-      touch-action: pan-y;
+      touch-action: none;
       user-select: none;
     }
 
@@ -2590,6 +2602,10 @@
       transition: transform 0.34s cubic-bezier(0.2, 0.9, 0.25, 1), background-color 0.24s ease;
       pointer-events: none;
       z-index: 0;
+    }
+
+    .theme-pill-thumb.dragging {
+      transition: none !important;
     }
 
     .theme-pill-switch.is-dark .theme-pill-thumb {
@@ -2948,6 +2964,7 @@
         width: 350px;
         max-height: calc(100% - 66px);
         overflow-y: auto;
+        touch-action: auto;
         padding: 12px 13px 13px;
         transform: none !important;
       }
@@ -3086,7 +3103,7 @@
     <button class="btn-demo btn-demo-reset" id="btnResetDemo" onclick="resetDemoState()"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 5 20 10 15 10"/><path d="M19.5 10A8 8 0 1 0 19 16"/></svg><span>一鍵重置演示狀態</span></button>
     <div class="demo-sys-info" id="topbarSub">
       <span>智慧垃圾清理系統</span>
-      <span>v17.0｜OSRM慢速節流＋內建備援・輪值排班</span>
+      <span>v17.1｜OSRM慢速節流＋內建備援・輪值排班</span>
     </div>
   </div>
 
@@ -4834,35 +4851,89 @@
 
     let startX = 0;
     let startY = 0;
-    let lastDx = 0;
-    let lastDy = 0;
+    let baseIdx = 0;
+    let segWidth = 0;
+    let lastXPx = 0;
     let tracking = false;
+    let dragging = false;
+    let activePointerId = null;
     let suppressClickUntil = 0;
 
+    const getThumb = () => document.getElementById("filterSegThumb");
+    const previewChips = idx => {
+      row.querySelectorAll(".filter-chip").forEach((b, i) => {
+        b.classList.toggle("active", i === idx);
+      });
+    };
+
     row.addEventListener("pointerdown", e => {
-      tracking = true;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      const rect = row.getBoundingClientRect();
+      segWidth = Math.max(1, (rect.width - 5) / FILTER_ORDER.length);
+      baseIdx = Math.max(0, FILTER_ORDER.indexOf(state.filterMode));
+      lastXPx = baseIdx * segWidth;
       startX = e.clientX || 0;
       startY = e.clientY || 0;
-      lastDx = 0;
-      lastDy = 0;
+      tracking = true;
+      dragging = false;
+      activePointerId = e.pointerId;
     });
 
     row.addEventListener("pointermove", e => {
       if (!tracking) return;
-      lastDx = (e.clientX || 0) - startX;
-      lastDy = (e.clientY || 0) - startY;
+      const dx = (e.clientX || 0) - startX;
+      const dy = (e.clientY || 0) - startY;
+      if (!dragging) {
+        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
+          tracking = false;
+          return;
+        }
+        if (Math.abs(dx) < 6) return;
+        dragging = true;
+        row.classList.add("dragging");
+        const thumb = getThumb();
+        if (thumb) thumb.classList.add("dragging");
+        if (typeof row.setPointerCapture === "function" && activePointerId !== null) {
+          try { row.setPointerCapture(activePointerId); } catch (_) {}
+        }
+      }
+      const maxX = segWidth * (FILTER_ORDER.length - 1);
+      lastXPx = Math.max(0, Math.min(maxX, baseIdx * segWidth + dx));
+      const thumb = getThumb();
+      if (thumb) {
+        thumb.style.opacity = "1";
+        thumb.style.transform = `translateX(${lastXPx.toFixed(1)}px)`;
+      }
+      const previewIdx = Math.max(0, Math.min(FILTER_ORDER.length - 1, Math.round(lastXPx / segWidth)));
+      previewChips(previewIdx);
     });
 
-    const endSwipe = () => {
+    const endSwipe = canceled => {
       if (!tracking) return;
+      const wasDragging = dragging;
       tracking = false;
-      if (stepSegmentedFilterByDelta(lastDx, lastDy)) {
-        suppressClickUntil = Date.now() + 320;
+      dragging = false;
+      activePointerId = null;
+      row.classList.remove("dragging");
+      const thumb = getThumb();
+      if (thumb) thumb.classList.remove("dragging");
+      if (!wasDragging) return;
+      suppressClickUntil = Date.now() + 320;
+      if (canceled) {
+        updateFilterThumb();
+        return;
+      }
+      const targetIdx = Math.max(0, Math.min(FILTER_ORDER.length - 1, Math.round(lastXPx / segWidth)));
+      const targetMode = FILTER_ORDER[targetIdx];
+      if (targetMode !== state.filterMode || state.routeSearchIds || state.searchNotFoundQuery) {
+        setFilter(targetMode);
+      } else {
+        updateFilterThumb();
       }
     };
 
-    row.addEventListener("pointerup", endSwipe);
-    row.addEventListener("pointercancel", () => { tracking = false; });
+    row.addEventListener("pointerup", () => endSwipe(false));
+    row.addEventListener("pointercancel", () => endSwipe(true));
     row.addEventListener("click", e => {
       if (Date.now() < suppressClickUntil) {
         e.stopPropagation();
@@ -5304,24 +5375,59 @@
     const el = document.getElementById("btnThemeToggle");
     if (!el || el.__swipeBound) return;
     el.__swipeBound = true;
+    const thumb = el.querySelector(".theme-pill-thumb");
+    const MAX_TRAVEL = 26;
     let startX = 0;
+    let baseX = 0;
+    let lastX = 0;
+    let startDark = false;
     let active = false;
+    let dragged = false;
+
     el.addEventListener("pointerdown", e => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
       active = true;
+      dragged = false;
       startX = e.clientX || 0;
-    }, { passive: true });
+      startDark = getResolvedTheme() === "dark";
+      baseX = startDark ? MAX_TRAVEL : 0;
+      lastX = baseX;
+    });
+
     el.addEventListener("pointermove", e => {
       if (!active) return;
       const dx = (e.clientX || 0) - startX;
-      if (Math.abs(dx) >= 12) {
-        active = false;
-        themePillSwipedAt = Date.now();
-        setThemePreference(dx > 0 ? "dark" : "light");
+      if (!dragged) {
+        if (Math.abs(dx) < 5) return;
+        dragged = true;
+        if (thumb) thumb.classList.add("dragging");
+        if (typeof el.setPointerCapture === "function" && e.pointerId !== undefined) {
+          try { el.setPointerCapture(e.pointerId); } catch (_) {}
+        }
       }
-    }, { passive: true });
-    ["pointerup", "pointercancel"].forEach(ev => {
-      el.addEventListener(ev, () => { active = false; }, { passive: true });
+      lastX = Math.max(0, Math.min(MAX_TRAVEL, baseX + dx));
+      if (thumb) thumb.style.transform = `translateX(${lastX.toFixed(1)}px)`;
     });
+
+    const finish = canceled => {
+      if (!active) return;
+      const wasDragged = dragged;
+      active = false;
+      dragged = false;
+      if (thumb) {
+        thumb.classList.remove("dragging");
+        thumb.style.transform = "";
+      }
+      if (!wasDragged || canceled) return;
+      themePillSwipedAt = Date.now();
+      const wantDark = lastX >= MAX_TRAVEL / 2;
+      if (wantDark !== startDark) {
+        setThemePreference(wantDark ? "dark" : "light");
+      }
+    };
+
+    el.addEventListener("pointerup", () => finish(false));
+    el.addEventListener("pointercancel", () => finish(true));
   }
 
   if (darkSchemeMq) {
@@ -6445,55 +6551,94 @@
   function initMapSheetDrag() {
     const sheet = document.getElementById("mapSheet");
     const handle = document.getElementById("mapSheetHandle");
-    if (!sheet || !handle || handle.__dragBound) return;
-    handle.__dragBound = true;
+    if (!sheet || !handle || sheet.__dragBound) return;
+    sheet.__dragBound = true;
 
     // 避免在浮動卡片上的點擊或拖曳滲透到 Leaflet 地圖
     ["pointerdown", "mousedown", "touchstart", "wheel"].forEach(ev => {
       sheet.addEventListener(ev, e => e.stopPropagation(), { passive: true });
     });
 
+    let startX = 0;
     let startY = 0;
     let lastDy = 0;
+    let tracking = false;
     let dragging = false;
+    let startedOnHandle = false;
+    let activePointerId = null;
+    let suppressClickUntil = 0;
 
-    handle.addEventListener("pointerdown", e => {
-      dragging = true;
+    sheet.addEventListener("pointerdown", e => {
+      // 寬版（>= 768px）維持固定左側側邊卡，不啟用垂直拖曳
+      if (window.innerWidth >= 768) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      const target = e.target;
+      startedOnHandle = Boolean(target && target.closest("#mapSheetHandle"));
+      // 卡片內部按鈕與連結維持即時點擊，不攔截
+      if (!startedOnHandle && target && target.closest("button, a, input, select")) return;
+      tracking = true;
+      dragging = false;
+      startX = e.clientX || 0;
       startY = e.clientY || 0;
       lastDy = 0;
-      sheet.classList.add("dragging");
-      if (typeof handle.setPointerCapture === "function" && e.pointerId !== undefined) {
-        try { handle.setPointerCapture(e.pointerId); } catch (_) {}
-      }
+      activePointerId = e.pointerId;
     });
 
-    handle.addEventListener("pointermove", e => {
-      if (!dragging) return;
+    sheet.addEventListener("pointermove", e => {
+      if (!tracking) return;
+      const dx = (e.clientX || 0) - startX;
       const dy = (e.clientY || 0) - startY;
+      if (!dragging) {
+        if (!startedOnHandle && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+          tracking = false;
+          return;
+        }
+        if (Math.abs(dy) < 6) return;
+        dragging = true;
+        sheet.classList.add("dragging");
+        if (typeof sheet.setPointerCapture === "function" && activePointerId !== null) {
+          try { sheet.setPointerCapture(activePointerId); } catch (_) {}
+        }
+      }
       lastDy = dy;
       const sign = dy < 0 ? -1 : 1;
       const sameDir = (state.mapSheetExpanded && dy < 0) || (!state.mapSheetExpanded && dy > 0);
-      const maxPull = sameDir ? 26 : 54;
-      const damped = sign * (1 - Math.exp(-Math.abs(dy) / 88)) * maxPull;
+      const maxPull = sameDir ? 26 : 64;
+      const damped = sign * (1 - Math.exp(-Math.abs(dy) / 92)) * maxPull;
       sheet.style.transform = `translateY(${damped.toFixed(1)}px)`;
     });
 
-    const finishDrag = () => {
-      if (!dragging) return;
+    const finishDrag = canceled => {
+      if (!tracking) return;
+      const wasDragging = dragging;
+      const wasHandle = startedOnHandle;
+      tracking = false;
       dragging = false;
+      startedOnHandle = false;
+      activePointerId = null;
       sheet.classList.remove("dragging");
       sheet.style.transform = "";
-      if (Math.abs(lastDy) < 8) {
-        toggleMapSheet();
-      } else if (lastDy <= -24) {
+      if (canceled) return;
+      if (!wasDragging) {
+        if (wasHandle && Math.abs(lastDy) < 8) toggleMapSheet();
+        return;
+      }
+      suppressClickUntil = Date.now() + 320;
+      if (lastDy <= -24) {
         setMapSheetExpanded(true);
       } else if (lastDy >= 24) {
         setMapSheetExpanded(false);
       }
     };
 
-    handle.addEventListener("pointerup", finishDrag);
-    handle.addEventListener("pointercancel", finishDrag);
+    sheet.addEventListener("pointerup", () => finishDrag(false));
+    sheet.addEventListener("pointercancel", () => finishDrag(true));
+    sheet.addEventListener("click", e => {
+      if (Date.now() < suppressClickUntil) {
+        e.stopPropagation();
+        e.preventDefault();
+      }
+    }, true);
   }
 
   function scrollActiveMapPillIntoView() {
@@ -7881,6 +8026,100 @@
     }, { passive: true });
   }
 
+  function initPageSwipe() {
+    const host = document.getElementById("mainContent") || document.querySelector(".content");
+    if (!host || host.__pageSwipeBound) return;
+    host.__pageSwipeBound = true;
+
+    const EXCLUDE_SEL = "input, textarea, select, .segmented-control, .theme-pill-switch, #mapSheet, #realMap, #mapBusPills, #detailBusPills, #quickAreaTags, #regionRow, .action-toast, .demo-drawer";
+    let startX = 0;
+    let startY = 0;
+    let startTime = 0;
+    let lastDx = 0;
+    let tracking = false;
+    let lockedAxis = null;
+    let activePage = null;
+    let suppressClickUntil = 0;
+
+    const resetPreview = () => {
+      if (activePage) {
+        activePage.style.transition = "";
+        activePage.style.transform = "";
+        activePage = null;
+      }
+    };
+
+    host.addEventListener("pointerdown", e => {
+      // 僅在「班次搜尋」與「車輛詳情」啟用左右滑切頁，即時地圖頁維持底部導覽列切換
+      if (state.tab !== "home" && state.tab !== "detail") return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      if (e.target && e.target.closest(EXCLUDE_SEL)) return;
+      tracking = true;
+      lockedAxis = null;
+      startX = e.clientX || 0;
+      startY = e.clientY || 0;
+      startTime = Date.now();
+      lastDx = 0;
+      activePage = document.getElementById(`page-${state.tab}`);
+    });
+
+    host.addEventListener("pointermove", e => {
+      if (!tracking) return;
+      const dx = (e.clientX || 0) - startX;
+      const dy = (e.clientY || 0) - startY;
+      if (!lockedAxis) {
+        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+        if (Math.abs(dx) > Math.abs(dy) * 1.35) {
+          lockedAxis = "x";
+        } else {
+          lockedAxis = "y";
+          tracking = false;
+          resetPreview();
+          return;
+        }
+      }
+      lastDx = dx;
+      if (activePage) {
+        const curIdx = TAB_ORDER.indexOf(state.tab);
+        const step = dx < 0 ? 1 : -1;
+        const canMove = curIdx + step >= 0 && curIdx + step < TAB_ORDER.length;
+        const maxPull = canMove ? 28 : 10;
+        const sign = dx < 0 ? -1 : 1;
+        const damped = sign * (1 - Math.exp(-Math.abs(dx) / 96)) * maxPull;
+        activePage.style.transition = "none";
+        activePage.style.transform = `translateX(${damped.toFixed(1)}px)`;
+      }
+    });
+
+    const finishSwipe = canceled => {
+      if (!tracking) return;
+      const wasX = lockedAxis === "x";
+      const dx = lastDx;
+      const dt = Date.now() - startTime;
+      tracking = false;
+      lockedAxis = null;
+      resetPreview();
+      if (!wasX || canceled) return;
+      if (Math.abs(dx) >= 16) suppressClickUntil = Date.now() + 300;
+      const passed = Math.abs(dx) >= 56 || (Math.abs(dx) >= 36 && dt < 260);
+      if (!passed) return;
+      const curIdx = TAB_ORDER.indexOf(state.tab);
+      const nextIdx = curIdx + (dx < 0 ? 1 : -1);
+      if (nextIdx >= 0 && nextIdx < TAB_ORDER.length && nextIdx !== curIdx) {
+        switchTab(TAB_ORDER[nextIdx]);
+      }
+    };
+
+    host.addEventListener("pointerup", () => finishSwipe(false));
+    host.addEventListener("pointercancel", () => finishSwipe(true));
+    host.addEventListener("click", e => {
+      if (Date.now() < suppressClickUntil) {
+        e.stopPropagation();
+        e.preventDefault();
+      }
+    }, true);
+  }
+
   const mainContentEl = document.getElementById("mainContent") || document.querySelector(".content");
   if (mainContentEl) {
     mainContentEl.addEventListener("scroll", syncHeaderOnScroll, { passive: true });
@@ -7894,6 +8133,7 @@
   initSegmentedSwipe();
   initEdgeFades();
   initThemePillSwipe();
+  initPageSwipe();
   syncThemeColorMeta();
   const simDayBtn = document.getElementById("btnSimDay");
   if (simDayBtn) simDayBtn.innerHTML = `${ico("calendar", "ico-sm")}<span>模擬星期：週${DAY_NAMES[state.simDayOfWeek]}（點此切換）</span>`;
