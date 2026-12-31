@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#f5f5f7" id="metaThemeColor" />
-  <title>智慧垃圾清理系統 - 第三組互動原型 v18.5</title>
+  <title>智慧垃圾清理系統 - 第三組互動原型 v18.6</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='9' width='13.5' height='10.5' rx='1.8'/%3E%3Cpath d='M18 12.5h4.5L26 16.5v3h-8v-7Z'/%3E%3Ccircle cx='9.5' cy='22' r='2.2'/%3E%3Ccircle cx='21.5' cy='22' r='2.2'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -767,21 +767,21 @@
     }
 
     @keyframes pageSlideFromRight {
-      from { opacity: 0.4; transform: translateX(24px); }
-      to { opacity: 1; transform: translateX(0); }
+      from { opacity: 0.62; transform: translate3d(34px, 0, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
     }
 
     @keyframes pageSlideFromLeft {
-      from { opacity: 0.4; transform: translateX(-24px); }
-      to { opacity: 1; transform: translateX(0); }
+      from { opacity: 0.62; transform: translate3d(-34px, 0, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
     }
 
     .page.active.slide-next {
-      animation: pageSlideFromRight 0.36s cubic-bezier(0.2, 0.9, 0.25, 1);
+      animation: pageSlideFromRight 0.34s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .page.active.slide-prev {
-      animation: pageSlideFromLeft 0.36s cubic-bezier(0.2, 0.9, 0.25, 1);
+      animation: pageSlideFromLeft 0.34s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     /* 列表切換交錯微淡入（240ms・stagger 25ms） */
@@ -1156,17 +1156,22 @@
     }
 
     .weather-foot {
-      overflow: hidden;
-      max-height: 0;
+      display: grid;
+      grid-template-rows: 0fr;
       opacity: 0;
       margin-top: 0;
       padding-top: 0;
       border-top: 1px solid transparent;
-      transition: max-height 0.36s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.26s ease, margin-top 0.28s ease, padding-top 0.28s ease, border-color 0.28s ease;
+      transition: grid-template-rows 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, margin-top 0.34s cubic-bezier(0.22, 1, 0.36, 1), padding-top 0.34s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease;
+    }
+
+    .weather-foot > .weather-hourly-grid {
+      overflow: hidden;
+      min-height: 0;
     }
 
     .weather-strip.expanded .weather-foot {
-      max-height: 92px;
+      grid-template-rows: 1fr;
       opacity: 1;
       margin-top: 8px;
       padding-top: 9px;
@@ -2267,25 +2272,35 @@
       color: var(--muted);
       display: inline-flex;
       align-items: center;
-      transition: transform 0.32s cubic-bezier(0.2, 0.9, 0.25, 1);
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .map-sheet.expanded .map-sheet-chevron {
       transform: rotate(180deg);
     }
 
-    .map-sheet-extra {
-      overflow: hidden;
-      max-height: 0;
-      opacity: 0;
-      transition: max-height 0.36s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.28s ease, margin-top 0.28s ease;
-      margin-top: 0;
+    .map-sheet.dragging .map-sheet-chevron {
+      transition: none !important;
+      transform: rotate(calc(var(--sheet-p, 0) * 180deg));
     }
 
-    .map-sheet.expanded .map-sheet-extra {
-      max-height: 260px;
+    .map-sheet-extra {
+      overflow: hidden;
+      height: var(--sheet-h, 0px);
+      opacity: var(--sheet-p, 0);
+      margin-top: calc(var(--sheet-p, 0) * 8px);
+      transition: height 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, margin-top 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: height, opacity;
+    }
+
+    .map-sheet.expanded:not(.dragging):not(.animating) .map-sheet-extra {
+      height: auto;
       opacity: 1;
       margin-top: 8px;
+    }
+
+    .map-sheet.dragging .map-sheet-extra {
+      transition: none !important;
     }
 
     .ext-maps {
@@ -2964,6 +2979,7 @@
       }
 
       .map-sheet-extra {
+        height: auto !important;
         max-height: none !important;
         opacity: 1 !important;
         margin-top: 10px !important;
@@ -3506,7 +3522,7 @@
       }
 
       .weather-strip .weather-foot {
-        max-height: 102px;
+        grid-template-rows: 1fr;
         opacity: 1;
         margin-top: 12px;
         padding-top: 11px;
@@ -3726,7 +3742,7 @@
     <button class="btn-demo btn-demo-reset" id="btnResetDemo" onclick="resetDemoState()"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 5 20 10 15 10"/><path d="M19.5 10A8 8 0 1 0 19 16"/></svg><span>一鍵重置演示狀態</span></button>
     <div class="demo-sys-info" id="topbarSub">
       <span>智慧垃圾清理系統</span>
-      <span>v18.5｜OSRM慢速節流＋內建備援・輪值排班</span>
+      <span>v18.6｜OSRM慢速節流＋內建備援・輪值排班</span>
     </div>
   </div>
 
@@ -7193,13 +7209,53 @@
     return h > 0 ? Math.max(40, Math.min(120, Math.round(h / 2))) : 72;
   }
 
+  let mapSheetAnimTimer = null;
+
+  function measureMapSheetExtraHeight() {
+    const extra = document.querySelector("#mapSheet .map-sheet-extra");
+    if (!extra) return 140;
+    return Math.max(extra.scrollHeight, 108);
+  }
+
   function setMapSheetExpanded(expanded, options = {}) {
     const next = Boolean(expanded);
     const changed = state.mapSheetExpanded !== next;
     state.mapSheetExpanded = next;
     const sheet = document.getElementById("mapSheet");
     const handle = document.getElementById("mapSheetHandle");
-    if (sheet) sheet.classList.toggle("expanded", state.mapSheetExpanded);
+    if (mapSheetAnimTimer) {
+      clearTimeout(mapSheetAnimTimer);
+      mapSheetAnimTimer = null;
+    }
+    if (sheet) {
+      if (options.instant || isMapSidebarMode()) {
+        sheet.classList.remove("animating", "dragging");
+        sheet.classList.toggle("expanded", next);
+        sheet.style.setProperty("--sheet-h", next ? "" : "0px");
+        sheet.style.setProperty("--sheet-p", next ? "1" : "0");
+      } else {
+        const extra = sheet.querySelector(".map-sheet-extra");
+        const fullH = measureMapSheetExtraHeight();
+        const startH = typeof options.fromHeight === "number"
+          ? options.fromHeight
+          : (extra ? extra.getBoundingClientRect().height : (next ? 0 : fullH));
+        const startP = typeof options.fromProgress === "number"
+          ? options.fromProgress
+          : (fullH > 0 ? Math.max(0, Math.min(1, startH / fullH)) : (next ? 0 : 1));
+        sheet.classList.add("animating");
+        sheet.style.setProperty("--sheet-h", `${startH.toFixed(1)}px`);
+        sheet.style.setProperty("--sheet-p", startP.toFixed(3));
+        void sheet.offsetHeight;
+        sheet.classList.toggle("expanded", next);
+        sheet.style.setProperty("--sheet-h", next ? `${fullH}px` : "0px");
+        sheet.style.setProperty("--sheet-p", next ? "1" : "0");
+        mapSheetAnimTimer = setTimeout(() => {
+          mapSheetAnimTimer = null;
+          sheet.classList.remove("animating");
+          if (state.mapSheetExpanded) sheet.style.removeProperty("--sheet-h");
+        }, 400);
+      }
+    }
     if (handle) handle.setAttribute("aria-expanded", state.mapSheetExpanded ? "true" : "false");
     if (changed && !options.skipPan && state.tab === "map" && state.mapReadyAfterTransition && leafletMap && ensureValidMapSelection()) {
       if (typeof leafletMap.panBy === "function") {
@@ -7226,12 +7282,39 @@
 
     let startX = 0;
     let startY = 0;
-    let lastDy = 0;
+    let baseH = 0;
+    let fullH = 140;
+    let curH = 0;
+    let curP = 0;
+    let lastY = 0;
+    let lastTime = 0;
+    let velocityY = 0;
     let tracking = false;
     let dragging = false;
     let startedOnHandle = false;
+    let wasExpanded = false;
     let activePointerId = null;
     let suppressClickUntil = 0;
+    let rafId = 0;
+    let pendingDy = 0;
+
+    const flushDragFrame = () => {
+      rafId = 0;
+      if (!dragging) return;
+      const rawH = baseH - pendingDy;
+      curH = Math.max(0, Math.min(fullH, rawH));
+      curP = fullH > 0 ? curH / fullH : 0;
+      sheet.style.setProperty("--sheet-h", `${curH.toFixed(1)}px`);
+      sheet.style.setProperty("--sheet-p", curP.toFixed(3));
+      // 超過展開或收合邊界時，僅給極輕微的橡皮筋阻尼感，平時底部穩貼下緣不浮空
+      let rubberY = 0;
+      if (rawH > fullH) {
+        rubberY = -(1 - Math.exp(-(rawH - fullH) / 72)) * 12;
+      } else if (rawH < 0) {
+        rubberY = (1 - Math.exp(-(-rawH) / 72)) * 12;
+      }
+      sheet.style.transform = Math.abs(rubberY) > 0.2 ? `translate3d(0, ${rubberY.toFixed(1)}px, 0)` : "";
+    };
 
     sheet.addEventListener("pointerdown", e => {
       // 寬版（>= 768px）維持固定左側側邊卡，不啟用垂直拖曳
@@ -7243,57 +7326,88 @@
       if (!startedOnHandle && target && target.closest("button, a, input, select")) return;
       tracking = true;
       dragging = false;
+      wasExpanded = state.mapSheetExpanded;
+      fullH = measureMapSheetExtraHeight();
+      const extra = sheet.querySelector(".map-sheet-extra");
+      baseH = extra ? extra.getBoundingClientRect().height : (wasExpanded ? fullH : 0);
+      curH = baseH;
+      curP = fullH > 0 ? Math.max(0, Math.min(1, curH / fullH)) : 0;
       startX = e.clientX || 0;
       startY = e.clientY || 0;
-      lastDy = 0;
+      lastY = startY;
+      lastTime = performance.now();
+      velocityY = 0;
+      pendingDy = 0;
       activePointerId = e.pointerId;
     });
 
     sheet.addEventListener("pointermove", e => {
       if (!tracking) return;
+      const y = e.clientY || 0;
       const dx = (e.clientX || 0) - startX;
-      const dy = (e.clientY || 0) - startY;
+      const dy = y - startY;
+      const now = performance.now();
+      const dt = now - lastTime;
+      if (dt > 4) {
+        const instV = (y - lastY) / dt;
+        velocityY = velocityY * 0.45 + instV * 0.55;
+        lastY = y;
+        lastTime = now;
+      }
       if (!dragging) {
         if (!startedOnHandle && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
           tracking = false;
           return;
         }
-        if (Math.abs(dy) < 6) return;
+        if (Math.abs(dy) < 5) return;
         dragging = true;
+        if (mapSheetAnimTimer) {
+          clearTimeout(mapSheetAnimTimer);
+          mapSheetAnimTimer = null;
+        }
+        sheet.classList.remove("animating");
         sheet.classList.add("dragging");
         if (typeof sheet.setPointerCapture === "function" && activePointerId !== null) {
           try { sheet.setPointerCapture(activePointerId); } catch (_) {}
         }
       }
-      lastDy = dy;
-      const sign = dy < 0 ? -1 : 1;
-      const sameDir = (state.mapSheetExpanded && dy < 0) || (!state.mapSheetExpanded && dy > 0);
-      const maxPull = sameDir ? 26 : 64;
-      const damped = sign * (1 - Math.exp(-Math.abs(dy) / 92)) * maxPull;
-      sheet.style.transform = `translateY(${damped.toFixed(1)}px)`;
+      pendingDy = dy;
+      if (!rafId) rafId = requestAnimationFrame(flushDragFrame);
     });
 
     const finishDrag = canceled => {
       if (!tracking) return;
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        flushDragFrame();
+      }
       const wasDragging = dragging;
       const wasHandle = startedOnHandle;
+      const vy = velocityY;
       tracking = false;
       dragging = false;
       startedOnHandle = false;
       activePointerId = null;
       sheet.classList.remove("dragging");
       sheet.style.transform = "";
-      if (canceled) return;
+      if (canceled) {
+        setMapSheetExpanded(wasExpanded, { fromHeight: curH, fromProgress: curP, skipPan: true });
+        return;
+      }
       if (!wasDragging) {
-        if (wasHandle && Math.abs(lastDy) < 8) toggleMapSheet();
+        if (wasHandle && Math.abs(pendingDy) < 8) toggleMapSheet();
         return;
       }
       suppressClickUntil = Date.now() + 320;
-      if (lastDy <= -24) {
-        setMapSheetExpanded(true);
-      } else if (lastDy >= 24) {
-        setMapSheetExpanded(false);
+      let nextExpanded = wasExpanded;
+      if (vy <= -0.32) {
+        nextExpanded = true;
+      } else if (vy >= 0.32) {
+        nextExpanded = false;
+      } else {
+        nextExpanded = curP >= (wasExpanded ? 0.62 : 0.35);
       }
+      setMapSheetExpanded(nextExpanded, { fromHeight: curH, fromProgress: curP });
     };
 
     sheet.addEventListener("pointerup", () => finishDrag(false));
@@ -8174,7 +8288,7 @@
     setTimeout(updateAllEdgeFades, 380);
 
     if (t === "map") {
-      setMapSheetExpanded(false, { skipPan: true });
+      setMapSheetExpanded(false, { skipPan: true, instant: true });
       ensureValidMapSelection();
       state.mapReadyAfterTransition = false;
       renderMapPage({ force: true });
@@ -8195,7 +8309,7 @@
           }
         }, 120);
         scrollActiveMapPillIntoView();
-      }, 500);
+      }, 260);
     } else {
       state.mapReadyAfterTransition = true;
       renderAll({ force: true });
@@ -8367,9 +8481,39 @@
     );
   }
 
+  let demoDrawerTimer = null;
   function toggleDemo() {
-    document.getElementById("demoDrawer").classList.toggle("open");
-    document.getElementById("btnDemoToggle").classList.toggle("active");
+    const drawer = document.getElementById("demoDrawer");
+    const btn = document.getElementById("btnDemoToggle");
+    if (!drawer) return;
+    if (demoDrawerTimer) {
+      clearTimeout(demoDrawerTimer);
+      demoDrawerTimer = null;
+    }
+    const willOpen = !drawer.classList.contains("open");
+    if (willOpen) {
+      drawer.classList.add("open");
+      const maxCap = Math.round(window.innerHeight * 0.58);
+      const targetH = Math.min(drawer.scrollHeight || maxCap, maxCap);
+      drawer.style.maxHeight = "0px";
+      void drawer.offsetHeight;
+      drawer.style.maxHeight = `${targetH}px`;
+      demoDrawerTimer = setTimeout(() => {
+        demoDrawerTimer = null;
+        if (drawer.classList.contains("open")) drawer.style.maxHeight = "";
+      }, 360);
+    } else {
+      const curH = drawer.getBoundingClientRect().height;
+      drawer.style.maxHeight = `${Math.round(curH)}px`;
+      void drawer.offsetHeight;
+      drawer.classList.remove("open");
+      drawer.style.maxHeight = "0px";
+      demoDrawerTimer = setTimeout(() => {
+        demoDrawerTimer = null;
+        if (!drawer.classList.contains("open")) drawer.style.maxHeight = "";
+      }, 360);
+    }
+    if (btn) btn.classList.toggle("active", willOpen);
     if (state.tab === "map" && state.mapReadyAfterTransition && leafletMap) {
       setTimeout(() => leafletMap.invalidateSize(), 360);
     }
@@ -8734,30 +8878,69 @@
     const EXCLUDE_SEL = "input, textarea, select, .segmented-control, .theme-pill-switch, #mapSheet, #realMap, #mapBusPills, #detailBusPills, #quickAreaTags, #regionRow, .action-toast, .demo-drawer";
     let startX = 0;
     let startY = 0;
-    let startTime = 0;
+    let lastX = 0;
+    let lastTime = 0;
+    let velocityX = 0;
     let lastDx = 0;
     let tracking = false;
     let lockedAxis = null;
     let activePage = null;
     let suppressClickUntil = 0;
+    let rafId = 0;
+    let springTimer = null;
 
-    const resetPreview = () => {
-      if (activePage) {
-        activePage.style.transition = "";
-        activePage.style.transform = "";
-        activePage = null;
+    const clearInline = pageEl => {
+      if (!pageEl) return;
+      pageEl.style.transition = "";
+      pageEl.style.transform = "";
+      pageEl.style.opacity = "";
+    };
+
+    const springBack = pageEl => {
+      if (!pageEl) return;
+      if (springTimer) {
+        clearTimeout(springTimer);
+        springTimer = null;
       }
+      pageEl.style.transition = "transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease";
+      pageEl.style.transform = "translate3d(0, 0, 0)";
+      pageEl.style.opacity = "1";
+      springTimer = setTimeout(() => {
+        springTimer = null;
+        clearInline(pageEl);
+      }, 370);
+    };
+
+    const flushFrame = () => {
+      rafId = 0;
+      if (!tracking || lockedAxis !== "x" || !activePage) return;
+      const curIdx = TAB_ORDER.indexOf(state.tab);
+      const step = lastDx < 0 ? 1 : -1;
+      const canMove = curIdx + step >= 0 && curIdx + step < TAB_ORDER.length;
+      const maxPull = canMove ? 68 : 18;
+      const sign = lastDx < 0 ? -1 : 1;
+      const damped = sign * (1 - Math.exp(-Math.abs(lastDx) / 118)) * maxPull;
+      const fade = canMove ? Math.max(0.86, 1 - Math.abs(damped) / 480) : 1;
+      activePage.style.transition = "none";
+      activePage.style.transform = `translate3d(${damped.toFixed(1)}px, 0, 0)`;
+      activePage.style.opacity = fade.toFixed(3);
     };
 
     const begin = (x, y, target) => {
       // 僅在「班次搜尋」與「車輛詳情」啟用左右滑切頁，即時地圖頁維持底部導覽列切換
       if (state.tab !== "home" && state.tab !== "detail") return false;
       if (target && target.closest && target.closest(EXCLUDE_SEL)) return false;
+      if (springTimer) {
+        clearTimeout(springTimer);
+        springTimer = null;
+      }
       tracking = true;
       lockedAxis = null;
       startX = x;
       startY = y;
-      startTime = Date.now();
+      lastX = x;
+      lastTime = performance.now();
+      velocityX = 0;
       lastDx = 0;
       activePage = document.getElementById(`page-${state.tab}`);
       return true;
@@ -8768,52 +8951,69 @@
       if (!tracking) return false;
       const dx = x - startX;
       const dy = y - startY;
+      const now = performance.now();
+      const dt = now - lastTime;
+      if (dt > 4) {
+        const instV = (x - lastX) / dt;
+        velocityX = velocityX * 0.45 + instV * 0.55;
+        lastX = x;
+        lastTime = now;
+      }
       if (!lockedAxis) {
-        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return false;
+        if (Math.abs(dx) < 9 && Math.abs(dy) < 9) return false;
         if (Math.abs(dx) > Math.abs(dy) * 1.35) {
           lockedAxis = "x";
         } else {
           lockedAxis = "y";
           tracking = false;
-          resetPreview();
+          clearInline(activePage);
+          activePage = null;
           return false;
         }
       }
       lastDx = dx;
-      if (activePage) {
-        const curIdx = TAB_ORDER.indexOf(state.tab);
-        const step = dx < 0 ? 1 : -1;
-        const canMove = curIdx + step >= 0 && curIdx + step < TAB_ORDER.length;
-        const maxPull = canMove ? 28 : 10;
-        const sign = dx < 0 ? -1 : 1;
-        const damped = sign * (1 - Math.exp(-Math.abs(dx) / 96)) * maxPull;
-        activePage.style.transition = "none";
-        activePage.style.transform = `translateX(${damped.toFixed(1)}px)`;
-      }
+      if (!rafId) rafId = requestAnimationFrame(flushFrame);
       return true;
     };
 
     const finish = (canceled, isMouse) => {
       if (!tracking) return;
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        flushFrame();
+      }
       const wasX = lockedAxis === "x";
       const dx = lastDx;
-      const dt = Date.now() - startTime;
+      const vx = velocityX;
+      const pageEl = activePage;
       tracking = false;
       lockedAxis = null;
-      resetPreview();
-      if (!wasX || canceled) return;
-      // 滑鼠拖曳選取文字時不切頁
+      activePage = null;
+      if (!wasX) {
+        clearInline(pageEl);
+        return;
+      }
+      if (canceled) {
+        springBack(pageEl);
+        return;
+      }
+      // 滑鼠拖曳選取文字時平滑回彈且不切頁
       if (isMouse) {
         const sel = typeof window.getSelection === "function" ? window.getSelection() : null;
-        if (sel && String(sel).trim().length > 0) return;
+        if (sel && String(sel).trim().length > 0) {
+          springBack(pageEl);
+          return;
+        }
       }
       if (Math.abs(dx) >= 16) suppressClickUntil = Date.now() + 300;
-      const passed = Math.abs(dx) >= 56 || (Math.abs(dx) >= 36 && dt < 260);
-      if (!passed) return;
+      const passed = Math.abs(dx) >= 52 || (Math.abs(dx) >= 24 && Math.abs(vx) >= 0.42 && (dx * vx > 0));
       const curIdx = TAB_ORDER.indexOf(state.tab);
       const nextIdx = curIdx + (dx < 0 ? 1 : -1);
-      if (nextIdx >= 0 && nextIdx < TAB_ORDER.length && nextIdx !== curIdx) {
+      if (passed && nextIdx >= 0 && nextIdx < TAB_ORDER.length && nextIdx !== curIdx) {
+        clearInline(pageEl);
         switchTab(TAB_ORDER[nextIdx]);
+      } else {
+        springBack(pageEl);
       }
     };
 
@@ -8838,7 +9038,10 @@
 
     // 手指觸控：Touch Events，判定為水平滑動後才阻止瀏覽器接手，避免被 pointercancel 中斷
     host.addEventListener("touchstart", e => {
-      if (!e.touches || e.touches.length !== 1) { tracking = false; resetPreview(); return; }
+      if (!e.touches || e.touches.length !== 1) {
+        if (tracking) { tracking = false; springBack(activePage); activePage = null; }
+        return;
+      }
       const tp = e.touches[0];
       begin(tp.clientX, tp.clientY, e.target);
     }, { passive: true });
