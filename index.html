@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#f5f5f7" id="metaThemeColor" />
-  <title>智慧垃圾清理系統 - 第三組互動原型 v18.6</title>
+  <title>智慧垃圾清理系統 - 第三組互動原型 v18.7</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='9' width='13.5' height='10.5' rx='1.8'/%3E%3Cpath d='M18 12.5h4.5L26 16.5v3h-8v-7Z'/%3E%3Ccircle cx='9.5' cy='22' r='2.2'/%3E%3Ccircle cx='21.5' cy='22' r='2.2'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -2959,18 +2959,38 @@
         top: 0;
       }
 
-      /* 寬版地圖頁：底部抽屜自動轉為左側懸浮毛玻璃側邊卡（自適應寬度防遮擋） */
+      /* 寬版地圖頁：底部抽屜自動轉為左側懸浮毛玻璃側邊卡（有車輛資訊時自然撐滿至左下角） */
       .map-sheet {
         left: 12px;
         top: 54px;
         bottom: auto;
         right: auto;
-        width: clamp(290px, 38vw, 350px);
+        width: clamp(290px, 34vw, 350px);
         max-height: calc(100% - 66px);
         overflow-y: auto;
         touch-action: auto;
-        padding: 12px 13px 13px;
+        padding: 12px 13px 12px;
         transform: none !important;
+      }
+
+      .map-sheet:has(.map-side-vehicle) {
+        bottom: 12px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .map-sheet:has(.map-side-vehicle) #mapInfoCard {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+      }
+
+      .map-sheet:has(.map-side-vehicle) .map-sheet-summary-head,
+      .map-sheet:has(.map-side-vehicle) .hero-stop-box,
+      .map-sheet:has(.map-side-vehicle) .map-sheet-extra {
+        flex-shrink: 0;
       }
 
       .map-sheet-handle,
@@ -2982,7 +3002,7 @@
         height: auto !important;
         max-height: none !important;
         opacity: 1 !important;
-        margin-top: 10px !important;
+        margin-top: 9px !important;
       }
     }
 
@@ -3686,6 +3706,160 @@
       background: #ffffff;
       opacity: 0.95;
     }
+
+    /* ===== v18.7：寬版地圖左側「當前車輛資訊」延伸區（手機隱藏，寬版自然填滿左下角） ===== */
+    .map-side-vehicle {
+      display: none;
+    }
+
+    @media (min-width: 768px) {
+      .map-side-vehicle {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid var(--border);
+      }
+    }
+
+    .map-side-load {
+      flex-shrink: 0;
+    }
+
+    .map-side-load-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .map-side-load-head b {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .map-side-load-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+
+    html[data-theme="dark"] .map-side-load-track {
+      background: rgba(255, 255, 255, 0.10);
+    }
+
+    .map-side-load-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+    }
+
+    .map-side-stops-head {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 10px 0 5px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .map-side-stops {
+      flex: 1;
+      min-height: 62px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .ms-stop-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5.5px 0 5.5px 18px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .ms-stop-row::before {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 0;
+      bottom: 0;
+      width: 1.5px;
+      background: rgba(100, 116, 139, 0.22);
+    }
+
+    .ms-stop-row:first-child::before { top: 50%; }
+    .ms-stop-row:last-child::before { bottom: 50%; }
+    .ms-stop-row:first-child:last-child::before { display: none; }
+
+    .ms-stop-dot {
+      position: absolute;
+      left: 2px;
+      top: 50%;
+      width: 7.5px;
+      height: 7.5px;
+      margin-top: -3.75px;
+      border-radius: 50%;
+      background: var(--card);
+      border: 1.8px solid #94a3b8;
+      z-index: 1;
+    }
+
+    .ms-stop-row.is-next {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .ms-stop-row.is-next .ms-stop-dot {
+      background: var(--primary);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.20);
+    }
+
+    .ms-stop-eta {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .ms-stop-row.is-next .ms-stop-eta {
+      color: var(--primary-dark);
+    }
+
+    html[data-theme="dark"] .ms-stop-row.is-next .ms-stop-eta {
+      color: #2dd4bf;
+    }
+
+    .map-side-actions {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .map-side-actions .btn-quick {
+      height: 32px;
+      font-size: 11.5px;
+    }
   </style>
 </head>
 <body>
@@ -3742,7 +3916,7 @@
     <button class="btn-demo btn-demo-reset" id="btnResetDemo" onclick="resetDemoState()"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 5 20 10 15 10"/><path d="M19.5 10A8 8 0 1 0 19 16"/></svg><span>一鍵重置演示狀態</span></button>
     <div class="demo-sys-info" id="topbarSub">
       <span>智慧垃圾清理系統</span>
-      <span>v18.6｜OSRM慢速節流＋內建備援・輪值排班</span>
+      <span>v18.7｜OSRM慢速節流＋內建備援・輪值排班</span>
     </div>
   </div>
 
@@ -7847,6 +8021,41 @@
         : (selectedBus.collectingCountdown > 0 ? "正在停靠收運" : `預計 ${t.etaStr}`));
 
     const mapDisplayLoad = getEffectiveLoad(selectedBus, t);
+    const mapLoadColor = (mapDisplayLoad >= 100 || selectedBus.incidentType || selectedBus.isRetired) ? "#dc2626" : (mapDisplayLoad >= 85 ? "#d97706" : "#0f766e");
+    const isMapBooked = state.bookedBusId === selectedBus.id;
+    const sideStartIdx = t.offDutyToday ? 0 : (t.isScheduled ? 0 : t.nextStopIdx);
+    const upcomingStops = selectedBus.stops.slice(sideStartIdx, sideStartIdx + 6);
+    const upcomingHtml = upcomingStops.map((st, offset) => {
+      const idx = sideStartIdx + offset;
+      const isNextStop = !t.offDutyToday && offset === 0;
+      const stopName = parseStopDisplay(st.name).nameOnly;
+      const stopEta = t.offDutyToday
+        ? "定休"
+        : (isNextStop && !t.isScheduled && selectedBus.collectingCountdown > 0
+          ? `收運 ${selectedBus.collectingCountdown}s`
+          : new Date(Date.now() + ((t.isScheduled ? selectedBus.startsInSec : 0) + Math.round(Math.max(0, idx - (t.isScheduled ? 0 : selectedBus.progress)) * 140 + t.totalDelayMin * 60)) * 1000).toTimeString().slice(0, 5));
+      return `<div class="ms-stop-row${isNextStop ? " is-next" : ""}"><span class="ms-stop-dot" aria-hidden="true"></span><span class="stop-oneline-sm" style="flex:1; min-width:0;">${stopName}</span><span class="ms-stop-eta">${stopEta}</span></div>`;
+    }).join("");
+    const sideBookLabel = t.offDutyToday ? "今日定休" : (isMapBooked ? `${ico("star", "ico-xs", "color:#b45309;")}<span>已預約</span>` : "預約鎖定");
+    const mapSideVehicleHtml = `
+      <div class="map-side-vehicle">
+        <div class="map-side-load">
+          <div class="map-side-load-head">
+            <span>貨艙載量 <b>${mapDisplayLoad}%</b>・車斗 ${selectedBus.temp.toFixed(1)}°C</span>
+            <span>${formatServiceDays(selectedBus.serviceDays)}</span>
+          </div>
+          <div class="map-side-load-track"><div class="map-side-load-fill" style="width:${mapDisplayLoad}%; background:${mapLoadColor};"></div></div>
+        </div>
+        <div class="map-side-stops-head">
+          <span>${t.offDutyToday ? "預定收運站點" : "接下來站點"}</span>
+          <span class="num">共 ${selectedBus.stops.length} 站</span>
+        </div>
+        <div class="map-side-stops">${upcomingHtml}</div>
+        <div class="map-side-actions">
+          <button type="button" class="btn-quick ${isMapBooked ? "booked" : "ghost"}" onclick="bookVehicleWithLoading('${selectedBus.id}')">${sideBookLabel}</button>
+          <button type="button" class="btn-quick primary" onclick="selectBusAndOpenDetail('${selectedBus.id}')">${ico("truck", "ico-xs")}<span>完整載量時刻</span></button>
+        </div>
+      </div>`;
 
     setHtmlIfChanged("mapInfoCard", `
       <div class="map-sheet-summary-head" onclick="toggleMapSheet()">
@@ -7880,6 +8089,7 @@
           <a class="btn-ext" href="${amaps}" target="_blank" rel="noopener">${ico("external", "ico-sm")}<span>Apple 地圖</span></a>
         </div>
       </div>
+      ${mapSideVehicleHtml}
     `);
   }
 
