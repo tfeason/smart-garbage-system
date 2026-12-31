@@ -1645,22 +1645,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .road-status-tag {
-      margin-top: 6px;
-      padding: 5px 9px;
-      border-radius: var(--radius-tag);
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .road-status-tag.red {
-      background: var(--danger-light);
-      color: var(--danger);
-      border: 1px solid rgba(220, 38, 38, 0.16);
-    }
-
     .load-meta {
       display: flex;
       justify-content: space-between;
@@ -6921,10 +6905,6 @@
       else if (t.isArrivingSoon) badge = `<span class="badge badge-soon"><span class="status-dot" style="background:#d97706;"></span>即將抵達</span>`;
       else if (t.hasPassedNearest) badge = `<span class="badge badge-retired"><span class="status-dot" style="background:#8e8e93;"></span>已通過</span>`;
 
-      const signalNote = (!t.offDutyToday && !t.isScheduled && !bus.isRetired && bus.collectingCountdown === 0 && bus.waitingSignal)
-        ? `<div class="road-status-tag red stop-oneline-sm num">${ico("signal", "ico-xs", "color:#dc2626;")}<span>紅燈機率停等中（剩 ${bus.waitingSignal.remainSec} 秒）</span></div>`
-        : "";
-
       const firstClean = parseStopDisplay(bus.stops[0].name).nameOnly;
       const nextClean = parseStopDisplay(t.nextStop.name).nameOnly;
       const nearestClean = parseStopDisplay(t.nearestStop.name).nameOnly;
@@ -7007,7 +6987,6 @@
           </div>
         </div>
         <div class="card-sub-row num">${subRow}</div>
-        ${signalNote}
         <div class="load-meta"><span>載量 <span class="load-num${loadPopClass("h:" + bus.id, displayLoad)}">${displayLoad}%</span>${highLoadTip}</span><span>車斗 ${bus.temp.toFixed(1)}°C</span></div>
         <div class="load-bar-bg"><div class="load-bar-fill" style="width:${displayLoad}%; background:${loadColor};"></div></div>
         <div class="card-quick-actions">
