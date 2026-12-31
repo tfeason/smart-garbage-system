@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#f5f5f7" id="metaThemeColor" />
-  <title>智慧垃圾清理系統 - 第三組互動原型 v18.3</title>
+  <title>智慧垃圾清理系統 - 第三組互動原型 v18.4</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='9' width='13.5' height='10.5' rx='1.8'/%3E%3Cpath d='M18 12.5h4.5L26 16.5v3h-8v-7Z'/%3E%3Ccircle cx='9.5' cy='22' r='2.2'/%3E%3Ccircle cx='21.5' cy='22' r='2.2'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -3504,6 +3504,298 @@
       background: rgba(45, 212, 191, 0.16);
       color: #5eead4;
     }
+
+    /* ===== v18.4：iPad／寬版左欄 Apple 小工具堆疊（僅 >= 768px 顯示） ===== */
+    .side-widgets {
+      display: none;
+    }
+
+    @media (min-width: 768px) {
+      /* 1. 寬版左欄空間充裕，氣象卡預設常駐展開 6 小時逐時預報 */
+      .weather-strip {
+        cursor: default;
+      }
+
+      .weather-strip .weather-chevron {
+        display: none;
+      }
+
+      .weather-strip .weather-foot {
+        max-height: 98px;
+        opacity: 1;
+        margin-top: 9px;
+        padding-top: 9px;
+        border-top-color: var(--border);
+      }
+
+      .side-widgets {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 10px;
+      }
+    }
+
+    .side-widget-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), var(--shadow);
+      padding: 13px;
+    }
+
+    html[data-theme="dark"] .side-widget-card {
+      background: var(--card);
+      border-color: rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), var(--shadow);
+    }
+
+    .sw-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    .sw-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: -0.01em;
+    }
+
+    .live-widget-body {
+      background: #f5f5f7;
+      border-radius: var(--radius-inner);
+      padding: 10px 11px;
+    }
+
+    html[data-theme="dark"] .live-widget-body {
+      background: #21262d;
+    }
+
+    .live-widget-bus {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .live-widget-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 5px;
+    }
+
+    .live-widget-stop {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      min-width: 0;
+      flex: 1;
+    }
+
+    .live-widget-eta {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--primary-dark);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    html[data-theme="dark"] .live-widget-eta {
+      color: #2dd4bf;
+    }
+
+    .live-widget-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 9px;
+    }
+
+    .live-widget-load {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .live-widget-load-lbl {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .live-widget-track {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+
+    html[data-theme="dark"] .live-widget-track {
+      background: rgba(255, 255, 255, 0.10);
+    }
+
+    .live-widget-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.2, 0.9, 0.25, 1), background-color 0.3s ease;
+    }
+
+    .live-widget-cta {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(15, 118, 110, 0.11);
+      color: var(--primary-dark);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    html[data-theme="dark"] .live-widget-cta {
+      background: rgba(45, 212, 191, 0.16);
+      color: #5eead4;
+    }
+
+    /* 3. 本市清運概況 3 格數據＋本週星期條 */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .summary-tile {
+      background: var(--surface-subtle);
+      border-radius: 11px;
+      padding: 9px 10px;
+      text-align: left;
+    }
+
+    html[data-theme="dark"] .summary-tile {
+      background: #21262d;
+    }
+
+    .summary-tile-lbl {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .summary-tile-val {
+      margin-top: 3px;
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .summary-tile-val.is-primary { color: var(--primary-dark); }
+    .summary-tile-val.is-soon { color: #b45309; }
+    .summary-tile-val.is-muted { color: var(--muted); }
+
+    html[data-theme="dark"] .summary-tile-val.is-primary { color: #2dd4bf; }
+    html[data-theme="dark"] .summary-tile-val.is-soon { color: #fbbf24; }
+    html[data-theme="dark"] .summary-tile-val.is-muted { color: #8b949e; }
+
+    .week-strip-wrap {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .week-strip-lbl {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .week-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .week-day-btn {
+      height: 36px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 0;
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.14s ease;
+    }
+
+    .week-day-btn:hover {
+      background: rgba(15, 23, 42, 0.05);
+    }
+
+    html[data-theme="dark"] .week-day-btn:hover {
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .week-day-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    html[data-theme="dark"] .week-day-btn.active {
+      background: #0f766e;
+      color: #ffffff;
+    }
+
+    .week-day-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--primary);
+      opacity: 0.72;
+    }
+
+    .week-day-btn.no-service .week-day-dot {
+      background: transparent;
+    }
+
+    .week-day-btn.active .week-day-dot {
+      background: #ffffff;
+      opacity: 0.95;
+    }
   </style>
 </head>
 <body>
@@ -3560,7 +3852,7 @@
     <button class="btn-demo btn-demo-reset" id="btnResetDemo" onclick="resetDemoState()"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 5 20 10 15 10"/><path d="M19.5 10A8 8 0 1 0 19 16"/></svg><span>一鍵重置演示狀態</span></button>
     <div class="demo-sys-info" id="topbarSub">
       <span>智慧垃圾清理系統</span>
-      <span>v18.3｜OSRM慢速節流＋內建備援・輪值排班</span>
+      <span>v18.4｜OSRM慢速節流＋內建備援・輪值排班</span>
     </div>
   </div>
 
@@ -3606,6 +3898,7 @@
       </div>
 
       <div class="weather-strip" id="weatherBanner" role="button" tabindex="0" aria-expanded="false" onclick="toggleWeatherExpanded()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleWeatherExpanded();}"></div>
+      <div class="side-widgets" id="sideWidgets"></div>
         </div>
         <div class="home-main-col">
       <div class="segmented-control" id="filterRow" role="tablist" aria-label="班次篩選">
@@ -6842,6 +7135,129 @@
       listContainer.classList.toggle("has-booked-focus", Boolean(state.bookedBusId && list.some(({ bus }) => bus.id === state.bookedBusId)));
     }
     patchKeyedList(listContainer, items, { stagger: doStagger });
+    renderSideWidgets();
+  }
+
+  function renderSideWidgets() {
+    const host = document.getElementById("sideWidgets");
+    if (!host) return;
+    const cityName = CITIES[state.currentCity]?.name || "本市";
+    const cityAll = ROUTES.filter(r => r.city === state.currentCity && !r.isRetired);
+    const activeEntries = cityAll
+      .filter(r => isBusScheduledToday(r))
+      .map(bus => ({ bus, t: getBusTelemetry(bus) }))
+      .sort((a, b) => a.t.walkMeters - b.t.walkMeters);
+    const activeCount = activeEntries.length;
+    const offDutyCount = cityAll.length - activeCount;
+    const soonCount = activeEntries.filter(({ t }) => t.isArrivingSoon).length;
+
+    // Live Activity 關注車：優先顯示已預約鎖定車，否則顯示離你最近的出勤車（全區定休時顯示最近定休預覽）
+    const bookedBus = state.bookedBusId ? ROUTES.find(r => r.id === state.bookedBusId && !r.isRetired) : null;
+    const focusEntry = bookedBus
+      ? { bus: bookedBus, t: getBusTelemetry(bookedBus), isBooked: true }
+      : (activeEntries[0]
+        ? { ...activeEntries[0], isBooked: false }
+        : (cityAll[0]
+          ? (() => {
+            const fb = cityAll.map(bus => ({ bus, t: getBusTelemetry(bus) })).sort((a, b) => a.t.walkMeters - b.t.walkMeters)[0];
+            return fb ? { ...fb, isBooked: false } : null;
+          })()
+          : null));
+
+    let liveCardHtml = "";
+    if (focusEntry) {
+      const { bus, t, isBooked } = focusEntry;
+      const load = getEffectiveLoad(bus, t);
+      const loadColor = (load >= 100 || bus.incidentType) ? "#dc2626" : (load >= 85 ? "#d97706" : "#0f766e");
+      const targetStop = t.offDutyToday
+        ? parseStopDisplay(t.nearestStop.name).nameOnly
+        : (!t.hasPassedNearest ? parseStopDisplay(t.nearestStop.name).nameOnly : parseStopDisplay(t.nextStop.name).nameOnly);
+      const etaLabel = t.offDutyToday
+        ? "今日定休"
+        : (t.isScheduled
+          ? formatCountdown(t.remainSecToNext)
+          : (bus.collectingCountdown > 0
+            ? `剩 ${bus.collectingCountdown} 秒`
+            : formatRemainText(!t.hasPassedNearest ? t.nearestRemainSec : t.remainSecToNext)));
+      const liveStatus = getBusLiveStatus(bus, t);
+      const eyebrowDot = isBooked ? "#d97706" : "#0f766e";
+      const eyebrowText = isBooked ? "已預約關注" : (t.offDutyToday ? "最近清運站預覽" : "離你最近班次");
+      const badgeCls = t.offDutyToday
+        ? "badge-offduty"
+        : (bus.collectingCountdown > 0
+          ? "badge-collect"
+          : (t.isArrivingSoon ? "badge-soon" : (t.hasPassedNearest ? "badge-retired" : "badge-ok")));
+      const badgeDotColor = t.offDutyToday
+        ? "#8e8e93"
+        : (bus.collectingCountdown > 0
+          ? "#16a34a"
+          : (t.isArrivingSoon ? "#d97706" : (t.hasPassedNearest ? "#8e8e93" : "#0f766e")));
+      const badgeText = t.offDutyToday
+        ? "定休"
+        : (bus.collectingCountdown > 0
+          ? "收運中"
+          : (t.isArrivingSoon ? "即將抵達" : (t.hasPassedNearest ? "已通過" : liveStatus.text)));
+
+      liveCardHtml = `
+        <div class="side-widget-card live-widget">
+          <div class="sw-head">
+            <span class="sw-eyebrow"><span class="status-dot${!t.offDutyToday && bus.collectingCountdown > 0 ? " pulse" : ""}" style="background:${eyebrowDot};"></span>${eyebrowText}</span>
+            <span class="badge ${badgeCls}"><span class="status-dot" style="background:${badgeDotColor};"></span>${badgeText}</span>
+          </div>
+          <div class="live-widget-body">
+            <div class="live-widget-bus">
+              <span>${bus.id} · ${bus.areaTag}</span>
+              <span class="num" style="font-size:11px; color:var(--muted);">約 ${formatShortDistance(t.walkMeters)}</span>
+            </div>
+            <div class="live-widget-row">
+              <span class="live-widget-stop stop-oneline">${targetStop}</span>
+              <span class="live-widget-eta">${etaLabel}</span>
+            </div>
+          </div>
+          <div class="live-widget-foot">
+            <div class="live-widget-load">
+              <div class="live-widget-load-lbl"><span>貨艙載量</span><span>${load}%</span></div>
+              <div class="live-widget-track"><div class="live-widget-fill" style="width:${load}%; background:${loadColor};"></div></div>
+            </div>
+            <button type="button" class="live-widget-cta" onclick="selectBusAndOpenMap('${bus.id}')">${ico("map", "ico-xs")}<span>追蹤</span></button>
+          </div>
+        </div>`;
+    }
+
+    // 本市清運概況＋本週排班星期條（日～六）
+    const dayBtnsHtml = DAY_NAMES.map((dName, dIdx) => {
+      const hasService = cityAll.some(r => Array.isArray(r.serviceDays) && r.serviceDays.includes(dIdx));
+      const isCur = dIdx === state.simDayOfWeek;
+      return `<button type="button" class="week-day-btn${isCur ? " active" : ""}${hasService ? "" : " no-service"}" onclick="applySimDay(${dIdx})" title="切換至週${dName}" aria-pressed="${isCur ? "true" : "false"}"><span>${dName}</span><span class="week-day-dot" aria-hidden="true"></span></button>`;
+    }).join("");
+
+    const summaryCardHtml = `
+      <div class="side-widget-card summary-widget">
+        <div class="sw-head">
+          <span class="sw-eyebrow">${ico("calendar", "ico-xs")}<span>${cityName}清運概況</span></span>
+          <span class="num" style="font-size:11px; color:var(--muted); font-weight:500;">週${DAY_NAMES[state.simDayOfWeek]}</span>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-tile">
+            <div class="summary-tile-lbl">今日出勤</div>
+            <div class="summary-tile-val is-primary">${activeCount}</div>
+          </div>
+          <div class="summary-tile">
+            <div class="summary-tile-lbl">3分內抵達</div>
+            <div class="summary-tile-val ${soonCount > 0 ? "is-soon" : "is-muted"}">${soonCount}</div>
+          </div>
+          <div class="summary-tile">
+            <div class="summary-tile-lbl">今日定休</div>
+            <div class="summary-tile-val is-muted">${offDutyCount}</div>
+          </div>
+        </div>
+        <div class="week-strip-wrap">
+          <div class="week-strip-lbl"><span>本週排班預覽</span><span>點選切換星期</span></div>
+          <div class="week-strip">${dayBtnsHtml}</div>
+        </div>
+      </div>`;
+
+    setHtmlIfChanged("sideWidgets", liveCardHtml + summaryCardHtml);
   }
 
   function renderDetail() {
