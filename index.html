@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#f5f5f7" id="metaThemeColor" />
-  <title>智慧垃圾清理系統 - 第三組互動原型 v18.0</title>
+  <title>智慧垃圾清理系統 - 第三組互動原型 v18.1</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='9' width='13.5' height='10.5' rx='1.8'/%3E%3Cpath d='M18 12.5h4.5L26 16.5v3h-8v-7Z'/%3E%3Ccircle cx='9.5' cy='22' r='2.2'/%3E%3Ccircle cx='21.5' cy='22' r='2.2'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -195,9 +195,6 @@
       .stop-oneline { font-size: 14.5px; }
       .stop-oneline-sm { font-size: 12px; }
     }
-
-    .app-shell.tablet-wide .stop-oneline { font-size: 14.5px; }
-    .app-shell.tablet-wide .stop-oneline-sm { font-size: 12px; }
 
     /* iOS 淺色動態頂欄：頂端融入淺灰背景，往下捲動或切入子頁才浮現白底與 1px 底線 */
     .topbar {
@@ -2238,7 +2235,6 @@
       box-shadow: var(--shadow-sheet);
       padding: 0 12px 12px;
       touch-action: none;
-      user-select: none;
       transition: transform 0.36s cubic-bezier(0.2, 0.9, 0.25, 1);
       will-change: transform;
     }
@@ -2246,6 +2242,7 @@
     .map-sheet.dragging {
       transition: none;
       cursor: grabbing;
+      user-select: none;
     }
 
     .map-sheet-handle {
@@ -3284,6 +3281,19 @@
       fill: currentColor;
     }
 
+    .vm-avatar .vehicle-pulse-ring {
+      inset: -5px;
+      border-radius: 50%;
+      z-index: -1;
+      animation: vmAvatarPulse 2.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    @keyframes vmAvatarPulse {
+      0% { transform: scale(0.92); opacity: 0.9; }
+      75% { transform: scale(1.55); opacity: 0; }
+      100% { transform: scale(1.6); opacity: 0; }
+    }
+
     .vm-label {
       background: rgba(255, 255, 255, 0.90);
       -webkit-backdrop-filter: saturate(180%) blur(14px);
@@ -3387,7 +3397,7 @@
     <button class="btn-demo btn-demo-reset" id="btnResetDemo" onclick="resetDemoState()"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 5 20 10 15 10"/><path d="M19.5 10A8 8 0 1 0 19 16"/></svg><span>一鍵重置演示狀態</span></button>
     <div class="demo-sys-info" id="topbarSub">
       <span>智慧垃圾清理系統</span>
-      <span>v18.0｜OSRM慢速節流＋內建備援・輪值排班</span>
+      <span>v18.1｜OSRM慢速節流＋內建備援・輪值排班</span>
     </div>
   </div>
 
@@ -5118,16 +5128,6 @@
     thumb.style.transform = `translateX(${idx * 100}%)`;
   }
 
-  function stepSegmentedFilterByDelta(dx, dy = 0) {
-    if (Math.abs(dx) < 24 || Math.abs(dx) <= Math.abs(dy) * 1.35) return false;
-    const curIdx = Math.max(0, FILTER_ORDER.indexOf(state.filterMode));
-    const step = dx > 0 ? 1 : -1;
-    const nextIdx = Math.max(0, Math.min(FILTER_ORDER.length - 1, curIdx + step));
-    if (nextIdx === curIdx && !state.routeSearchIds && !state.searchNotFoundQuery) return false;
-    setFilter(FILTER_ORDER[nextIdx]);
-    return true;
-  }
-
   function initSegmentedSwipe() {
     const row = document.getElementById("filterRow");
     if (!row || row.__swipeBound) return;
@@ -6102,8 +6102,9 @@
     const nearestRemainSec = (isScheduled ? bus.startsInSec : 0) + Math.round(Math.max(0, nearestIdx - (isScheduled ? 0 : clamped)) * 140 + totalDelayMin * 60);
     const etaStr = new Date(Date.now() + remainSecToNext * 1000).toTimeString().slice(0, 5);
     const nearestEtaStr = new Date(Date.now() + nearestRemainSec * 1000).toTimeString().slice(0, 5);
-    const isArrivingSoon = !offDutyToday && !isScheduled && !isFinished && !bus.isFullReturning && !bus.isRetired && !bus.incidentType && bus.collectingCountdown === 0 && remainSecToNext <= 60;
     const hasPassedNearest = !offDutyToday && !isScheduled && clamped > nearestIdx + 0.05 && bus.collectingCountdown === 0;
+    // 即將抵達：以「離我最近的站」為準，尚未通過且預估 3 分鐘內抵達
+    const isArrivingSoon = !offDutyToday && !isScheduled && !isFinished && !bus.isFullReturning && !bus.isRetired && !bus.incidentType && bus.collectingCountdown === 0 && !hasPassedNearest && nearestRemainSec <= 180;
 
     return {
       curLat: pos.lat, curLng: pos.lng, curBearing: pos.bearing, segIdx, frac, totalDelayMin, offDutyToday, isScheduled,
@@ -6571,6 +6572,7 @@
       else if (bus.collectingCountdown > 0) badge = `<span class="badge badge-collect"><span class="status-dot pulse" style="background:#16a34a;"></span>收運中 ${bus.collectingCountdown}s</span>`;
       else if (bus.waitingSignal) badge = `<span class="badge badge-redlight"><span class="status-dot" style="background:#dc2626;"></span>紅燈 ${bus.waitingSignal.remainSec}s</span>`;
       else if (t.isArrivingSoon) badge = `<span class="badge badge-soon"><span class="status-dot" style="background:#d97706;"></span>即將抵達</span>`;
+      else if (t.hasPassedNearest) badge = `<span class="badge badge-retired"><span class="status-dot" style="background:#8e8e93;"></span>已通過</span>`;
 
       const signalNote = (!t.offDutyToday && !t.isScheduled && !bus.isRetired && bus.collectingCountdown === 0 && bus.waitingSignal)
         ? `<div class="road-status-tag red stop-oneline-sm num">${ico("signal", "ico-xs", "color:#dc2626;")}<span>紅燈機率停等中（剩 ${bus.waitingSignal.remainSec} 秒）</span></div>`
@@ -6590,8 +6592,8 @@
       if (t.offDutyToday) {
         heroEyebrow = `${ico("pin", "ico-xs")}<span>離我最近・約 ${distLabel}</span>`;
         heroTitle = nearestClean;
-        heroEtaBig = "今日定休";
-        heroEtaClock = formatServiceDays(bus.serviceDays);
+        heroEtaBig = (bus.serviceDays || []).map(d => DAY_NAMES[d]).join("、") || "—";
+        heroEtaClock = "收運日";
         subRow = `${ico("calendar", "ico-xs")}<span class="stop-oneline-sm">首站：${firstClean}</span>`;
       } else if (bus.isRetired) {
         heroEyebrow = `${ico("stopCircle", "ico-xs")}<span>任務交接狀態</span>`;
@@ -7028,7 +7030,7 @@
     const rotateCss = `rotate(${vehicleHeadingAngle.toFixed(1)}deg)`;
     const structSig = `${leadIcon}|${pulseHtml ? 1 : 0}`;
     const headingHtml = `<span class="vehicle-heading${isIdle ? " idle" : ""}" aria-hidden="true"><svg viewBox="0 0 24 24" style="transform:${rotateCss};"><path d="M12 3.5 19 20.5 12 16.6 5 20.5Z"/></svg></span>`;
-    const markerHtml = `<div class="vehicle-marker-wrap"><div class="vehicle-marker-findmy">${pulseHtml}<span class="vm-avatar" style="background:${liveStatus.markerBg};">${leadIcon}${headingHtml}</span><span class="vm-label"><span class="vm-text">${markerText}</span></span></div></div>`;
+    const markerHtml = `<div class="vehicle-marker-wrap"><div class="vehicle-marker-findmy"><span class="vm-avatar" style="background:${liveStatus.markerBg};">${pulseHtml}${leadIcon}${headingHtml}</span><span class="vm-label"><span class="vm-text">${markerText}</span></span></div></div>`;
 
     const realMapEl = document.getElementById("realMap");
     if (!vehicleMarker || vehicleMarkerBusId !== selectedBus.id) {
@@ -7338,21 +7340,23 @@
       ? formatShortDistance(t.remainMetersToNext)
       : "";
     const mapHeroEyebrow = t.offDutyToday
-      ? `${ico("calendar", "ico-xs")}<span>首站預覽・今日未排班</span>`
+      ? `${ico("calendar", "ico-xs")}<span>首站預覽・距最近站約 ${formatShortDistance(t.walkMeters)}</span>`
       : (t.isScheduled
         ? `${ico("clock", "ico-xs")}<span>首站待發車・距你約 ${formatShortDistance(t.walkMeters)}</span>`
         : (selectedBus.collectingCountdown > 0
           ? `${ico("truck", "ico-xs")}<span>停靠收運中・已到站</span>`
           : `${ico("truck", "ico-xs")}<span>下一站・距站約 ${nextDistText}</span>`));
     const mapHeroTitle = t.offDutyToday ? mapFirstClean : mapNextClean;
-    const mapEtaMain = t.offDutyToday
-      ? formatServiceDays(selectedBus.serviceDays)
-      : (t.isScheduled ? `發車 ${t.departTimeStr}` : (selectedBus.collectingCountdown > 0 ? "正在停靠收運" : `預計 ${t.etaStr} 抵達`));
-    const mapEtaSub = t.offDutyToday
-      ? `距最近站約 ${formatShortDistance(t.walkMeters)}`
-      : (selectedBus.collectingCountdown > 0
-        ? `剩 ${selectedBus.collectingCountdown} 秒`
-        : (nextDistText ? `約 ${nextDistText}・${formatRemainText(t.remainSecToNext)}` : formatRemainText(t.remainSecToNext)));
+    const mapEtaBig = t.offDutyToday
+      ? ((selectedBus.serviceDays || []).map(d => DAY_NAMES[d]).join("、") || "—")
+      : (t.isScheduled
+        ? formatCountdown(t.remainSecToNext)
+        : (selectedBus.collectingCountdown > 0 ? `剩 ${selectedBus.collectingCountdown} 秒` : formatRemainText(t.remainSecToNext)));
+    const mapEtaClock = t.offDutyToday
+      ? "收運日"
+      : (t.isScheduled
+        ? `發車 ${t.departTimeStr}`
+        : (selectedBus.collectingCountdown > 0 ? "正在停靠收運" : `預計 ${t.etaStr}`));
 
     const mapDisplayLoad = getEffectiveLoad(selectedBus, t);
 
@@ -7366,11 +7370,15 @@
         <span class="map-sheet-chevron" aria-hidden="true">${ico("chevronUp", "ico-sm")}</span>
       </div>
       <div class="hero-stop-box ${t.offDutyToday ? "offduty" : (t.isScheduled ? "scheduled" : (selectedBus.collectingCountdown > 0 ? "collecting" : ""))}" style="margin-top:7px;">
-        <div class="hero-stop-eyebrow num">${mapHeroEyebrow}</div>
-        <div class="hero-stop-title stop-oneline">${mapHeroTitle}</div>
-        <div class="hero-stop-bottom">
-          <span class="eta-main">${mapEtaMain}</span>
-          <span class="eta-sub">${mapEtaSub}</span>
+        <div class="hero-stop-grid">
+          <div class="hero-stop-left">
+            <div class="hero-stop-eyebrow num">${mapHeroEyebrow}</div>
+            <div class="hero-stop-title stop-oneline">${mapHeroTitle}</div>
+          </div>
+          <div class="hero-stop-right">
+            <span class="eta-big">${mapEtaBig}</span>
+            <span class="eta-clock">${mapEtaClock}</span>
+          </div>
         </div>
       </div>
       <div class="map-sheet-extra">
@@ -7883,7 +7891,9 @@
         let center = [t.curLat, t.curLng];
         if (typeof L !== "undefined" && typeof leafletMap.project === "function" && typeof leafletMap.unproject === "function") {
           if (isMapSidebarMode()) {
-            const shifted = leafletMap.project(L.latLng(center), 15).add([-175, 0]);
+            const sheetEl = document.getElementById("mapSheet");
+            const sideW = (sheetEl && sheetEl.offsetWidth > 0) ? sheetEl.offsetWidth : 340;
+            const shifted = leafletMap.project(L.latLng(center), 15).add([-Math.round((sideW + 12) / 2), 0]);
             center = leafletMap.unproject(shifted, 15);
           } else if (state.mapSheetExpanded) {
             const shifted = leafletMap.project(L.latLng(center), 15).add([0, getMapSheetPanOffset()]);
@@ -8354,33 +8364,34 @@
       }
     };
 
-    host.addEventListener("pointerdown", e => {
+    const begin = (x, y, target) => {
       // 僅在「班次搜尋」與「車輛詳情」啟用左右滑切頁，即時地圖頁維持底部導覽列切換
-      if (state.tab !== "home" && state.tab !== "detail") return;
-      if (e.pointerType === "mouse" && e.button !== 0) return;
-      if (e.target && e.target.closest(EXCLUDE_SEL)) return;
+      if (state.tab !== "home" && state.tab !== "detail") return false;
+      if (target && target.closest && target.closest(EXCLUDE_SEL)) return false;
       tracking = true;
       lockedAxis = null;
-      startX = e.clientX || 0;
-      startY = e.clientY || 0;
+      startX = x;
+      startY = y;
       startTime = Date.now();
       lastDx = 0;
       activePage = document.getElementById(`page-${state.tab}`);
-    });
+      return true;
+    };
 
-    host.addEventListener("pointermove", e => {
-      if (!tracking) return;
-      const dx = (e.clientX || 0) - startX;
-      const dy = (e.clientY || 0) - startY;
+    // 回傳 true 代表已鎖定為水平滑動（觸控需阻止瀏覽器接手）
+    const move = (x, y) => {
+      if (!tracking) return false;
+      const dx = x - startX;
+      const dy = y - startY;
       if (!lockedAxis) {
-        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return false;
         if (Math.abs(dx) > Math.abs(dy) * 1.35) {
           lockedAxis = "x";
         } else {
           lockedAxis = "y";
           tracking = false;
           resetPreview();
-          return;
+          return false;
         }
       }
       lastDx = dx;
@@ -8394,9 +8405,10 @@
         activePage.style.transition = "none";
         activePage.style.transform = `translateX(${damped.toFixed(1)}px)`;
       }
-    });
+      return true;
+    };
 
-    const finishSwipe = canceled => {
+    const finish = (canceled, isMouse) => {
       if (!tracking) return;
       const wasX = lockedAxis === "x";
       const dx = lastDx;
@@ -8405,6 +8417,11 @@
       lockedAxis = null;
       resetPreview();
       if (!wasX || canceled) return;
+      // 滑鼠拖曳選取文字時不切頁
+      if (isMouse) {
+        const sel = typeof window.getSelection === "function" ? window.getSelection() : null;
+        if (sel && String(sel).trim().length > 0) return;
+      }
       if (Math.abs(dx) >= 16) suppressClickUntil = Date.now() + 300;
       const passed = Math.abs(dx) >= 56 || (Math.abs(dx) >= 36 && dt < 260);
       if (!passed) return;
@@ -8415,8 +8432,39 @@
       }
     };
 
-    host.addEventListener("pointerup", () => finishSwipe(false));
-    host.addEventListener("pointercancel", () => finishSwipe(true));
+    // 滑鼠／觸控筆：Pointer Events
+    host.addEventListener("pointerdown", e => {
+      if (e.pointerType === "touch") return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      begin(e.clientX || 0, e.clientY || 0, e.target);
+    });
+    host.addEventListener("pointermove", e => {
+      if (e.pointerType === "touch") return;
+      move(e.clientX || 0, e.clientY || 0);
+    });
+    host.addEventListener("pointerup", e => {
+      if (e.pointerType === "touch") return;
+      finish(false, e.pointerType === "mouse");
+    });
+    host.addEventListener("pointercancel", e => {
+      if (e.pointerType === "touch") return;
+      finish(true, false);
+    });
+
+    // 手指觸控：Touch Events，判定為水平滑動後才阻止瀏覽器接手，避免被 pointercancel 中斷
+    host.addEventListener("touchstart", e => {
+      if (!e.touches || e.touches.length !== 1) { tracking = false; resetPreview(); return; }
+      const tp = e.touches[0];
+      begin(tp.clientX, tp.clientY, e.target);
+    }, { passive: true });
+    host.addEventListener("touchmove", e => {
+      if (!tracking || !e.touches || e.touches.length !== 1) return;
+      const tp = e.touches[0];
+      if (move(tp.clientX, tp.clientY) && e.cancelable) e.preventDefault();
+    }, { passive: false });
+    host.addEventListener("touchend", () => finish(false, false), { passive: true });
+    host.addEventListener("touchcancel", () => finish(true, false), { passive: true });
+
     host.addEventListener("click", e => {
       if (Date.now() < suppressClickUntil) {
         e.stopPropagation();
