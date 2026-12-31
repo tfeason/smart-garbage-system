@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#f5f5f7" id="metaThemeColor" />
-  <title>智慧垃圾清理系統 - 第三組互動原型 v18.2</title>
+  <title>智慧垃圾清理系統 - 第三組互動原型 v18.3</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='9' width='13.5' height='10.5' rx='1.8'/%3E%3Cpath d='M18 12.5h4.5L26 16.5v3h-8v-7Z'/%3E%3Ccircle cx='9.5' cy='22' r='2.2'/%3E%3Ccircle cx='21.5' cy='22' r='2.2'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -3560,7 +3560,7 @@
     <button class="btn-demo btn-demo-reset" id="btnResetDemo" onclick="resetDemoState()"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 5 20 10 15 10"/><path d="M19.5 10A8 8 0 1 0 19 16"/></svg><span>一鍵重置演示狀態</span></button>
     <div class="demo-sys-info" id="topbarSub">
       <span>智慧垃圾清理系統</span>
-      <span>v18.2｜OSRM慢速節流＋內建備援・輪值排班</span>
+      <span>v18.3｜OSRM慢速節流＋內建備援・輪值排班</span>
     </div>
   </div>
 
@@ -3642,7 +3642,7 @@
       <div class="map-wrap" id="mapWrap">
         <div class="map-mode-badge" id="mapModeLabel">內建道路模擬軌跡</div>
         <div class="map-controls">
-          <button class="map-ctrl-btn icon-only" onclick="centerSelectedBus()" title="對焦車輛" aria-label="對焦車輛"><svg class="ico ico-md" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg></button>
+          <button class="map-ctrl-btn icon-only" onclick="centerSelectedBus({ animate: true })" title="對焦車輛" aria-label="對焦車輛"><svg class="ico ico-md" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg></button>
           <div class="map-weather-pill" id="mapWeatherPill"><span class="skeleton-bar" style="width:72px;"></span></div>
         </div>
         <div id="realMap"></div>
@@ -7120,7 +7120,7 @@
       const t = getBusTelemetry(selected);
       if (isValidCoordinate(t.curLat, t.curLng)) {
         initCenter = [t.curLat, t.curLng];
-        initZoom = 15;
+        initZoom = 18;
       }
     }
     leafletMap = L.map("realMap", { zoomControl: false }).setView(initCenter, initZoom);
@@ -7977,7 +7977,12 @@
           scheduleCityRoadSnapping(state.currentCity, activeSel.id);
         }
         renderMapPage({ forceStatic: true });
-        centerSelectedBus();
+        centerSelectedBus({ animate: false });
+        setTimeout(() => {
+          if (state.tab === "map" && state.mapReadyAfterTransition) {
+            centerSelectedBus({ animate: false });
+          }
+        }, 120);
         scrollActiveMapPillIntoView();
       }, 500);
     } else {
@@ -8042,30 +8047,36 @@
     return window.innerWidth >= 768;
   }
 
-  function centerSelectedBus() {
+  function centerSelectedBus(options = {}) {
     if (!leafletMap) return;
+    leafletMap.invalidateSize(false);
+    const targetZoom = typeof options.zoom === "number" ? options.zoom : 18;
+    const animate = Boolean(options.animate);
     const b = ensureValidMapSelection();
     if (b) {
       const t = getBusTelemetry(b);
       if (isValidCoordinate(t.curLat, t.curLng)) {
         let center = [t.curLat, t.curLng];
         if (typeof L !== "undefined" && typeof leafletMap.project === "function" && typeof leafletMap.unproject === "function") {
+          const sheetEl = document.getElementById("mapSheet");
           if (isMapSidebarMode()) {
-            const sheetEl = document.getElementById("mapSheet");
             const sideW = (sheetEl && sheetEl.offsetWidth > 0) ? sheetEl.offsetWidth : 340;
-            const shifted = leafletMap.project(L.latLng(center), 15).add([-Math.round((sideW + 12) / 2), 0]);
-            center = leafletMap.unproject(shifted, 15);
-          } else if (state.mapSheetExpanded) {
-            const shifted = leafletMap.project(L.latLng(center), 15).add([0, getMapSheetPanOffset()]);
-            center = leafletMap.unproject(shifted, 15);
+            const shifted = leafletMap.project(L.latLng(center), targetZoom).add([-Math.round((sideW + 12) / 2), 0]);
+            center = leafletMap.unproject(shifted, targetZoom);
+          } else {
+            // 手機版無論資訊卡收合或展開，都將車標置中於資訊卡上方的可見地圖中央
+            const sheetH = (sheetEl && sheetEl.offsetHeight > 0) ? sheetEl.offsetHeight : (state.mapSheetExpanded ? 240 : 128);
+            const yOffset = Math.max(48, Math.min(165, Math.round(sheetH * 0.45)));
+            const shifted = leafletMap.project(L.latLng(center), targetZoom).add([0, yOffset]);
+            center = leafletMap.unproject(shifted, targetZoom);
           }
         }
-        leafletMap.setView(center, 15);
+        leafletMap.setView(center, targetZoom, { animate });
         return;
       }
     }
     if (CITIES[state.currentCity]) {
-      leafletMap.setView(CITIES[state.currentCity].center, CITIES[state.currentCity].zoom);
+      leafletMap.setView(CITIES[state.currentCity].center, CITIES[state.currentCity].zoom, { animate });
     }
   }
   function findNearestCityByCoords(lat, lng) {
