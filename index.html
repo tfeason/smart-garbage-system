@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#f5f5f7" id="metaThemeColor" />
-  <title>智慧垃圾清理系統 - 第三組互動原型 v18.7</title>
+  <title>智慧垃圾清理系統 - 第三組互動原型 v18.8</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='9' width='13.5' height='10.5' rx='1.8'/%3E%3Cpath d='M18 12.5h4.5L26 16.5v3h-8v-7Z'/%3E%3Ccircle cx='9.5' cy='22' r='2.2'/%3E%3Ccircle cx='21.5' cy='22' r='2.2'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -51,6 +51,7 @@
       height: 100%;
       overflow: hidden;
       overscroll-behavior: none;
+      touch-action: manipulation;
     }
 
     html {
@@ -116,6 +117,7 @@
     .area-tag,
     .btn-ext {
       font-family: inherit;
+      touch-action: manipulation;
       transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, opacity 0.16s ease;
     }
 
@@ -3890,7 +3892,7 @@
     </div>
     <div class="topbar-actions">
       <button type="button" class="theme-pill-switch" id="btnThemeToggle" role="switch" aria-checked="false" onclick="toggleThemeQuick()" title="切換淺色／深色外觀" aria-label="切換淺色／深色外觀"><span class="theme-pill-thumb" aria-hidden="true"></span><span class="theme-pill-ico sun" aria-hidden="true"><svg class="ico ico-xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><line x1="12" y1="2.5" x2="12" y2="4.5"/><line x1="12" y1="19.5" x2="12" y2="21.5"/><line x1="4.2" y1="4.2" x2="5.7" y2="5.7"/><line x1="18.3" y1="18.3" x2="19.8" y2="19.8"/><line x1="2.5" y1="12" x2="4.5" y2="12"/><line x1="19.5" y1="12" x2="21.5" y2="12"/><line x1="4.2" y1="19.8" x2="5.7" y2="18.3"/><line x1="18.3" y1="5.7" x2="19.8" y2="4.2"/></svg></span><span class="theme-pill-ico moon" aria-hidden="true"><svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"/></svg></span></button>
-      <span class="version-pill num" id="topbarVersion" aria-label="系統版本 v18.7">v18.7</span>
+      <span class="version-pill num" id="topbarVersion" aria-label="系統版本 v18.8">v18.8</span>
     </div>
   </div>
 
@@ -6051,7 +6053,9 @@
   }
 
   function applySimDay(day, options = {}) {
-    state.simDayOfWeek = ((day % 7) + 7) % 7;
+    const nextDay = ((day % 7) + 7) % 7;
+    if (!options.force && nextDay === state.simDayOfWeek) return;
+    state.simDayOfWeek = nextDay;
     const btn = document.getElementById("btnSimDay");
     if (btn) btn.innerHTML = `${ico("calendar", "ico-sm")}<span>模擬星期：週${DAY_NAMES[state.simDayOfWeek]}（點此切換）</span>`;
     const activeToday = ROUTES.filter(r => r.city === state.currentCity && !r.isRetired && isBusScheduledToday(r));
@@ -7415,7 +7419,11 @@
     }
   }
 
+  let mapSheetToggleAt = 0;
   function toggleMapSheet() {
+    const now = Date.now();
+    if (now - mapSheetToggleAt < 260) return;
+    mapSheetToggleAt = now;
     setMapSheetExpanded(!state.mapSheetExpanded);
   }
 
@@ -8076,6 +8084,7 @@
   }
 
   function filterRegion(r) {
+    if (state.regionFilter === r) return;
     state.regionFilter = r;
     document.querySelectorAll(".region-chip").forEach(b => b.classList.toggle("active", b.dataset.region === r));
     populateCitySelect();
@@ -8412,7 +8421,10 @@
   }
 
   function setFilter(m, fromSearch = false) {
-    state.filterMode = FILTER_ORDER.includes(m) ? m : "nearest";
+    const nextMode = FILTER_ORDER.includes(m) ? m : "nearest";
+    const hasSearch = Boolean(state.routeSearchIds || state.searchNotFoundQuery);
+    if (!fromSearch && !hasSearch && state.filterMode === nextMode) return;
+    state.filterMode = nextMode;
     if (!fromSearch) {
       state.prevFilterBeforeSearch = null;
       if (state.routeSearchIds || state.searchNotFoundQuery) {
@@ -8430,11 +8442,15 @@
     renderHome();
   }
 
+  let sameTabRetapAt = 0;
   function switchTab(t, options = {}) {
     if (t === "detail" && !options.preserveDetailPin) {
       state.detailPinnedBusId = null;
     }
     if (state.tab === t) {
+      const now = Date.now();
+      if (now - sameTabRetapAt < 280) return;
+      sameTabRetapAt = now;
       if (t === "detail") {
         pendingTimelineFocus = true;
         renderDetail();
@@ -8509,6 +8525,7 @@
   }
 
   function selectDetailBus(id) {
+    if (state.selectedBusId === id) return;
     const { nearestIds } = getDetailBusCandidates();
     state.selectedBusId = id;
     pendingTimelineFocus = true;
