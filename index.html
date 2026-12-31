@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#f5f5f7" id="metaThemeColor" />
-  <title>智慧垃圾清理系統 - 第三組互動原型 v18.8</title>
+  <title>智慧垃圾清理系統 - 第三組互動原型 v18.9</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='9' width='13.5' height='10.5' rx='1.8'/%3E%3Cpath d='M18 12.5h4.5L26 16.5v3h-8v-7Z'/%3E%3Ccircle cx='9.5' cy='22' r='2.2'/%3E%3Ccircle cx='21.5' cy='22' r='2.2'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -59,7 +59,8 @@
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang TC", "Noto Sans TC", "Roboto", "Microsoft JhengHei", sans-serif;
+      font-synthesis: weight;
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
       background: #e2e8f0;
@@ -3863,6 +3864,30 @@
       height: 32px;
       font-size: 11.5px;
     }
+
+    /* ===== v18.9：Android 系統字型缺 600 字重補償（將關鍵半粗體升為 700 粗體） ===== */
+    html[data-os="android"] .topbar-title,
+    html[data-os="android"] .large-title,
+    html[data-os="android"] .card-id-row,
+    html[data-os="android"] .hero-stop-title,
+    html[data-os="android"] .eta-big,
+    html[data-os="android"] .hero-stop-box .eta-big,
+    html[data-os="android"] .badge,
+    html[data-os="android"] .filter-chip.active,
+    html[data-os="android"] .btn-quick.primary,
+    html[data-os="android"] .btn-quick.booked,
+    html[data-os="android"] .btn-primary,
+    html[data-os="android"] .metric-val,
+    html[data-os="android"] .summary-tile-val,
+    html[data-os="android"] .ms-stop-row.is-next,
+    html[data-os="android"] .ms-stop-eta,
+    html[data-os="android"] .vm-label,
+    html[data-os="android"] .pill.active,
+    html[data-os="android"] .nav-item.active,
+    html[data-os="android"] .weather-temp,
+    html[data-os="android"] .weather-cond {
+      font-weight: 700;
+    }
   </style>
 </head>
 <body>
@@ -3919,7 +3944,7 @@
     <button class="btn-demo btn-demo-reset" id="btnResetDemo" onclick="resetDemoState()"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 5 20 10 15 10"/><path d="M19.5 10A8 8 0 1 0 19 16"/></svg><span>一鍵重置演示狀態</span></button>
     <div class="demo-sys-info" id="topbarSub">
       <span>智慧垃圾清理系統</span>
-      <span>v18.8｜OSRM慢速節流＋內建備援・輪值排班</span>
+      <span>v18.9｜OSRM慢速節流＋內建備援・輪值排班</span>
     </div>
   </div>
 
