@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#f5f5f7" id="metaThemeColor" />
-  <title>智慧垃圾清理系統 - 第三組互動原型 v17.2</title>
+  <title>智慧垃圾清理系統 - 第三組互動原型 v18.0</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='9' width='13.5' height='10.5' rx='1.8'/%3E%3Cpath d='M18 12.5h4.5L26 16.5v3h-8v-7Z'/%3E%3Ccircle cx='9.5' cy='22' r='2.2'/%3E%3Ccircle cx='21.5' cy='22' r='2.2'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -21,18 +21,18 @@
       --accent-soft: #fef9ec;
       --danger: #dc2626;
       --danger-light: #fef2f2;
-      --text: #0f172a;
-      --text-secondary: #334155;
-      --muted: #566578;
+      --text: #1d1d1f;
+      --text-secondary: #3a3a3c;
+      --muted: #6e6e73;
       --border: rgba(15, 23, 42, 0.08);
       --border-strong: rgba(15, 23, 42, 0.13);
       --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.035);
       --shadow-float: 0 4px 18px rgba(15, 23, 42, 0.10);
       --shadow-sheet: 0 10px 30px rgba(15, 23, 42, 0.14), 0 2px 8px rgba(15, 23, 42, 0.06);
-      --radius-card: 16px;
-      --radius-inner: 10px;
+      --radius-card: 18px;
+      --radius-inner: 12px;
       --radius-control: 10px;
-      --radius-tag: 8px;
+      --radius-tag: 999px;
       --app-height: 100dvh;
       --vv-top: 0px;
       --scrollbar-thumb: rgba(15, 23, 42, 0.24);
@@ -3040,6 +3040,297 @@
         transform: translateY(-1px);
       }
     }
+
+    /* ===== v18.0：Apple 旗艦視覺設計升級（A–G） ===== */
+
+    /* A. 大字倒數排印層級（Apple Watch / 交通時刻表風格） */
+    .hero-stop-box {
+      padding: 11px 13px;
+    }
+
+    .hero-stop-grid {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .hero-stop-left {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .hero-stop-right {
+      flex-shrink: 0;
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .eta-big {
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      color: var(--primary-dark);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .hero-stop-box.collecting .eta-big {
+      color: #15803d;
+    }
+
+    .hero-stop-box.scheduled .eta-big {
+      font-size: 18px;
+      color: var(--text);
+    }
+
+    .hero-stop-box.offduty .eta-big {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .eta-clock {
+      margin-top: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    html[data-theme="dark"] .eta-big {
+      color: #2dd4bf;
+    }
+
+    html[data-theme="dark"] .hero-stop-box.collecting .eta-big {
+      color: #4ade80;
+    }
+
+    html[data-theme="dark"] .hero-stop-box.scheduled .eta-big {
+      color: #f0f6fc;
+    }
+
+    html[data-theme="dark"] .hero-stop-box.offduty .eta-big {
+      color: #8b949e;
+    }
+
+    /* B. 狀態標示色彩降噪（Apple Status Dot 風格） */
+    .badge {
+      padding: 3.5px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      background: rgba(15, 23, 42, 0.045);
+      color: var(--text-secondary);
+      border: 1px solid rgba(15, 23, 42, 0.055);
+      gap: 5px;
+    }
+
+    .badge-ok { background: rgba(15, 118, 110, 0.075); color: var(--primary-dark); border-color: rgba(15, 118, 110, 0.12); }
+    .badge-collect { background: rgba(22, 163, 74, 0.085); color: #15803d; border-color: rgba(22, 163, 74, 0.15); }
+    .badge-booked { background: rgba(180, 83, 9, 0.085); color: #b45309; border-color: rgba(180, 83, 9, 0.15); }
+    .badge-soon { background: rgba(217, 119, 6, 0.085); color: #b45309; border-color: rgba(217, 119, 6, 0.15); }
+    .badge-scheduled,
+    .badge-offduty,
+    .badge-retired { background: rgba(15, 23, 42, 0.045); color: var(--muted); border-color: rgba(15, 23, 42, 0.06); }
+    .badge-redlight,
+    .badge-danger { background: rgba(220, 38, 38, 0.09); color: #dc2626; border-color: rgba(220, 38, 38, 0.16); }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .status-dot.pulse {
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22);
+      animation: statusDotPulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes statusDotPulse {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.26); }
+      50% { box-shadow: 0 0 0 4.5px rgba(22, 163, 74, 0.08); }
+    }
+
+    html[data-theme="dark"] .badge {
+      background: rgba(255, 255, 255, 0.065);
+      color: #c9d1d9;
+      border-color: rgba(255, 255, 255, 0.09);
+    }
+
+    html[data-theme="dark"] .badge-ok { background: rgba(45, 212, 191, 0.12); color: #5eead4; border-color: rgba(45, 212, 191, 0.22); }
+    html[data-theme="dark"] .badge-collect { background: rgba(74, 222, 128, 0.12); color: #86efac; border-color: rgba(74, 222, 128, 0.22); }
+    html[data-theme="dark"] .badge-booked,
+    html[data-theme="dark"] .badge-soon { background: rgba(251, 191, 36, 0.12); color: #fcd34d; border-color: rgba(251, 191, 36, 0.22); }
+    html[data-theme="dark"] .badge-redlight,
+    html[data-theme="dark"] .badge-danger { background: rgba(248, 113, 113, 0.14); color: #fca5a5; border-color: rgba(248, 113, 113, 0.26); }
+
+    /* C. 深淺雙模式毛玻璃高光緣（Specular Rim） */
+    .topbar.scrolled {
+      box-shadow: inset 0 -0.5px 0 rgba(15, 23, 42, 0.08), 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+
+    .bottom-nav {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 -4px 16px rgba(15, 23, 42, 0.04);
+    }
+
+    .map-sheet,
+    .map-ctrl-btn,
+    .map-mode-badge,
+    .map-weather-pill,
+    .action-toast {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), var(--shadow-float);
+    }
+
+    .map-sheet {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), var(--shadow-sheet);
+    }
+
+    html[data-theme="dark"] .topbar.scrolled {
+      box-shadow: inset 0 -0.5px 0 rgba(255, 255, 255, 0.10);
+    }
+
+    html[data-theme="dark"] .bottom-nav {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 -6px 20px rgba(0, 0, 0, 0.42);
+    }
+
+    html[data-theme="dark"] .map-sheet,
+    html[data-theme="dark"] .map-ctrl-btn,
+    html[data-theme="dark"] .map-mode-badge,
+    html[data-theme="dark"] .map-weather-pill,
+    html[data-theme="dark"] .action-toast {
+      border-color: rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 26px rgba(0, 0, 0, 0.52);
+    }
+
+    /* D. 車輛詳情時刻表：iOS Inset Grouped 大圓角卡片＋左縮排 0.5px 髮絲線 */
+    .timeline-card {
+      padding: 13px 14px 6px;
+    }
+
+    .timeline-row {
+      border-bottom: none;
+      padding: 9px 0 9px 24px;
+    }
+
+    .timeline-row::after {
+      content: "";
+      position: absolute;
+      left: 24px;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background: var(--border);
+      transform: scaleY(0.5);
+      transform-origin: bottom;
+    }
+
+    .timeline-row:last-child::after {
+      display: none;
+    }
+
+    html[data-theme="dark"] .timeline-row::after {
+      background: rgba(255, 255, 255, 0.11);
+    }
+
+    /* E. 地圖車標：Apple「尋找（Find My）」風格浮雕圓標＋毛玻璃膠囊標籤 */
+    .vehicle-marker-findmy {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .vm-avatar {
+      position: relative;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2.5px solid #ffffff;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.28), 0 1px 3px rgba(15, 23, 42, 0.16);
+      flex-shrink: 0;
+    }
+
+    .vm-avatar .vehicle-heading {
+      position: absolute;
+      top: -6px;
+      right: -5px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: var(--primary-dark);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.24);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vm-avatar .vehicle-heading svg {
+      width: 9px;
+      height: 9px;
+      fill: currentColor;
+    }
+
+    .vm-label {
+      background: rgba(255, 255, 255, 0.90);
+      -webkit-backdrop-filter: saturate(180%) blur(14px);
+      backdrop-filter: saturate(180%) blur(14px);
+      color: #1d1d1f;
+      border: 1px solid rgba(15, 23, 42, 0.10);
+      border-radius: 999px;
+      padding: 3.5px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 3px 10px rgba(15, 23, 42, 0.16);
+      letter-spacing: -0.01em;
+    }
+
+    html[data-theme="dark"] .vm-label {
+      background: rgba(22, 27, 34, 0.88);
+      color: #f0f6fc;
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 14px rgba(0, 0, 0, 0.5);
+    }
+
+    /* F. 載入微光骨架條（Skeleton Shimmer） */
+    .skeleton-bar {
+      display: inline-block;
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(15, 23, 42, 0.06) 25%, rgba(15, 23, 42, 0.12) 50%, rgba(15, 23, 42, 0.06) 75%);
+      background-size: 200% 100%;
+      animation: appleShimmer 1.4s ease-in-out infinite;
+      vertical-align: middle;
+    }
+
+    html[data-theme="dark"] .skeleton-bar {
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.07) 25%, rgba(255, 255, 255, 0.15) 50%, rgba(255, 255, 255, 0.07) 75%);
+      background-size: 200% 100%;
+    }
+
+    @keyframes appleShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* G. 卡片呼吸留白精調 */
+    .bus-card {
+      padding: 13px;
+    }
   </style>
 </head>
 <body>
@@ -3096,7 +3387,7 @@
     <button class="btn-demo btn-demo-reset" id="btnResetDemo" onclick="resetDemoState()"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 5 20 10 15 10"/><path d="M19.5 10A8 8 0 1 0 19 16"/></svg><span>一鍵重置演示狀態</span></button>
     <div class="demo-sys-info" id="topbarSub">
       <span>智慧垃圾清理系統</span>
-      <span>v17.2｜OSRM慢速節流＋內建備援・輪值排班</span>
+      <span>v18.0｜OSRM慢速節流＋內建備援・輪值排班</span>
     </div>
   </div>
 
@@ -3180,7 +3471,7 @@
         <div class="map-mode-badge" id="mapModeLabel">內建道路模擬軌跡</div>
         <div class="map-controls">
           <button class="map-ctrl-btn" onclick="centerSelectedBus()"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg><span>對焦車輛</span></button>
-          <div class="map-weather-pill" id="mapWeatherPill">載入氣象中...</div>
+          <div class="map-weather-pill" id="mapWeatherPill"><span class="skeleton-bar" style="width:72px;"></span></div>
         </div>
         <div id="realMap"></div>
         <div class="map-sheet" id="mapSheet">
@@ -6271,15 +6562,15 @@
       const displayLoad = getEffectiveLoad(bus, t);
       const loadColor = (displayLoad >= 100 || bus.incidentType || bus.isRetired) ? "#dc2626" : (displayLoad >= 85 ? "#d97706" : "#0f766e");
       let badge = `<span class="badge badge-ok"><span class="status-dot" style="background:#0f766e;"></span>行駛順暢</span>`;
-      if (t.offDutyToday) badge = `<span class="badge badge-offduty">${ico("moon", "ico-xs")}今日定休</span>`;
-      else if (isBooked) badge = `<span class="badge badge-booked">${ico("star", "ico-xs", "color:#b45309;")}已預約鎖定</span>`;
-      else if (bus.isRetired) badge = `<span class="badge badge-retired">${ico("stopCircle", "ico-xs")}已停駛</span>`;
-      else if (t.isScheduled) badge = `<span class="badge badge-scheduled">${ico("clock", "ico-xs")}${t.departTimeStr} 發車</span>`;
-      else if (bus.incidentType === "fire") badge = `<span class="badge badge-danger">${ico("flame", "ico-xs", "color:#dc2626;")}失火已接管</span>`;
-      else if (bus.incidentType === "crash") badge = `<span class="badge badge-danger">${ico("alert", "ico-xs", "color:#dc2626;")}車禍已接管</span>`;
-      else if (bus.collectingCountdown > 0) badge = `<span class="badge badge-collect"><span class="status-dot" style="background:#16a34a;"></span>收運中 ${bus.collectingCountdown}s</span>`;
-      else if (bus.waitingSignal) badge = `<span class="badge badge-redlight">${ico("signal", "ico-xs", "color:#dc2626;")}紅燈 ${bus.waitingSignal.remainSec}s</span>`;
-      else if (t.isArrivingSoon) badge = `<span class="badge badge-soon">${ico("bell", "ico-xs")}即將抵達</span>`;
+      if (t.offDutyToday) badge = `<span class="badge badge-offduty"><span class="status-dot" style="background:#8e8e93;"></span>今日定休</span>`;
+      else if (isBooked) badge = `<span class="badge badge-booked"><span class="status-dot" style="background:#d97706;"></span>已預約鎖定</span>`;
+      else if (bus.isRetired) badge = `<span class="badge badge-retired"><span class="status-dot" style="background:#8e8e93;"></span>已停駛</span>`;
+      else if (t.isScheduled) badge = `<span class="badge badge-scheduled"><span class="status-dot" style="background:#8e8e93;"></span>${t.departTimeStr} 發車</span>`;
+      else if (bus.incidentType === "fire") badge = `<span class="badge badge-danger"><span class="status-dot" style="background:#dc2626;"></span>失火已接管</span>`;
+      else if (bus.incidentType === "crash") badge = `<span class="badge badge-danger"><span class="status-dot" style="background:#dc2626;"></span>車禍已接管</span>`;
+      else if (bus.collectingCountdown > 0) badge = `<span class="badge badge-collect"><span class="status-dot pulse" style="background:#16a34a;"></span>收運中 ${bus.collectingCountdown}s</span>`;
+      else if (bus.waitingSignal) badge = `<span class="badge badge-redlight"><span class="status-dot" style="background:#dc2626;"></span>紅燈 ${bus.waitingSignal.remainSec}s</span>`;
+      else if (t.isArrivingSoon) badge = `<span class="badge badge-soon"><span class="status-dot" style="background:#d97706;"></span>即將抵達</span>`;
 
       const signalNote = (!t.offDutyToday && !t.isScheduled && !bus.isRetired && bus.collectingCountdown === 0 && bus.waitingSignal)
         ? `<div class="road-status-tag red stop-oneline-sm num">${ico("signal", "ico-xs", "color:#dc2626;")}<span>紅燈機率停等中（剩 ${bus.waitingSignal.remainSec} 秒）</span></div>`
@@ -6292,39 +6583,39 @@
 
       let heroEyebrow = "";
       let heroTitle = "";
-      let heroEtaMain = "";
-      let heroEtaSub = "";
+      let heroEtaBig = "";
+      let heroEtaClock = "";
       let subRow = "";
 
       if (t.offDutyToday) {
         heroEyebrow = `${ico("pin", "ico-xs")}<span>離我最近・約 ${distLabel}</span>`;
         heroTitle = nearestClean;
-        heroEtaMain = formatServiceDays(bus.serviceDays);
-        heroEtaSub = "今日定休";
+        heroEtaBig = "今日定休";
+        heroEtaClock = formatServiceDays(bus.serviceDays);
         subRow = `${ico("calendar", "ico-xs")}<span class="stop-oneline-sm">首站：${firstClean}</span>`;
       } else if (bus.isRetired) {
         heroEyebrow = `${ico("stopCircle", "ico-xs")}<span>任務交接狀態</span>`;
         heroTitle = "任務已由接管車接續";
-        heroEtaMain = "已停駛";
-        heroEtaSub = "已結束";
+        heroEtaBig = "已停駛";
+        heroEtaClock = "已結束";
         subRow = `${ico("pin", "ico-xs")}<span class="stop-oneline-sm">離我最近：${nearestClean}（約 ${distLabel}）</span>`;
       } else if (t.isScheduled) {
         heroEyebrow = `${ico("pin", "ico-xs")}<span>離我最近・約 ${distLabel}</span>`;
         heroTitle = nearestClean;
-        heroEtaMain = `預計 ${t.nearestEtaStr} 抵達`;
-        heroEtaSub = `發車倒數 ${formatCountdown(t.remainSecToNext)}`;
+        heroEtaBig = formatCountdown(t.remainSecToNext);
+        heroEtaClock = `預計 ${t.nearestEtaStr}`;
         subRow = `${ico("clock", "ico-xs")}<span class="stop-oneline-sm">首站 ${t.departTimeStr} 發車：${firstClean}</span>`;
       } else if (bus.collectingCountdown > 0 && t.nearestIdx === t.nextStopIdx) {
         heroEyebrow = `${ico("pin", "ico-xs")}<span>離我最近・約 ${distLabel}</span>`;
         heroTitle = nextClean;
-        heroEtaMain = "正在停靠收運";
-        heroEtaSub = `剩 ${bus.collectingCountdown} 秒`;
+        heroEtaBig = `剩 ${bus.collectingCountdown} 秒`;
+        heroEtaClock = "正在停靠收運";
         subRow = `${ico("truck", "ico-xs")}<span class="stop-oneline-sm">車輛已抵達離你最近的站點</span>`;
       } else if (!t.hasPassedNearest) {
         heroEyebrow = `${ico("pin", "ico-xs")}<span>離我最近・約 ${distLabel}</span>`;
         heroTitle = nearestClean;
-        heroEtaMain = `預計 ${t.nearestEtaStr} 抵達`;
-        heroEtaSub = formatRemainText(t.nearestRemainSec);
+        heroEtaBig = formatRemainText(t.nearestRemainSec);
+        heroEtaClock = `預計 ${t.nearestEtaStr}`;
         if (bus.collectingCountdown > 0) {
           subRow = `${ico("truck", "ico-xs")}<span class="stop-oneline-sm">目前停靠收運：${nextClean}（${bus.collectingCountdown}s）</span>`;
         } else if (t.nearestIdx === t.nextStopIdx) {
@@ -6335,8 +6626,8 @@
       } else {
         heroEyebrow = `${ico("truck", "ico-xs")}<span>${bus.collectingCountdown > 0 ? "目前停靠收運" : "車輛下一站"}</span>`;
         heroTitle = nextClean;
-        heroEtaMain = bus.collectingCountdown > 0 ? "正在停靠收運" : `預計 ${t.etaStr} 抵達`;
-        heroEtaSub = bus.collectingCountdown > 0 ? `剩 ${bus.collectingCountdown} 秒` : formatRemainText(t.remainSecToNext);
+        heroEtaBig = bus.collectingCountdown > 0 ? `剩 ${bus.collectingCountdown} 秒` : formatRemainText(t.remainSecToNext);
+        heroEtaClock = bus.collectingCountdown > 0 ? "正在停靠收運" : `預計 ${t.etaStr}`;
         subRow = `${ico("skip", "ico-xs")}<span class="stop-oneline-sm">離我最近「${nearestClean}」已通過（約 ${distLabel}）</span>`;
       }
 
@@ -6355,11 +6646,15 @@
           ${badge}
         </div>
         <div class="hero-stop-box ${t.offDutyToday ? "offduty" : (t.isScheduled ? "scheduled" : (bus.collectingCountdown > 0 ? "collecting" : ""))}">
-          <div class="hero-stop-eyebrow num">${heroEyebrow}</div>
-          <div class="hero-stop-title stop-oneline">${heroTitle}</div>
-          <div class="hero-stop-bottom">
-            <span class="eta-main">${heroEtaMain}</span>
-            <span class="eta-sub">${heroEtaSub}</span>
+          <div class="hero-stop-grid">
+            <div class="hero-stop-left">
+              <div class="hero-stop-eyebrow num">${heroEyebrow}</div>
+              <div class="hero-stop-title stop-oneline">${heroTitle}</div>
+            </div>
+            <div class="hero-stop-right">
+              <span class="eta-big">${heroEtaBig}</span>
+              <span class="eta-clock">${heroEtaClock}</span>
+            </div>
           </div>
         </div>
         <div class="card-sub-row num">${subRow}</div>
@@ -6467,7 +6762,7 @@
         </div>
         <button class="btn-primary" onclick="selectBusAndOpenMap('${bus.id}')">${ico("map", "ico-md")}<span>切換至真實地圖追蹤</span></button>
       </div>
-      <div class="card"><div class="timeline-head"><div class="timeline-head-title">${ico("list", "ico-sm")}<span>各站動態預估時刻表</span></div>${activeTimelineIdx >= 0 ? `<button type="button" class="btn-locate-stop" onclick="locateCurrentStop()">${ico("locate", "ico-xs")}<span>定位目前站點</span></button>` : ""}</div><div class="timeline-list">${stopRows}</div></div>
+      <div class="card timeline-card"><div class="timeline-head"><div class="timeline-head-title">${ico("list", "ico-sm")}<span>各站動態預估時刻表</span></div>${activeTimelineIdx >= 0 ? `<button type="button" class="btn-locate-stop" onclick="locateCurrentStop()">${ico("locate", "ico-xs")}<span>定位目前站點</span></button>` : ""}</div><div class="timeline-list">${stopRows}</div></div>
     `);
     if (pendingTimelineFocus) {
       pendingTimelineFocus = false;
@@ -6733,7 +7028,7 @@
     const rotateCss = `rotate(${vehicleHeadingAngle.toFixed(1)}deg)`;
     const structSig = `${leadIcon}|${pulseHtml ? 1 : 0}`;
     const headingHtml = `<span class="vehicle-heading${isIdle ? " idle" : ""}" aria-hidden="true"><svg viewBox="0 0 24 24" style="transform:${rotateCss};"><path d="M12 3.5 19 20.5 12 16.6 5 20.5Z"/></svg></span>`;
-    const markerHtml = `<div class="vehicle-marker-wrap">${pulseHtml}<div class="vehicle-marker-pill" style="background:${liveStatus.markerBg};">${leadIcon}${headingHtml}<span class="vm-text">${markerText}</span></div></div>`;
+    const markerHtml = `<div class="vehicle-marker-wrap"><div class="vehicle-marker-findmy">${pulseHtml}<span class="vm-avatar" style="background:${liveStatus.markerBg};">${leadIcon}${headingHtml}</span><span class="vm-label"><span class="vm-text">${markerText}</span></span></div></div>`;
 
     const realMapEl = document.getElementById("realMap");
     if (!vehicleMarker || vehicleMarkerBusId !== selectedBus.id) {
@@ -6743,7 +7038,7 @@
       const icon = L.divIcon({
         className: "vehicle-marker-smooth",
         html: markerHtml,
-        iconAnchor: [78, 13]
+        iconAnchor: [14, 14]
       });
       vehicleMarker = L.marker([t.curLat, t.curLng], { icon }).addTo(vehicleMarkerLayerGroup);
       vehicleMarkerBusId = selectedBus.id;
@@ -6767,13 +7062,14 @@
     vehicleMarkerLastLatLng = [t.curLat, t.curLng];
 
     const markerEl = typeof vehicleMarker.getElement === "function" ? vehicleMarker.getElement() : null;
-    const pillEl = markerEl ? markerEl.querySelector(".vehicle-marker-pill") : null;
-    if (pillEl && structSig === vehicleMarkerStructSig) {
+    const wrapEl = markerEl ? markerEl.querySelector(".vehicle-marker-findmy") : null;
+    if (wrapEl && structSig === vehicleMarkerStructSig) {
       // 只局部更新文字／底色／箭頭角度，避免整塊重建而中斷箭頭轉向過渡
-      pillEl.style.background = liveStatus.markerBg;
-      const textEl = pillEl.querySelector(".vm-text");
+      const avatarEl = wrapEl.querySelector(".vm-avatar");
+      if (avatarEl) avatarEl.style.background = liveStatus.markerBg;
+      const textEl = wrapEl.querySelector(".vm-text");
       if (textEl && textEl.textContent !== markerText) textEl.textContent = markerText;
-      const headEl = pillEl.querySelector(".vehicle-heading");
+      const headEl = wrapEl.querySelector(".vehicle-heading");
       if (headEl) {
         headEl.classList.toggle("idle", isIdle);
         const svgEl = headEl.querySelector("svg");
@@ -6788,7 +7084,7 @@
       vehicleMarker.setIcon(L.divIcon({
         className: "vehicle-marker-smooth",
         html: markerHtml,
-        iconAnchor: [78, 13]
+        iconAnchor: [14, 14]
       }));
       vehicleMarkerHtml = markerHtml;
       vehicleMarkerStructSig = structSig;
@@ -7004,6 +7300,7 @@
       remainCoords.push(...seg);
     }
     if (remainCoords.length >= 2) {
+      L.polyline(remainCoords, { color: selectedBus.color, weight: 11, opacity: 0.16, lineCap: "round", lineJoin: "round", interactive: false }).addTo(dynamicVehicleLayerGroup);
       L.polyline(remainCoords, { color: selectedBus.color, weight: 5, dashArray: "8, 6", opacity: 0.95 }).addTo(dynamicVehicleLayerGroup);
     }
 
