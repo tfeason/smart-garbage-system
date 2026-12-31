@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#f5f5f7" id="metaThemeColor" />
-  <title>智慧垃圾清理系統 - 第三組互動原型 v17.1</title>
+  <title>智慧垃圾清理系統 - 第三組互動原型 v17.2</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='9' width='13.5' height='10.5' rx='1.8'/%3E%3Cpath d='M18 12.5h4.5L26 16.5v3h-8v-7Z'/%3E%3Ccircle cx='9.5' cy='22' r='2.2'/%3E%3Ccircle cx='21.5' cy='22' r='2.2'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -161,11 +161,14 @@
     }
 
     @media (min-width: 768px) {
-      .app-shell { max-width: 880px; }
+      .app-shell { max-width: 960px; }
     }
 
-    .app-shell.tablet-wide {
-      max-width: 1180px;
+    @media (min-width: 1024px) {
+      .app-shell,
+      .app-shell.tablet-wide {
+        max-width: 1180px;
+      }
     }
 
     .stop-oneline {
@@ -2937,15 +2940,20 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* 2. iPad／桌機寬版真雙欄空間配置 */
+    /* 2. 自動裝置偵測與防跑版響應式配置（手機單欄／直向平板雙區單欄／橫向平板與桌機雙欄網格） */
     .home-layout {
       display: block;
+    }
+
+    .home-side-col,
+    .home-main-col {
+      min-width: 0;
     }
 
     @media (min-width: 768px) {
       .home-layout {
         display: grid;
-        grid-template-columns: 336px minmax(0, 1fr);
+        grid-template-columns: minmax(270px, 310px) minmax(0, 1fr);
         gap: 16px;
         align-items: start;
       }
@@ -2955,13 +2963,13 @@
         top: 0;
       }
 
-      /* 寬版地圖頁：底部抽屜自動轉為左側 350px 懸浮毛玻璃側邊卡 */
+      /* 寬版地圖頁：底部抽屜自動轉為左側懸浮毛玻璃側邊卡（自適應寬度防遮擋） */
       .map-sheet {
         left: 12px;
         top: 54px;
         bottom: auto;
         right: auto;
-        width: 350px;
+        width: clamp(290px, 38vw, 350px);
         max-height: calc(100% - 66px);
         overflow-y: auto;
         touch-action: auto;
@@ -2981,29 +2989,14 @@
       }
     }
 
-    .app-shell.tablet-wide #busListContainer {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      align-items: start;
-    }
-
-    .app-shell.tablet-wide #busListContainer > div[data-key^="__"] {
-      grid-column: 1 / -1;
-    }
-
-    .app-shell.tablet-wide #busListContainer .card {
-      margin-bottom: 0;
-    }
-
-    @media (min-width: 1080px) {
-      .app-shell {
-        max-width: 1140px;
+    @media (min-width: 1024px) {
+      .home-layout {
+        grid-template-columns: 336px minmax(0, 1fr);
       }
 
       #busListContainer {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
         gap: 10px;
         align-items: start;
       }
@@ -3013,6 +3006,7 @@
       }
 
       #busListContainer .card {
+        min-width: 0;
         margin-bottom: 0;
       }
     }
@@ -3058,7 +3052,6 @@
     </div>
     <div class="topbar-actions">
       <button type="button" class="theme-pill-switch" id="btnThemeToggle" role="switch" aria-checked="false" onclick="toggleThemeQuick()" title="切換淺色／深色外觀" aria-label="切換淺色／深色外觀"><span class="theme-pill-thumb" aria-hidden="true"></span><span class="theme-pill-ico sun" aria-hidden="true"><svg class="ico ico-xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><line x1="12" y1="2.5" x2="12" y2="4.5"/><line x1="12" y1="19.5" x2="12" y2="21.5"/><line x1="4.2" y1="4.2" x2="5.7" y2="5.7"/><line x1="18.3" y1="18.3" x2="19.8" y2="19.8"/><line x1="2.5" y1="12" x2="4.5" y2="12"/><line x1="19.5" y1="12" x2="21.5" y2="12"/><line x1="4.2" y1="19.8" x2="5.7" y2="18.3"/><line x1="18.3" y1="5.7" x2="19.8" y2="4.2"/></svg></span><span class="theme-pill-ico moon" aria-hidden="true"><svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"/></svg></span></button>
-      <button class="btn-top" id="btnLayout" onclick="toggleLayout()">寬版</button>
       <button class="btn-top" id="btnDemoToggle" onclick="toggleDemo()"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2"/></svg><span>演示</span></button>
     </div>
   </div>
@@ -3103,7 +3096,7 @@
     <button class="btn-demo btn-demo-reset" id="btnResetDemo" onclick="resetDemoState()"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 5 20 10 15 10"/><path d="M19.5 10A8 8 0 1 0 19 16"/></svg><span>一鍵重置演示狀態</span></button>
     <div class="demo-sys-info" id="topbarSub">
       <span>智慧垃圾清理系統</span>
-      <span>v17.1｜OSRM慢速節流＋內建備援・輪值排班</span>
+      <span>v17.2｜OSRM慢速節流＋內建備援・輪值排班</span>
     </div>
   </div>
 
@@ -7682,19 +7675,6 @@
     );
   }
 
-  function toggleLayout() {
-    const shell = document.getElementById("appShell");
-    const isWide = shell.classList.toggle("tablet-wide");
-    const btn = document.getElementById("btnLayout");
-    if (btn) {
-      btn.classList.toggle("active", isWide);
-      btn.textContent = isWide ? "標準" : "寬版";
-    }
-    if (state.tab === "map" && state.mapReadyAfterTransition) {
-      setTimeout(() => leafletMap?.invalidateSize(), 510);
-    }
-  }
-
   function toggleDemo() {
     document.getElementById("demoDrawer").classList.toggle("open");
     document.getElementById("btnDemoToggle").classList.toggle("active");
@@ -7986,7 +7966,35 @@
     renderAll();
   }, 1000);
 
+  function detectDeviceMode() {
+    const w = window.innerWidth || document.documentElement.clientWidth || 390;
+    const ua = navigator.userAgent || "";
+    const touchPoints = Number(navigator.maxTouchPoints || 0);
+    const isCoarse = typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
+    const isIPadOS = /Macintosh/i.test(ua) && touchPoints > 1;
+    const isIOS = /iPhone|iPad|iPod/i.test(ua) || isIPadOS;
+    const isAndroid = /Android/i.test(ua);
+
+    let device = "desktop";
+    if (w < 768) {
+      device = "mobile";
+    } else if (isIPadOS || /iPad|Tablet/i.test(ua) || (isCoarse && w < 1366)) {
+      device = "tablet";
+    }
+    const os = isIOS ? "ios" : (isAndroid ? "android" : "desktop");
+    document.documentElement.dataset.device = device;
+    document.documentElement.dataset.os = os;
+
+    const shell = document.getElementById("appShell");
+    if (shell) {
+      const shouldBeWide = w >= 1024;
+      shell.classList.toggle("tablet-wide", shouldBeWide);
+    }
+    return { device, os, width: w };
+  }
+
   function syncViewportLayout() {
+    detectDeviceMode();
     const vv = window.visualViewport;
     const vh = vv ? Math.round(vv.height) : window.innerHeight;
     const topOffset = vv ? Math.max(0, Math.round(vv.offsetTop)) : 0;
