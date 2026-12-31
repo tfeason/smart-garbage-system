@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#f5f5f7" id="metaThemeColor" />
-  <title>智慧垃圾清理系統 - 第三組互動原型 v18.1</title>
+  <title>智慧垃圾清理系統 - 第三組互動原型 v18.2</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='9' width='13.5' height='10.5' rx='1.8'/%3E%3Cpath d='M18 12.5h4.5L26 16.5v3h-8v-7Z'/%3E%3Ccircle cx='9.5' cy='22' r='2.2'/%3E%3Ccircle cx='21.5' cy='22' r='2.2'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -3341,6 +3341,169 @@
     .bus-card {
       padding: 13px;
     }
+
+    /* ===== v18.2：Apple HIG 克制視覺精修 ===== */
+
+    /* 1. 倒數縮小與克制字重：讓左側站名擁有寬敞空間 */
+    .eta-big {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.18;
+      letter-spacing: -0.015em;
+    }
+
+    .hero-stop-box.scheduled .eta-big {
+      font-size: 15.5px;
+      font-weight: 600;
+    }
+
+    .hero-stop-box.offduty .eta-big {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .eta-clock {
+      margin-top: 2px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .hero-stop-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .card-id-row {
+      font-weight: 600;
+    }
+
+    /* 2. 車次卡降框去雜訊：統一三顆底部按鈕為無框柔和膠囊，弱化一般選中外框 */
+    .bus-card.selected:not(.booked-focus) {
+      border-color: var(--border);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    .btn-quick {
+      height: 34px;
+      border-color: transparent;
+      background: rgba(15, 23, 42, 0.048);
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .btn-quick.ghost {
+      background: rgba(15, 23, 42, 0.048);
+      border-color: transparent;
+      color: var(--text-secondary);
+    }
+
+    .btn-quick.primary {
+      background: rgba(15, 118, 110, 0.10);
+      border-color: transparent;
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+
+    .btn-quick.booked {
+      background: rgba(180, 83, 9, 0.11);
+      border-color: transparent;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    html[data-theme="dark"] .btn-quick,
+    html[data-theme="dark"] .btn-quick.ghost {
+      background: rgba(255, 255, 255, 0.075);
+      border-color: transparent;
+      color: #c9d1d9;
+    }
+
+    html[data-theme="dark"] .btn-quick.primary {
+      background: rgba(45, 212, 191, 0.15);
+      border-color: transparent;
+      color: #5eead4;
+    }
+
+    html[data-theme="dark"] .btn-quick.booked {
+      background: rgba(251, 191, 36, 0.15);
+      border-color: transparent;
+      color: #fcd34d;
+    }
+
+    /* 3. 地圖右上精巧圖示對焦鈕 ＋ 弱化版權浮水印 ＋ 精簡車標標籤 */
+    .map-ctrl-btn.icon-only {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 12px;
+      justify-content: center;
+    }
+
+    .vm-label {
+      padding: 2.5px 7px;
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+
+    #realMap .leaflet-control-attribution {
+      font-size: 9px;
+      padding: 1px 5px;
+      background: rgba(255, 255, 255, 0.55) !important;
+      color: rgba(15, 23, 42, 0.45);
+      border-radius: 6px 0 0 0;
+    }
+
+    html[data-theme="dark"] #realMap .leaflet-control-attribution {
+      background: rgba(11, 15, 20, 0.55) !important;
+      color: rgba(240, 246, 252, 0.45);
+    }
+
+    /* 4. 車輛詳情：Apple Health 左對齊數據卡（上小圖示＋細灰標題，下中大號數字） */
+    .metric-box {
+      padding: 11px 12px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 5px;
+    }
+
+    .metric-head {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .metric-val {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      justify-content: flex-start;
+    }
+
+    .metric-sub {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: -2px;
+    }
+
+    .btn-primary {
+      height: 40px;
+      font-size: 13.5px;
+      font-weight: 600;
+      background: rgba(15, 118, 110, 0.11);
+      color: var(--primary-dark);
+      border-radius: 12px;
+    }
+
+    html[data-theme="dark"] .btn-primary {
+      background: rgba(45, 212, 191, 0.16);
+      color: #5eead4;
+    }
   </style>
 </head>
 <body>
@@ -3397,7 +3560,7 @@
     <button class="btn-demo btn-demo-reset" id="btnResetDemo" onclick="resetDemoState()"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 5 20 10 15 10"/><path d="M19.5 10A8 8 0 1 0 19 16"/></svg><span>一鍵重置演示狀態</span></button>
     <div class="demo-sys-info" id="topbarSub">
       <span>智慧垃圾清理系統</span>
-      <span>v18.1｜OSRM慢速節流＋內建備援・輪值排班</span>
+      <span>v18.2｜OSRM慢速節流＋內建備援・輪值排班</span>
     </div>
   </div>
 
@@ -3420,11 +3583,10 @@
             <select class="city-select" id="citySelect" aria-label="選擇縣市" onchange="switchCity(this.value)"></select>
             <div class="search-input-wrap">
               <span class="search-input-ico" aria-hidden="true"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg></span>
-              <input type="text" class="search-input" id="areaSearchInput" placeholder="區名、地標、車號或站名" oninput="syncSearchClearButton()" onkeydown="if(event.key==='Enter') runAreaSearch()" />
+              <input type="text" class="search-input" id="areaSearchInput" placeholder="搜尋區名、地標、車號或站名" oninput="syncSearchClearButton()" onkeydown="if(event.key==='Enter') runAreaSearch()" />
               <button type="button" class="btn-input-clear" id="btnSearchClear" aria-label="清除輸入" onclick="clearAreaSearch()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
             </div>
-            <button class="btn-search" onclick="runAreaSearch()">查詢</button>
-            <button class="btn-gps" onclick="useRealGPS()" title="GPS定位" aria-label="GPS定位"><svg class="ico ico-md" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg></button>
+            <button class="btn-gps" onclick="useRealGPS()" title="重新定位我的位置" aria-label="重新定位我的位置"><svg class="ico ico-md" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg></button>
           </div>
         </div>
         <div class="grouped-row">
@@ -3480,7 +3642,7 @@
       <div class="map-wrap" id="mapWrap">
         <div class="map-mode-badge" id="mapModeLabel">內建道路模擬軌跡</div>
         <div class="map-controls">
-          <button class="map-ctrl-btn" onclick="centerSelectedBus()"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg><span>對焦車輛</span></button>
+          <button class="map-ctrl-btn icon-only" onclick="centerSelectedBus()" title="對焦車輛" aria-label="對焦車輛"><svg class="ico ico-md" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg></button>
           <div class="map-weather-pill" id="mapWeatherPill"><span class="skeleton-bar" style="width:72px;"></span></div>
         </div>
         <div id="realMap"></div>
@@ -6116,12 +6278,14 @@
 
   function formatCountdown(sec) {
     if (sec <= 0) return "已到站";
-    const m = Math.floor(sec / 60), s = sec % 60;
-    return m === 0 ? `${s}秒` : `${m}分${s.toString().padStart(2, "0")}秒`;
+    if (sec < 60) return `${sec} 秒`;
+    return `${Math.round(sec / 60)} 分鐘`;
   }
 
   function formatRemainText(sec) {
-    return sec <= 0 ? "已到站" : `剩 ${formatCountdown(sec)}`;
+    if (sec <= 0) return "已到站";
+    if (sec < 60) return `剩 ${sec} 秒`;
+    return `約 ${Math.round(sec / 60)} 分`;
   }
 
   function formatTaiwanHourLabel(hour24) {
@@ -6757,10 +6921,10 @@
         <div class="card-header"><div style="min-width:0; flex:1;"><div style="font-size:18px; font-weight:700; letter-spacing:-0.015em;">${bus.id} <span style="font-size:12px; color:var(--muted); font-weight:600;">· ${CITIES[bus.city].name} ${bus.areaTag}</span></div><div class="stop-oneline-sm num" style="color:var(--muted); margin-top:2px;">${formatServiceDays(bus.serviceDays)}・表定 ${t.departTimeStr} 發車・距最近站 ${formatShortDistance(t.walkMeters)}</div></div><span class="badge ${t.offDutyToday ? "badge-offduty" : "badge-ok"}">${t.offDutyToday ? "今日定休" : "溫控正常"}</span></div>
         <div class="truck-visual">${buildVehicleIllustrationSvg(bus, fillColor, displayLoad)}</div>
         <div class="metrics-row">
-          <div class="metric-box"><div class="metric-val">${ico("thermometer", "ico-sm")}<span>${bus.temp.toFixed(1)}°C</span></div><div class="metric-lbl">車斗溫度</div></div>
-          <div class="metric-box"><div class="metric-val" style="color:var(--primary-dark);">${ico(w.iconKey || "sun", "ico-sm")}<span>${w.outdoorTemp}°C</span></div><div class="metric-lbl">室外氣溫</div></div>
-          <div class="metric-box"><div class="metric-val">${ico("clock", "ico-sm")}<span>${t.departTimeStr}</span></div><div class="metric-lbl">首站發車</div></div>
-          <div class="metric-box"><div class="metric-val">${t.offDutyToday ? "今日定休" : (bus.waitingSignal ? `${ico("signal", "ico-sm", "color:#dc2626;")}<span>紅燈 ${bus.waitingSignal.remainSec}s</span>` : "通行順暢")}</div><div class="metric-lbl stop-oneline-sm">${bus.waitingSignal ? "紅燈機率停等" : formatServiceDays(bus.serviceDays)}</div></div>
+          <div class="metric-box"><div class="metric-head">${ico("thermometer", "ico-xs")}<span>車斗溫度</span></div><div class="metric-val">${bus.temp.toFixed(1)}°C</div></div>
+          <div class="metric-box"><div class="metric-head">${ico(w.iconKey || "sun", "ico-xs")}<span>室外氣溫</span></div><div class="metric-val" style="color:var(--primary-dark);">${w.outdoorTemp}°C</div></div>
+          <div class="metric-box"><div class="metric-head">${ico("clock", "ico-xs")}<span>首站發車</span></div><div class="metric-val">${t.departTimeStr}</div></div>
+          <div class="metric-box"><div class="metric-head">${bus.waitingSignal ? ico("signal", "ico-xs", "color:#dc2626;") : ico("calendar", "ico-xs")}<span>${bus.waitingSignal ? "紅燈停等" : "排班狀態"}</span></div><div class="metric-val" style="${bus.waitingSignal ? "color:#dc2626;" : ""}">${t.offDutyToday ? "今日定休" : (bus.waitingSignal ? `剩 ${bus.waitingSignal.remainSec} 秒` : "通行順暢")}</div><div class="metric-sub stop-oneline-sm">${formatServiceDays(bus.serviceDays)}</div></div>
         </div>
         <button class="btn-primary" onclick="selectBusAndOpenMap('${bus.id}')">${ico("map", "ico-md")}<span>切換至真實地圖追蹤</span></button>
       </div>
@@ -7012,8 +7176,7 @@
     const pulseHtml = (!t.offDutyToday && !selectedBus.isRetired)
       ? `<span class="vehicle-pulse-ring"></span>`
       : "";
-    const displayLoad = getEffectiveLoad(selectedBus, t);
-    const markerText = `${selectedBus.id} ${shortArea}・${liveStatus.text}${t.offDutyToday ? "" : ` ${displayLoad}%`}`;
+    const markerText = selectedBus.id;
 
     // 行進方向：移動中即時更新；停靠／紅燈／待發等靜止狀態保留最後行進方向並降低透明度
     const isIdle = Boolean(t.offDutyToday || t.isScheduled || selectedBus.isRetired || selectedBus.isFullReturning
@@ -7042,7 +7205,7 @@
         html: markerHtml,
         iconAnchor: [14, 14]
       });
-      vehicleMarker = L.marker([t.curLat, t.curLng], { icon }).addTo(vehicleMarkerLayerGroup);
+      vehicleMarker = L.marker([t.curLat, t.curLng], { icon, zIndexOffset: 900 }).addTo(vehicleMarkerLayerGroup);
       vehicleMarkerBusId = selectedBus.id;
       vehicleMarkerHtml = markerHtml;
       vehicleMarkerStructSig = structSig;
@@ -7557,10 +7720,7 @@
       .sort((a, b) => calcGeoMeters(a.lat, a.lng, refLat, refLng) - calcGeoMeters(b.lat, b.lng, refLat, refLng))
       .slice(0, 4);
 
-    const cityShort = cityObj.name.replace(/[市縣]$/, "");
-    const prefix = state.userPos?.isGPS ? "附近快搜：" : `${cityShort}快搜：`;
-    const html = `<span style="font-size:11px; color:var(--muted); font-weight:700; flex-shrink:0;">${prefix}</span>` +
-      topAreas.map(a => `<span class="area-tag" onclick="quickSearchArea('${a.shortName}')">${a.shortName}</span>`).join("");
+    const html = topAreas.map(a => `<span class="area-tag" onclick="quickSearchArea('${a.shortName}')">${a.shortName}</span>`).join("");
     setHtmlIfChanged("quickAreaTags", html);
   }
 
@@ -7929,9 +8089,10 @@
     return bestCity;
   }
 
-  function useRealGPS() {
+  function useRealGPS(options = {}) {
+    const silent = Boolean(options && options.silent);
     if (!navigator.geolocation) {
-      showActionToast("此裝置或瀏覽器不支援 GPS 定位", { durationMs: 2800 });
+      if (!silent) showActionToast("此裝置或瀏覽器不支援 GPS 定位", { durationMs: 2800 });
       return;
     }
     navigator.geolocation.getCurrentPosition(
@@ -7943,14 +8104,16 @@
           .sort((a, b) => calcGeoMeters(lat, lng, a.lat, a.lng) - calcGeoMeters(lat, lng, b.lat, b.lng));
         const nearestArea = cityAreas[0];
         const gpsLabel = nearestArea
-          ? `GPS 定位（${CITIES[nearestCity].name}・近${nearestArea.shortName}）`
-          : `GPS 定位（${CITIES[nearestCity].name}）`;
+          ? `${CITIES[nearestCity].name}・近${nearestArea.shortName}`
+          : `${CITIES[nearestCity].name}目前位置`;
 
         state.routeSearchQuery = "";
         state.routeSearchIds = null;
         state.searchNotFoundQuery = "";
         state.userPos = { name: gpsLabel, lat, lng, isGPS: true };
-        state.areaSearchSummary = `<div style="background:var(--primary-light); color:var(--primary-dark); border:1px solid rgba(15,118,110,0.16); padding:6px 10px; border-radius:var(--radius-tag); font-weight:600; display:flex; align-items:center; justify-content:space-between; gap:8px;"><span class="ico-inline">${ico("locate", "ico-xs")}<span>${gpsLabel}</span></span><button class="btn-toast-close" style="color:var(--primary-dark);" onclick="clearAreaSearch()" aria-label="清除定位顯示">×</button></div>`;
+        if (!silent) {
+          state.areaSearchSummary = `<div style="background:var(--primary-light); color:var(--primary-dark); border:1px solid rgba(15,118,110,0.16); padding:6px 10px; border-radius:var(--radius-tag); font-weight:600; display:flex; align-items:center; justify-content:space-between; gap:8px;"><span class="ico-inline">${ico("locate", "ico-xs")}<span>已定位：${gpsLabel}</span></span><button class="btn-toast-close" style="color:var(--primary-dark);" onclick="clearAreaSearch()" aria-label="清除定位顯示">×</button></div>`;
+        }
 
         if (state.prevFilterBeforeSearch === null) {
           state.prevFilterBeforeSearch = state.filterMode;
@@ -7963,12 +8126,12 @@
           switchCity(nearestCity, { preserveUserPos: true, skipBookedCheck: true });
         } else {
           populateCitySelect();
-          fetchRealWeather();
+          fetchRealWeather({ immediate: true });
         }
         setFilter("nearest", true);
         renderAll({ force: true });
         const bookedBus = state.bookedBusId ? ROUTES.find(r => r.id === state.bookedBusId) : null;
-        if (bookedBus && bookedBus.city !== nearestCity) {
+        if (!silent && bookedBus && bookedBus.city !== nearestCity) {
           showActionToast(`預約車 ${bookedBus.id} 位於${CITIES[bookedBus.city].name}`, {
             undoLabel: "跳回預約車",
             onUndo: () => jumpToBookedBus()
@@ -7976,9 +8139,9 @@
         }
       },
       () => {
-        showActionToast("無法取得 GPS 定位", { durationMs: 2800 });
+        if (!silent) showActionToast("無法取得 GPS 定位", { durationMs: 2800 });
       },
-      { enableHighAccuracy: true, timeout: 8000 }
+      { enableHighAccuracy: !silent, timeout: 8000, maximumAge: silent ? 120000 : 0 }
     );
   }
 
@@ -8508,6 +8671,7 @@
   });
   scheduleCityRoadSnapping("kaohsiung");
   renderAll({ force: true });
+  useRealGPS({ silent: true });
 </script>
 </body>
 </html>
