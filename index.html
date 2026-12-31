@@ -1775,6 +1775,7 @@
     .metrics-row {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
+      grid-auto-rows: 1fr;
       gap: 8px;
       margin-top: 8px;
     }
@@ -7300,7 +7301,7 @@
           <div class="metric-box"><div class="metric-head">${ico("thermometer", "ico-xs")}<span>車斗溫度</span></div><div class="metric-val">${bus.temp.toFixed(1)}°C</div></div>
           <div class="metric-box"><div class="metric-head">${ico(w.iconKey || "sun", "ico-xs")}<span>室外氣溫</span></div><div class="metric-val" style="color:var(--primary-dark);">${w.outdoorTemp}°C</div></div>
           <div class="metric-box"><div class="metric-head">${ico("clock", "ico-xs")}<span>首站發車</span></div><div class="metric-val">${t.departTimeStr}</div></div>
-          <div class="metric-box"><div class="metric-head">${bus.waitingSignal ? ico("signal", "ico-xs", "color:#dc2626;") : ico("calendar", "ico-xs")}<span>${bus.waitingSignal ? "紅燈停等" : "排班狀態"}</span></div><div class="metric-val" style="${bus.waitingSignal ? "color:#dc2626;" : ""}">${t.offDutyToday ? "今日定休" : (bus.waitingSignal ? `剩 ${bus.waitingSignal.remainSec} 秒` : "通行順暢")}</div><div class="metric-sub stop-oneline-sm">${formatServiceDays(bus.serviceDays)}</div></div>
+          <div class="metric-box"><div class="metric-head">${bus.waitingSignal ? ico("signal", "ico-xs", "color:#dc2626;") : ico("calendar", "ico-xs")}<span>${bus.waitingSignal ? "紅燈停等" : "排班狀態"}</span></div><div class="metric-val" style="${bus.waitingSignal ? "color:#dc2626;" : ""}">${t.offDutyToday ? "今日定休" : (bus.waitingSignal ? `剩 ${bus.waitingSignal.remainSec} 秒` : "通行順暢")}</div></div>
         </div>
         <button class="btn-primary" onclick="selectBusAndOpenMap('${bus.id}')">${ico("map", "ico-md")}<span>切換至真實地圖追蹤</span></button>
       </div>
