@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#f5f5f7" id="metaThemeColor" />
-  <title>智慧垃圾清理系統 - 第三組互動原型 v19.0</title>
+  <title>智慧垃圾清理系統 - 第三組互動原型 v19.1</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='9' width='13.5' height='10.5' rx='1.8'/%3E%3Cpath d='M18 12.5h4.5L26 16.5v3h-8v-7Z'/%3E%3Ccircle cx='9.5' cy='22' r='2.2'/%3E%3Ccircle cx='21.5' cy='22' r='2.2'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -516,6 +516,143 @@
     @keyframes toastSlideIn {
       from { opacity: 0; transform: translateY(-8px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+
+    .arrival-banner-host {
+      position: fixed;
+      top: calc(10px + env(safe-area-inset-top, 0px));
+      left: 12px;
+      right: 12px;
+      z-index: 1320;
+      pointer-events: none;
+      display: flex;
+      justify-content: center;
+    }
+
+    .arrival-banner {
+      position: relative;
+      pointer-events: auto;
+      width: 100%;
+      max-width: 420px;
+      background: rgba(255, 255, 255, 0.88);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      backdrop-filter: saturate(180%) blur(20px);
+      color: var(--text);
+      border: 1px solid rgba(15, 23, 42, 0.10);
+      border-radius: 18px;
+      padding: 11px 12px 13px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 12px 32px rgba(15, 23, 42, 0.14);
+      touch-action: pan-x;
+      user-select: none;
+      transition: transform 0.18s ease, opacity 0.18s ease;
+      animation: arrivalBannerIn 0.34s cubic-bezier(0.2, 0.9, 0.25, 1);
+    }
+
+    .arrival-banner-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .arrival-banner-icon.soon {
+      background: rgba(217, 119, 6, 0.14);
+      color: #b45309;
+    }
+
+    .arrival-banner-icon.arrived {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .arrival-banner-icon.takeover {
+      background: rgba(220, 38, 38, 0.12);
+      color: #dc2626;
+    }
+
+    .arrival-banner-main {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .arrival-banner-head {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .arrival-banner-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .arrival-banner-bus {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .arrival-banner-body {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .arrival-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .btn-arrival-cta {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .arrival-banner-grabber {
+      position: absolute;
+      left: 50%;
+      bottom: 4px;
+      width: 28px;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.14);
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    @keyframes arrivalBannerIn {
+      from { opacity: 0; transform: translateY(-18px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .spinner {
@@ -3226,9 +3363,33 @@
     html[data-theme="dark"] .map-ctrl-btn,
     html[data-theme="dark"] .map-mode-badge,
     html[data-theme="dark"] .map-weather-pill,
-    html[data-theme="dark"] .action-toast {
+    html[data-theme="dark"] .action-toast,
+    html[data-theme="dark"] .arrival-banner {
       border-color: rgba(255, 255, 255, 0.12);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 26px rgba(0, 0, 0, 0.52);
+    }
+
+    html[data-theme="dark"] .arrival-banner {
+      background: rgba(28, 34, 43, 0.88);
+    }
+
+    html[data-theme="dark"] .arrival-banner-icon.soon {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+    }
+
+    html[data-theme="dark"] .arrival-banner-icon.arrived {
+      background: rgba(20, 184, 166, 0.20);
+      color: #2dd4bf;
+    }
+
+    html[data-theme="dark"] .arrival-banner-icon.takeover {
+      background: rgba(248, 113, 113, 0.18);
+      color: #f87171;
+    }
+
+    html[data-theme="dark"] .arrival-banner-grabber {
+      background: rgba(255, 255, 255, 0.20);
     }
 
     /* D. 車輛詳情時刻表：iOS Inset Grouped 大圓角卡片＋左縮排 0.5px 髮絲線 */
@@ -3905,6 +4066,7 @@
   </div>
 
   <div class="action-toast-host" id="actionToastHost" aria-live="polite"></div>
+  <div class="arrival-banner-host" id="arrivalBannerHost" aria-live="assertive"></div>
 
   <div class="demo-drawer" id="demoDrawer">
     <div class="demo-group-lbl"><svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><line x1="12" y1="2.5" x2="12" y2="4.5"/><line x1="12" y1="19.5" x2="12" y2="21.5"/><line x1="2.5" y1="12" x2="4.5" y2="12"/><line x1="19.5" y1="12" x2="21.5" y2="12"/></svg>外觀顯示（淺色／深色手動調整）</div>
@@ -3944,7 +4106,7 @@
     <button class="btn-demo btn-demo-reset" id="btnResetDemo" onclick="resetDemoState()"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 5 20 10 15 10"/><path d="M19.5 10A8 8 0 1 0 19 16"/></svg><span>一鍵重置演示狀態</span></button>
     <div class="demo-sys-info" id="topbarSub">
       <span>智慧垃圾清理系統</span>
-      <span>v19.0｜OSRM慢速節流＋內建備援・輪值排班</span>
+      <span>v19.1｜OSRM慢速節流＋內建備援・輪值排班</span>
     </div>
   </div>
 
@@ -5603,6 +5765,8 @@
     selectedBusId: "KHY-0101",
     detailPinnedBusId: null,
     bookedBusId: null,
+    arrivalBanner: null,
+    bookingNotify: { busId: null, cycle: 0, soonSent: false, arrivedSent: false, prevProgress: null, prevStartsInSec: null },
     loadingBusId: null,
     actionToast: null,
     holidayMode: "none",
@@ -6577,6 +6741,211 @@
     }
   }
 
+  let arrivalBannerTimer = null;
+
+  function resetBookingNotify(busId = null) {
+    state.bookingNotify = {
+      busId: busId || null,
+      cycle: 0,
+      soonSent: false,
+      arrivedSent: false,
+      prevProgress: null,
+      prevStartsInSec: null
+    };
+  }
+
+  function showArrivalBanner({ busId, stage = "soon", title = "", body = "", durationMs = 6500 } = {}) {
+    if (arrivalBannerTimer) {
+      clearTimeout(arrivalBannerTimer);
+      arrivalBannerTimer = null;
+    }
+    state.arrivalBanner = {
+      id: Date.now(),
+      busId: busId || state.bookedBusId || "",
+      stage,
+      title,
+      body
+    };
+    renderArrivalBanner();
+    if (durationMs > 0) {
+      arrivalBannerTimer = setTimeout(() => {
+        arrivalBannerTimer = null;
+        state.arrivalBanner = null;
+        renderArrivalBanner();
+      }, durationMs);
+    }
+  }
+
+  function dismissArrivalBanner() {
+    if (arrivalBannerTimer) {
+      clearTimeout(arrivalBannerTimer);
+      arrivalBannerTimer = null;
+    }
+    state.arrivalBanner = null;
+    renderArrivalBanner();
+  }
+
+  function handleArrivalBannerAction(busId) {
+    dismissArrivalBanner();
+    if (!busId) return;
+    if (state.tab === "map" && state.selectedBusId === busId) {
+      mapAutoFollow = true;
+      centerSelectedBus({ animate: true });
+      return;
+    }
+    selectBusAndOpenMap(busId);
+  }
+
+  function initArrivalBannerSwipe() {
+    const host = document.getElementById("arrivalBannerHost");
+    if (!host || host.__swipeBound) return;
+    host.__swipeBound = true;
+
+    let startY = 0;
+    let startX = 0;
+    let activeBanner = null;
+    let tracking = false;
+
+    host.addEventListener("pointerdown", e => {
+      if (e.target && e.target.closest && e.target.closest("button")) return;
+      const bannerEl = host.querySelector ? host.querySelector(".arrival-banner") : null;
+      if (!bannerEl || !state.arrivalBanner) return;
+      tracking = true;
+      activeBanner = bannerEl;
+      startY = e.clientY || 0;
+      startX = e.clientX || 0;
+    });
+
+    host.addEventListener("pointermove", e => {
+      if (!tracking || !activeBanner) return;
+      const dy = (e.clientY || 0) - startY;
+      const dx = (e.clientX || 0) - startX;
+      if (dy < 0 && Math.abs(dy) > Math.abs(dx)) {
+        const pull = Math.max(-44, dy * 0.78);
+        activeBanner.style.transform = `translateY(${pull.toFixed(1)}px)`;
+        activeBanner.style.opacity = String(Math.max(0.3, 1 + dy / 58).toFixed(2));
+        if (dy <= -24) {
+          tracking = false;
+          activeBanner = null;
+          dismissArrivalBanner();
+        }
+      }
+    });
+
+    const resetBannerSwipe = e => {
+      if (!tracking) return;
+      const dy = ((e && e.clientY) || startY) - startY;
+      tracking = false;
+      if (dy <= -24) {
+        activeBanner = null;
+        dismissArrivalBanner();
+        return;
+      }
+      if (activeBanner) {
+        activeBanner.style.transform = "";
+        activeBanner.style.opacity = "";
+        activeBanner = null;
+      }
+    };
+
+    host.addEventListener("pointerup", resetBannerSwipe);
+    host.addEventListener("pointercancel", resetBannerSwipe);
+  }
+
+  function renderArrivalBanner() {
+    const host = document.getElementById("arrivalBannerHost");
+    if (!host) return;
+    const b = state.arrivalBanner;
+    if (!b) {
+      if (host.__html !== "") {
+        host.innerHTML = "";
+        host.__html = "";
+      }
+      return;
+    }
+    const stageCls = b.stage === "arrived" ? "arrived" : (b.stage === "takeover" ? "takeover" : "soon");
+    const iconHtml = b.stage === "arrived"
+      ? ico("truck", "ico-sm")
+      : (b.stage === "takeover" ? ico("alert", "ico-sm") : ico("clock", "ico-sm"));
+    const ctaText = (state.tab === "map" && state.selectedBusId === b.busId) ? "對焦" : "追蹤";
+    const safeBusId = escapeHtml(b.busId);
+    const html = `
+      <div class="arrival-banner ${stageCls}" role="status" data-banner-id="${b.id}">
+        <div class="arrival-banner-icon ${stageCls}" aria-hidden="true">${iconHtml}</div>
+        <div class="arrival-banner-main">
+          <div class="arrival-banner-head">
+            <span class="arrival-banner-title">${escapeHtml(b.title)}</span>
+            <span class="arrival-banner-bus num">${safeBusId}</span>
+          </div>
+          <div class="arrival-banner-body">${escapeHtml(b.body)}</div>
+        </div>
+        <div class="arrival-banner-actions">
+          <button type="button" class="btn-arrival-cta" onclick="handleArrivalBannerAction('${safeBusId}')">${ctaText}</button>
+          <button type="button" class="btn-toast-close" onclick="dismissArrivalBanner()" aria-label="關閉到站通知">×</button>
+        </div>
+        <div class="arrival-banner-grabber" aria-hidden="true"></div>
+      </div>
+    `;
+    if (host.__html !== html) {
+      host.innerHTML = html;
+      host.__html = html;
+    }
+  }
+
+  function checkBookedVehicleNotification() {
+    if (!state.bookedBusId) return;
+    const bus = ROUTES.find(r => r.id === state.bookedBusId);
+    if (!bus || bus.city !== state.currentCity || bus.isRetired || !isBusScheduledToday(bus)) return;
+    if (bus.isFullReturning || bus.incidentType) return;
+
+    if (!state.bookingNotify || state.bookingNotify.busId !== bus.id) {
+      resetBookingNotify(bus.id);
+    }
+    const bn = state.bookingNotify;
+    const t = getBusTelemetry(bus);
+    const maxIdx = bus.stops.length - 1;
+    const clamped = Math.min(bus.progress, maxIdx);
+
+    // 跑完一圈重回起點時，重置通知旗標以便下一趟重新提醒
+    if (bn.prevProgress !== null && clamped + 1 < bn.prevProgress) {
+      bn.soonSent = false;
+      bn.arrivedSent = false;
+      bn.cycle += 1;
+    }
+
+    const stopName = parseStopDisplay(t.nearestStop.name).nameOnly;
+    const arrivedAtNearest = !t.isScheduled && !t.offDutyToday && (
+      (bus.collectingCountdown > 0 && Math.round(clamped) === t.nearestIdx)
+      || (bn.prevProgress !== null && bn.prevProgress < t.nearestIdx && clamped >= t.nearestIdx && clamped - t.nearestIdx <= 1.2)
+      || (t.nearestIdx === 0 && bn.prevStartsInSec !== null && bn.prevStartsInSec > 0 && bus.startsInSec === 0)
+    );
+
+    if (!bn.arrivedSent && arrivedAtNearest) {
+      bn.arrivedSent = true;
+      bn.soonSent = true;
+      showArrivalBanner({
+        busId: bus.id,
+        stage: "arrived",
+        title: "預約車輛已抵達",
+        body: `${stopName}・正在現場收運中`,
+        durationMs: 7000
+      });
+    } else if (!bn.soonSent && !bn.arrivedSent && !t.isScheduled && !t.offDutyToday && !t.isFinished && !t.hasPassedNearest && t.nearestRemainSec <= 180) {
+      bn.soonSent = true;
+      const remainLabel = t.nearestRemainSec <= 0 ? "即將進站" : `${formatRemainText(t.nearestRemainSec)}抵達`;
+      showArrivalBanner({
+        busId: bus.id,
+        stage: "soon",
+        title: "預約車輛即將抵達",
+        body: `${stopName}・${remainLabel}，建議準備倒垃圾`,
+        durationMs: 6500
+      });
+    }
+
+    bn.prevProgress = clamped;
+    bn.prevStartsInSec = bus.startsInSec;
+  }
+
   function bookVehicleWithLoading(busId) {
     const bus = ROUTES.find(r => r.id === busId);
     if (bus && !isBusScheduledToday(bus)) {
@@ -6590,9 +6959,13 @@
     state.loadingBusId = null;
     if (state.bookedBusId === busId) {
       state.bookedBusId = null;
+      resetBookingNotify(null);
+      dismissArrivalBanner();
     } else {
       state.bookedBusId = busId;
       state.selectedBusId = busId;
+      resetBookingNotify(busId);
+      dismissArrivalBanner();
     }
     renderAll({ force: true });
   }
@@ -6854,6 +7227,18 @@
     newBus.roadErrorReason = problemBus.roadErrorReason;
     ROUTES.splice(ROUTES.findIndex(r => r.id === problemBus.id) + 1, 0, newBus);
     state.selectedBusId = newId;
+    if (state.bookedBusId === problemBus.id) {
+      state.bookedBusId = newId;
+      resetBookingNotify(newId);
+      const reasonText = reason === "fire" ? "發生異常停駛" : (reason === "crash" ? "通報車禍停駛" : "已滿載返場");
+      showArrivalBanner({
+        busId: newId,
+        stage: "takeover",
+        title: "預約車輛已自動改追接管車",
+        body: `${problemBus.id} ${reasonText}，已改為追蹤 ${newId}`,
+        durationMs: 6800
+      });
+    }
     state.systemAlert = reason === "fire" ? `${ico("flame", "ico-sm", "color:#dc2626;")} 失火警報（65°C）：${problemBus.id} 停駛，已加派 ${newId} 接管！`
       : (reason === "crash" ? `${ico("alert", "ico-sm", "color:#dc2626;")} 車禍通報：${problemBus.id} 停駛，已加派 ${newId} 接管！` : `${ico("box", "ico-sm", "color:#dc2626;")} 滿載 100%：${problemBus.id} 返場，已加派 ${newId} 接管！`);
     invalidateStaticMapLayers();
@@ -8987,6 +9372,8 @@
     if (removedIds.has(state.selectedBusId)) state.selectedBusId = baseOf(state.selectedBusId);
     if (removedIds.has(state.detailPinnedBusId)) state.detailPinnedBusId = null;
     if (removedIds.has(state.bookedBusId)) state.bookedBusId = baseOf(state.bookedBusId);
+    resetBookingNotify(state.bookedBusId);
+    dismissArrivalBanner();
 
     // 2. 恢復 1x 速度與進行中狀態
     if (state.speedMultiplier !== 1) toggleSpeed(true);
@@ -9134,6 +9521,7 @@
         bus.loadFrac = 0;
       }
     });
+    checkBookedVehicleNotification();
     renderAll();
   }, 1000);
 
@@ -9210,7 +9598,7 @@
     if (!host || host.__pageSwipeBound) return;
     host.__pageSwipeBound = true;
 
-    const EXCLUDE_SEL = "input, textarea, select, .segmented-control, .theme-pill-switch, #mapSheet, #realMap, #mapBusPills, #detailBusPills, #quickAreaTags, #regionRow, .action-toast, .demo-drawer";
+    const EXCLUDE_SEL = "input, textarea, select, .segmented-control, .theme-pill-switch, #mapSheet, #realMap, #mapBusPills, #detailBusPills, #quickAreaTags, #regionRow, .action-toast, .arrival-banner, .demo-drawer";
     let startX = 0;
     let startY = 0;
     let lastX = 0;
@@ -9406,6 +9794,7 @@
   syncViewportLayout();
   initMapSheetDrag();
   initActionToastSwipe();
+  initArrivalBannerSwipe();
   initSegmentedSwipe();
   initEdgeFades();
   initThemePillSwipe();
