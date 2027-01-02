@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#f5f5f7" id="metaThemeColor" />
-  <title>智慧垃圾清理系統 - 第三組互動原型 v19.12</title>
+  <title>智慧垃圾清理系統 - 第三組互動原型 v19.13</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='9' width='13.5' height='10.5' rx='1.8'/%3E%3Cpath d='M18 12.5h4.5L26 16.5v3h-8v-7Z'/%3E%3Ccircle cx='9.5' cy='22' r='2.2'/%3E%3Ccircle cx='21.5' cy='22' r='2.2'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -752,112 +752,6 @@
       cursor: pointer;
     }
 
-    .demo-drawer {
-      background: #182230;
-      color: #f8fafc;
-      padding: 0 14px;
-      border-bottom: 0 solid rgba(255, 255, 255, 0.10);
-      font-size: 12px;
-      flex-shrink: 0;
-      max-height: 0;
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      overflow: hidden;
-      -webkit-overflow-scrolling: touch;
-      z-index: 999;
-      transition: max-height 0.34s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.26s ease, padding 0.3s ease, visibility 0.34s ease;
-    }
-
-    .demo-drawer.open {
-      max-height: 58%;
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
-      padding: 10px 14px 12px;
-      border-bottom-width: 1px;
-      overflow-y: auto;
-    }
-
-    .demo-group-lbl {
-      font-size: 11px;
-      color: #94a3b8;
-      margin: 10px 0 6px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .demo-group-lbl:first-child {
-      margin-top: 2px;
-    }
-
-    .demo-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-    }
-
-    .demo-switch-card {
-      grid-column: span 2;
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.10);
-      border-radius: var(--radius-control);
-      padding: 8px 11px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .demo-switch-card .ios-switch {
-      background: rgba(255, 255, 255, 0.22);
-    }
-
-    .demo-switch-card .ios-switch.on {
-      background: #14b8a6;
-    }
-
-    .btn-demo {
-      background: rgba(255, 255, 255, 0.08);
-      color: #f1f5f9;
-      border: 1px solid rgba(255, 255, 255, 0.10);
-      padding: 8px 10px;
-      border-radius: var(--radius-control);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: left;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .btn-demo.on {
-      background: var(--primary);
-      border-color: rgba(94, 234, 212, 0.45);
-      color: #fff;
-    }
-
-    .btn-demo.warn {
-      background: #991b1b;
-      border-color: rgba(248, 113, 113, 0.45);
-    }
-
-    .demo-sys-info {
-      margin-top: 12px;
-      padding-top: 9px;
-      border-top: 1px solid rgba(255, 255, 255, 0.10);
-      font-size: 11px;
-      color: #94a3b8;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-variant-numeric: tabular-nums;
-    }
-
     .content {
       flex: 1;
       min-height: 0;
@@ -869,8 +763,7 @@
     }
 
     /* Apple 風格極細 4px 膠囊捲軸：靜止時透明隱藏，捲動或移入時顯現 */
-    .content,
-    .demo-drawer {
+    .content {
       scrollbar-width: thin;
       scrollbar-color: transparent transparent;
     }
@@ -879,23 +772,16 @@
       scrollbar-color: var(--scrollbar-thumb) transparent;
     }
 
-    .demo-drawer.is-scrolling {
-      scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
-    }
-
-    .content::-webkit-scrollbar,
-    .demo-drawer::-webkit-scrollbar {
+    .content::-webkit-scrollbar {
       width: 4px;
       height: 4px;
     }
 
-    .content::-webkit-scrollbar-track,
-    .demo-drawer::-webkit-scrollbar-track {
+    .content::-webkit-scrollbar-track {
       background: transparent;
     }
 
-    .content::-webkit-scrollbar-thumb,
-    .demo-drawer::-webkit-scrollbar-thumb {
+    .content::-webkit-scrollbar-thumb {
       background: transparent;
       border-radius: 999px;
     }
@@ -906,14 +792,6 @@
 
     .content::-webkit-scrollbar-thumb:hover {
       background: var(--scrollbar-thumb-hover);
-    }
-
-    .demo-drawer.is-scrolling::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.28);
-    }
-
-    .demo-drawer::-webkit-scrollbar-thumb:hover {
-      background: rgba(255, 255, 255, 0.42);
     }
 
     /* 地圖頁滿版視野模式：取消外層垂直捲動，由地圖撐滿高度與底部抽屜承載資訊 */
@@ -2737,15 +2615,6 @@
       cursor: pointer;
     }
 
-    /* 演示抽屜：一鍵重置 */
-    .btn-demo.btn-demo-reset {
-      width: 100%;
-      margin-top: 12px;
-      justify-content: center;
-      background: rgba(248, 113, 113, 0.14);
-      border-color: rgba(248, 113, 113, 0.38);
-    }
-
     .theme-pill-switch {
       position: relative;
       width: 56px;
@@ -4092,7 +3961,7 @@
     </div>
     <div class="topbar-actions">
       <button type="button" class="theme-pill-switch" id="btnThemeToggle" role="switch" aria-checked="false" onclick="toggleThemeQuick()" title="切換淺色／深色外觀" aria-label="切換淺色／深色外觀"><span class="theme-pill-thumb" aria-hidden="true"></span><span class="theme-pill-ico sun" aria-hidden="true"><svg class="ico ico-xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><line x1="12" y1="2.5" x2="12" y2="4.5"/><line x1="12" y1="19.5" x2="12" y2="21.5"/><line x1="4.2" y1="4.2" x2="5.7" y2="5.7"/><line x1="18.3" y1="18.3" x2="19.8" y2="19.8"/><line x1="2.5" y1="12" x2="4.5" y2="12"/><line x1="19.5" y1="12" x2="21.5" y2="12"/><line x1="4.2" y1="19.8" x2="5.7" y2="18.3"/><line x1="18.3" y1="5.7" x2="19.8" y2="4.2"/></svg></span><span class="theme-pill-ico moon" aria-hidden="true"><svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"/></svg></span></button>
-      <span class="version-pill num" id="topbarVersion" aria-label="系統版本 v19.12">v19.12</span>
+      <span class="version-pill num" id="topbarVersion" aria-label="系統版本 v19.13">v19.13</span>
     </div>
   </div>
 
@@ -9193,197 +9062,6 @@
     );
   }
 
-  let demoDrawerTimer = null;
-  function toggleDemo() {
-    const drawer = document.getElementById("demoDrawer");
-    const btn = document.getElementById("btnDemoToggle");
-    if (!drawer) return;
-    if (demoDrawerTimer) {
-      clearTimeout(demoDrawerTimer);
-      demoDrawerTimer = null;
-    }
-    const willOpen = !drawer.classList.contains("open");
-    if (willOpen) {
-      drawer.classList.add("open");
-      const maxCap = Math.round(window.innerHeight * 0.58);
-      const targetH = Math.min(drawer.scrollHeight || maxCap, maxCap);
-      drawer.style.maxHeight = "0px";
-      void drawer.offsetHeight;
-      drawer.style.maxHeight = `${targetH}px`;
-      demoDrawerTimer = setTimeout(() => {
-        demoDrawerTimer = null;
-        if (drawer.classList.contains("open")) drawer.style.maxHeight = "";
-      }, 360);
-    } else {
-      const curH = drawer.getBoundingClientRect().height;
-      drawer.style.maxHeight = `${Math.round(curH)}px`;
-      void drawer.offsetHeight;
-      drawer.classList.remove("open");
-      drawer.style.maxHeight = "0px";
-      demoDrawerTimer = setTimeout(() => {
-        demoDrawerTimer = null;
-        if (!drawer.classList.contains("open")) drawer.style.maxHeight = "";
-      }, 360);
-    }
-    if (btn) btn.classList.toggle("active", willOpen);
-    if (state.tab === "map" && state.mapReadyAfterTransition && leafletMap) {
-      setTimeout(() => leafletMap.invalidateSize(), 360);
-    }
-  }
-
-  function toggleRunning(silent = false) {
-    state.running = !state.running;
-    const btn = document.getElementById("btnRun");
-    if (btn) {
-      btn.classList.toggle("on", state.running);
-      btn.setAttribute("aria-checked", state.running ? "true" : "false");
-    }
-    const lbl = document.getElementById("btnRunLabel");
-    if (lbl) {
-      lbl.innerHTML = state.running
-        ? `${ico("play", "ico-sm")}<span>即時行車模擬（進行中）</span>`
-        : `${ico("pause", "ico-sm")}<span>即時行車模擬（已暫停）</span>`;
-    }
-    if (!silent) {
-      showActionToast(
-        state.running ? "已繼續即時行車模擬" : "已暫停即時行車模擬",
-        {
-          undoLabel: state.running ? "再暫停" : "繼續模擬",
-          onUndo: () => toggleRunning(true)
-        }
-      );
-    }
-  }
-
-  function toggleSpeed(silent = false) {
-    state.speedMultiplier = state.speedMultiplier === 1 ? 4 : 1;
-    const btn = document.getElementById("btnSpeed");
-    if (btn) {
-      btn.classList.toggle("on", state.speedMultiplier === 4);
-      btn.innerHTML = `${ico("bolt", "ico-sm")}<span>速度：${state.speedMultiplier}x（切 ${state.speedMultiplier === 1 ? 4 : 1}x）</span>`;
-    }
-    if (!silent) {
-      showActionToast(`模擬速度已切換為 ${state.speedMultiplier}x`, {
-        undoLabel: `切回 ${state.speedMultiplier === 1 ? 4 : 1}x`,
-        onUndo: () => toggleSpeed(true)
-      });
-    }
-  }
-
-  function cycleWeather() {
-    const prevIdx = state.weatherIdx;
-    state.weatherIdx = (state.weatherIdx + 1) % WEATHER_PRESETS.length;
-    const curW = WEATHER_PRESETS[state.weatherIdx];
-    renderAll({ force: true });
-    showActionToast(`天氣情境：${curW.condition}`, {
-      undoLabel: "還原",
-      onUndo: () => {
-        state.weatherIdx = prevIdx;
-        renderAll({ force: true });
-        const prevW = WEATHER_PRESETS[prevIdx];
-        showActionToast(`已還原天氣：${prevW.condition}`, { durationMs: 2400 });
-      }
-    });
-  }
-
-  function forceAllRedLights(silent = false) {
-    const candidates = ROUTES.filter(b => b.city === state.currentCity && isBusScheduledToday(b) && trafficSignalEngine.canEvaluateBus(b));
-    const hadWaiting = candidates.some(b => b.waitingSignal && b.waitingSignal.remainSec > 0);
-    trafficSignalEngine.toggleManualOverride(state.currentCity);
-    renderAll({ force: true });
-    if (!silent) {
-      if (candidates.length === 0) {
-        showActionToast("目前本市無可測試紅燈之執勤車輛", { durationMs: 2400 });
-        return;
-      }
-      showActionToast(
-        hadWaiting ? "已解除紅燈停等測試" : "已觸發紅燈停等測試（5–7秒）",
-        {
-          undoLabel: hadWaiting ? "重新測試" : "解除紅燈",
-          onUndo: () => forceAllRedLights(true)
-        }
-      );
-    }
-  }
-
-  function launchWaitingBuses() {
-    const snapshot = [];
-    ROUTES.forEach(b => {
-      if (b.city === state.currentCity && isBusScheduledToday(b) && b.startsInSec > 0) {
-        snapshot.push({ bus: b, startsInSec: b.startsInSec });
-        b.startsInSec = 0;
-      }
-    });
-    renderAll({ force: true });
-    if (snapshot.length === 0) {
-      showActionToast("目前本市沒有「待發車」班次", { durationMs: 2400 });
-      return;
-    }
-    showActionToast(`已發車 ${snapshot.length} 班待發車路線`, {
-      undoLabel: "還原排程",
-      onUndo: () => {
-        snapshot.forEach(({ bus, startsInSec }) => {
-          bus.startsInSec = startsInSec;
-          if (startsInSec > 0) {
-            bus.load = 0;
-            bus.loadFrac = 0;
-          }
-        });
-        renderAll({ force: true });
-        showActionToast("已還原待發車排程", { durationMs: 2400 });
-      }
-    });
-  }
-
-  function resetDemoState() {
-    // 1. 移除所有接管車，並把原車輛的突發事件狀態還原
-    const removedIds = new Set();
-    for (let i = ROUTES.length - 1; i >= 0; i--) {
-      if (isTakeoverBus(ROUTES[i])) {
-        removedIds.add(ROUTES[i].id);
-        ROUTES.splice(i, 1);
-      }
-    }
-    ROUTES.forEach(bus => {
-      const affected = Boolean(bus.incidentType || bus.isFullReturning || bus.isRetired || bus.dispatchCount > 0);
-      bus.waitingSignal = null;
-      if (affected) {
-        bus.incidentType = null;
-        bus.isFullReturning = false;
-        bus.isRetired = false;
-        bus.returnCountdown = 0;
-        bus.dispatchCount = 0;
-        bus.collectingCountdown = 0;
-        bus.temp = 29.5;
-        bus.load = 0;
-        bus.loadFrac = 0;
-        bus.progress = 0;
-        bus.lastCollectedStopIdx = 0;
-      }
-    });
-    state.systemAlert = "";
-    const baseOf = id => {
-      const m = id ? id.match(/^(.*)-接管\d+$/) : null;
-      return m ? m[1] : id;
-    };
-    if (removedIds.has(state.selectedBusId)) state.selectedBusId = baseOf(state.selectedBusId);
-    if (removedIds.has(state.detailPinnedBusId)) state.detailPinnedBusId = null;
-    if (removedIds.has(state.bookedBusId)) state.bookedBusId = baseOf(state.bookedBusId);
-    resetBookingNotify(state.bookedBusId);
-    dismissArrivalBanner();
-
-    // 2. 恢復 1x 速度與進行中狀態
-    if (state.speedMultiplier !== 1) toggleSpeed(true);
-    if (!state.running) toggleRunning(true);
-
-    // 3. 重設為真實系統星期（內部會重繪）
-    clearVehicleMarker();
-    invalidateStaticMapLayers();
-    applySimDay(new Date().getDay());
-    renderAll({ force: true });
-    showActionToast("已重置演示狀態", { durationMs: 2200 });
-  }
-
   // ===== v14.3：減少重繪造成的閃爍與點擊中斷 =====
   let uiPressing = false;
   let uiPressStartedAt = 0;
@@ -9595,7 +9273,7 @@
     if (!host || host.__pageSwipeBound) return;
     host.__pageSwipeBound = true;
 
-    const EXCLUDE_SEL = "input, textarea, select, .segmented-control, .theme-pill-switch, #mapSheet, #realMap, #mapBusPills, #detailBusPills, #quickAreaTags, #regionRow, .action-toast, .arrival-banner, .demo-drawer";
+    const EXCLUDE_SEL = "input, textarea, select, .segmented-control, .theme-pill-switch, #mapSheet, #realMap, #mapBusPills, #detailBusPills, #quickAreaTags, #regionRow, .action-toast, .arrival-banner";
     let startX = 0;
     let startY = 0;
     let lastX = 0;
@@ -9786,7 +9464,6 @@
     mainContentEl.addEventListener("scroll", onMainContentScroll, { passive: true });
     bindAutoHideScrollbar(mainContentEl);
   }
-  bindAutoHideScrollbar(document.getElementById("demoDrawer"));
 
   syncViewportLayout();
   initMapSheetDrag();
