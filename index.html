@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="智慧清運" />
-  <title>智慧垃圾清理系統 - 第三組互動原型 v20.2</title>
+  <title>智慧垃圾清理系統 - 第三組互動原型 v20.3</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='9' width='13.5' height='10.5' rx='1.8'/%3E%3Cpath d='M18 12.5h4.5L26 16.5v3h-8v-7Z'/%3E%3Ccircle cx='9.5' cy='22' r='2.2'/%3E%3Ccircle cx='21.5' cy='22' r='2.2'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='9' width='13.5' height='10.5' rx='1.8'/%3E%3Cpath d='M18 12.5h4.5L26 16.5v3h-8v-7Z'/%3E%3Ccircle cx='9.5' cy='22' r='2.2'/%3E%3Ccircle cx='21.5' cy='22' r='2.2'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
@@ -796,6 +796,17 @@
 
     .content::-webkit-scrollbar-thumb:hover {
       background: var(--scrollbar-thumb-hover);
+    }
+
+    /* 捲動區邊緣柔和淡出（Soft Edge Feathering）：底緣常駐 18px、捲動後頂緣啟用 12px，不影響地圖頁 */
+    .content:not(.map-mode) {
+      -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 18px), transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 18px), transparent 100%);
+    }
+
+    .content:not(.map-mode).is-scrolled {
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12px, #000 calc(100% - 18px), transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0, #000 12px, #000 calc(100% - 18px), transparent 100%);
     }
 
     /* 地圖頁滿版視野模式：取消外層垂直捲動，由地圖撐滿高度與底部抽屜承載資訊 */
@@ -2164,11 +2175,11 @@
       width: 100%;
       height: 100%;
       z-index: 1;
-      background: #eceee9;
+      background: #f2efe9;
     }
 
     #realMap .leaflet-tile-pane {
-      filter: saturate(0.82) brightness(1.02) contrast(0.98);
+      filter: saturate(0.86) contrast(0.98);
     }
 
     /* 起點／終點輕量膠囊標記 */
@@ -2961,7 +2972,6 @@
     html.theme-switching .booked-watch-mini,
     html.theme-switching .map-wrap,
     html.theme-switching #realMap,
-    html.theme-switching #realMap .leaflet-tile-pane,
     html.theme-switching .map-ctrl-btn,
     html.theme-switching .map-mode-badge,
     html.theme-switching .map-weather-pill,
@@ -3060,10 +3070,10 @@
     html[data-theme="dark"] .timeline-node { border-color: #64748b; }
     html[data-theme="dark"] .timeline-row.passed .timeline-node { background: #475569; border-color: #475569; }
     html[data-theme="dark"] .pill-tag { background: rgba(255, 255, 255, 0.08); }
-    html[data-theme="dark"] .map-wrap { background: #161b22; }
-    html[data-theme="dark"] #realMap { background: #1a2027; }
-    html[data-theme="dark"] #realMap .leaflet-tile-pane { filter: invert(0.92) hue-rotate(180deg) brightness(0.86) contrast(0.88) saturate(0.55); }
-    html[data-theme="dark"] #realMap .leaflet-tooltip { background: #21262d; color: var(--text); border-color: var(--border-strong); box-shadow: var(--shadow-float); }
+    html[data-theme="dark"] .map-wrap { background: #0e0e10; }
+    html[data-theme="dark"] #realMap { background: #0e0e10; }
+    html[data-theme="dark"] #realMap .leaflet-tile-pane { filter: invert(0.94) hue-rotate(180deg) brightness(0.82) contrast(0.94) saturate(0.42); }
+    html[data-theme="dark"] #realMap .leaflet-tooltip { background: #2c2c2e; color: var(--text); border-color: var(--border-strong); box-shadow: var(--shadow-float); }
     html[data-theme="dark"] .map-ctrl-btn,
     html[data-theme="dark"] .map-mode-badge,
     html[data-theme="dark"] .map-weather-pill { background: rgba(22, 27, 34, 0.94); }
@@ -4245,7 +4255,7 @@
     </div>
     <div class="topbar-actions">
       <button type="button" class="theme-pill-switch" id="btnThemeToggle" role="switch" aria-checked="false" onclick="toggleThemeQuick()" title="切換淺色／深色外觀" aria-label="切換淺色／深色外觀"><span class="theme-pill-thumb" aria-hidden="true"></span><span class="theme-pill-ico sun" aria-hidden="true"><svg class="ico ico-xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><line x1="12" y1="2.5" x2="12" y2="4.5"/><line x1="12" y1="19.5" x2="12" y2="21.5"/><line x1="4.2" y1="4.2" x2="5.7" y2="5.7"/><line x1="18.3" y1="18.3" x2="19.8" y2="19.8"/><line x1="2.5" y1="12" x2="4.5" y2="12"/><line x1="19.5" y1="12" x2="21.5" y2="12"/><line x1="4.2" y1="19.8" x2="5.7" y2="18.3"/><line x1="18.3" y1="5.7" x2="19.8" y2="4.2"/></svg></span><span class="theme-pill-ico moon" aria-hidden="true"><svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"/></svg></span></button>
-      <span class="version-pill num" id="topbarVersion" aria-label="系統版本 v20.2">v20.2</span>
+      <span class="version-pill num" id="topbarVersion" aria-label="系統版本 v20.3">v20.3</span>
     </div>
   </div>
 
@@ -5971,6 +5981,7 @@
     }
 
     if (state.tab === "map") {
+      if (contentEl) contentEl.classList.remove("is-scrolled");
       if (topbar) {
         topbar.style.setProperty("--tb-p", "0");
         topbar.classList.remove("scrolled");
@@ -5982,6 +5993,7 @@
     if (topbar) topbar.classList.remove("flat-title");
     const activeLargeHeader = state.tab === "detail" ? detailLargeHeader : homeLargeHeader;
     const scrollTop = contentEl ? Math.max(0, contentEl.scrollTop || 0) : 0;
+    if (contentEl) contentEl.classList.toggle("is-scrolled", scrollTop > 4);
     const largeRatio = Math.min(1, scrollTop / 32);
     const barRatio = Math.min(1, Math.max(0, (scrollTop - 16) / 26));
     if (activeLargeHeader) {
@@ -8343,7 +8355,11 @@
       }
     }
     leafletMap = L.map("realMap", { zoomControl: false }).setView(initCenter, initZoom);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(leafletMap);
+    L.tileLayer("https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}", {
+      maxZoom: 19,
+      maxNativeZoom: 18,
+      attribution: "&copy; 內政部國土測繪中心"
+    }).addTo(leafletMap);
     staticRouteLayerGroup = L.layerGroup().addTo(leafletMap);
     dynamicVehicleLayerGroup = L.layerGroup().addTo(leafletMap);
     vehicleMarkerLayerGroup = L.layerGroup().addTo(leafletMap);
