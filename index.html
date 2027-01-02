@@ -2283,6 +2283,10 @@
       background: #f2efe9;
     }
 
+    #realMap .leaflet-tile-pane {
+      filter: saturate(0.86) contrast(0.98);
+    }
+
     /* 起點／終點輕量膠囊標記 */
     .stop-endpoint-pill {
       display: inline-flex;
@@ -3182,6 +3186,7 @@
     html[data-theme="dark"] .pill-tag { background: rgba(255, 255, 255, 0.08); }
     html[data-theme="dark"] .map-wrap { background: #0e0e10; }
     html[data-theme="dark"] #realMap { background: #0e0e10; }
+    html[data-theme="dark"] #realMap .leaflet-tile-pane { filter: invert(0.94) hue-rotate(180deg) brightness(0.82) contrast(0.94) saturate(0.42); }
     html[data-theme="dark"] #realMap .leaflet-tooltip { background: #2c2c2e; color: var(--text); border-color: var(--border-strong); box-shadow: var(--shadow-float); }
     html[data-theme="dark"] .map-ctrl-btn,
     html[data-theme="dark"] .map-mode-badge,
@@ -6685,14 +6690,9 @@
       const b = document.getElementById(btnMap[k]);
       if (b) b.classList.toggle("on", themePreference === k);
     });
-    if (prev && prev !== resolved) {
-      if (typeof mapTileLayer !== "undefined" && mapTileLayer && typeof getCartoTileUrl === "function") {
-        mapTileLayer.setUrl(getCartoTileUrl(resolved === "dark"));
-      }
-      if (typeof state !== "undefined" && state.tab === "map" && typeof leafletMap !== "undefined" && leafletMap) {
-        invalidateStaticMapLayers();
-        renderMapPage({ forceStatic: false });
-      }
+    if (prev && prev !== resolved && typeof state !== "undefined" && state.tab === "map" && typeof leafletMap !== "undefined" && leafletMap) {
+      invalidateStaticMapLayers();
+      renderMapPage({ forceStatic: false });
     }
   }
 
@@ -8498,13 +8498,6 @@
     }
   }
 
-  let mapTileLayer = null;
-  function getCartoTileUrl(isDark) {
-    return isDark
-      ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-      : "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
-  }
-
   function initRealMap() {
     if (leafletMap || typeof L === "undefined") return;
     let initCenter = CITIES[state.currentCity].center;
@@ -8518,11 +8511,10 @@
       }
     }
     leafletMap = L.map("realMap", { zoomControl: false }).setView(initCenter, initZoom);
-    const isDarkMap = document.documentElement.dataset.theme === "dark";
-    mapTileLayer = L.tileLayer(getCartoTileUrl(isDarkMap), {
-      subdomains: "abcd",
+    L.tileLayer("https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}", {
       maxZoom: 19,
-      attribution: "&copy; OpenStreetMap contributors &copy; CARTO"
+      maxNativeZoom: 18,
+      attribution: "&copy; 內政部國土測繪中心"
     }).addTo(leafletMap);
     staticRouteLayerGroup = L.layerGroup().addTo(leafletMap);
     dynamicVehicleLayerGroup = L.layerGroup().addTo(leafletMap);
