@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#f5f5f7" id="metaThemeColor" />
-  <title>智慧垃圾清理系統 - 第三組互動原型 v19.12</title>
+  <title>智慧垃圾清理系統 - 第三組互動原型 v20.0</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='9' width='13.5' height='10.5' rx='1.8'/%3E%3Cpath d='M18 12.5h4.5L26 16.5v3h-8v-7Z'/%3E%3Ccircle cx='9.5' cy='22' r='2.2'/%3E%3Ccircle cx='21.5' cy='22' r='2.2'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -1006,17 +1006,44 @@
       align-items: center;
     }
 
-    .city-select {
-      width: 92px;
+    .city-select-wrap {
+      position: relative;
+      width: 96px;
       height: 34px;
       flex-shrink: 0;
-      padding: 0 6px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .city-select {
+      width: 100%;
+      height: 100%;
+      padding: 0 24px 0 10px;
       border-radius: var(--radius-inner);
       border: 1px solid var(--border);
       font-size: 13px;
       font-weight: 700;
       color: var(--text);
       background: var(--bg);
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+    }
+
+    .city-select-chevron {
+      position: absolute;
+      right: 7px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 13px;
+      height: 13px;
+      color: var(--muted);
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      pointer-events: none;
     }
 
     .search-input-wrap {
@@ -1203,6 +1230,10 @@
       background: radial-gradient(circle at 92% 14%, rgba(59, 130, 246, 0.085) 0%, rgba(59, 130, 246, 0) 58%), var(--card);
     }
 
+    .weather-strip.tone-night {
+      background: radial-gradient(circle at 92% 14%, rgba(99, 102, 241, 0.085) 0%, rgba(99, 102, 241, 0) 58%), var(--card);
+    }
+
     .weather-top {
       display: flex;
       justify-content: space-between;
@@ -1283,6 +1314,10 @@
 
     .weather-strip.tone-rain .weather-sky-ico {
       color: #2563eb;
+    }
+
+    .weather-strip.tone-night .weather-sky-ico {
+      color: #4f46e5;
     }
 
     .weather-cond {
@@ -1371,6 +1406,10 @@
 
     .weather-hour-ico.is-hot {
       color: var(--accent);
+    }
+
+    .weather-hour-ico.is-night {
+      color: #4f46e5;
     }
 
     .weather-hour-temp {
@@ -2531,6 +2570,18 @@
       height: 21px;
     }
 
+    .nav-icon .ico-solid {
+      display: none;
+    }
+
+    .nav-item.active .nav-icon .ico-outline {
+      display: none;
+    }
+
+    .nav-item.active .nav-icon .ico-solid {
+      display: block;
+    }
+
     /* ===== v15.6：旗艦級空間感、動態體驗與日夜自適應 ===== */
 
     /* 橫向捲動列表邊緣漸層遮罩（兩端僅在可捲動方向淡出） */
@@ -2886,8 +2937,11 @@
     html[data-theme="dark"] .weather-strip { background: radial-gradient(circle at 92% 14%, rgba(45, 212, 191, 0.11) 0%, rgba(45, 212, 191, 0) 60%), var(--card); border-color: var(--border); box-shadow: var(--shadow); }
     html[data-theme="dark"] .weather-strip.tone-hot { background: radial-gradient(circle at 92% 14%, rgba(251, 191, 36, 0.11) 0%, rgba(251, 191, 36, 0) 60%), var(--card); }
     html[data-theme="dark"] .weather-strip.tone-rain { background: radial-gradient(circle at 92% 14%, rgba(96, 165, 250, 0.11) 0%, rgba(96, 165, 250, 0) 60%), var(--card); }
+    html[data-theme="dark"] .weather-strip.tone-night { background: radial-gradient(circle at 92% 14%, rgba(129, 140, 248, 0.13) 0%, rgba(129, 140, 248, 0) 60%), var(--card); }
     html[data-theme="dark"] .weather-strip.tone-rain .weather-sky-ico,
     html[data-theme="dark"] .weather-hour-ico.is-rain { color: #93c5fd; }
+    html[data-theme="dark"] .weather-strip.tone-night .weather-sky-ico,
+    html[data-theme="dark"] .weather-hour-ico.is-night { color: #a5b4fc; }
     html[data-theme="dark"] .holiday-banner.midautumn .holiday-ico-box { background: rgba(129, 140, 248, 0.16); color: #a5b4fc; border-color: rgba(165, 180, 252, 0.22); }
     html[data-theme="dark"] .fx-xmas-a { color: rgba(203, 213, 225, 0.62); }
     html[data-theme="dark"] .fx-xmas-b { color: rgba(94, 234, 212, 0.52); }
@@ -4120,7 +4174,7 @@
     <button class="btn-demo btn-demo-reset" id="btnResetDemo" onclick="resetDemoState()"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 5 20 10 15 10"/><path d="M19.5 10A8 8 0 1 0 19 16"/></svg><span>一鍵重置演示狀態</span></button>
     <div class="demo-sys-info" id="topbarSub">
       <span>智慧垃圾清理系統</span>
-      <span>v19.12｜OSRM慢速節流＋內建備援・輪值排班</span>
+      <span>v20.0｜OSRM慢速節流＋內建備援・輪值排班</span>
     </div>
   </div>
 
@@ -4140,7 +4194,10 @@
       <div class="search-hub">
         <div class="grouped-row">
           <div class="hub-top-row">
-            <select class="city-select" id="citySelect" aria-label="選擇縣市" onchange="switchCity(this.value)"></select>
+            <div class="city-select-wrap">
+              <select class="city-select" id="citySelect" aria-label="選擇縣市" onchange="switchCity(this.value)"></select>
+              <svg class="city-select-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="7 9 12 4 17 9"/><polyline points="7 15 12 20 17 15"/></svg>
+            </div>
             <div class="search-input-wrap">
               <span class="search-input-ico" aria-hidden="true"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg></span>
               <input type="text" class="search-input" id="areaSearchInput" placeholder="搜尋區名、地標、車號或站名" oninput="syncSearchClearButton()" onkeydown="if(event.key==='Enter') runAreaSearch()" />
@@ -4220,15 +4277,24 @@
 
   <div class="bottom-nav">
     <button class="nav-item active" id="nav-home" onclick="switchTab('home')">
-      <span class="nav-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg></span>
+      <span class="nav-icon" aria-hidden="true">
+        <svg class="ico ico-outline" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+        <svg class="ico ico-solid" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M11.36 2.74a1 1 0 0 1 1.28 0l9 7.5a1 1 0 0 1-.64 1.76H19.5V20a1.5 1.5 0 0 1-1.5 1.5h-4a1 1 0 0 1-1-1v-4.5h-2v4.5a1 1 0 0 1-1 1H6A1.5 1.5 0 0 1 4.5 20v-8H3a1 1 0 0 1-.64-1.76l9-7.5Z"/></svg>
+      </span>
       <span>班次搜尋</span>
     </button>
     <button class="nav-item" id="nav-map" onclick="switchTab('map')">
-      <span class="nav-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21 3 6"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg></span>
+      <span class="nav-icon" aria-hidden="true">
+        <svg class="ico ico-outline" viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21 3 6"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+        <svg class="ico ico-solid" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M8.25 3.12 3.44 5.52A1 1 0 0 0 2.9 6.42v13.86a.75.75 0 0 0 1.09.67l4.26-2.13V3.12Zm1.5 0v15.7l4.5 2.25V5.37l-4.5-2.25Zm6 2.25v15.7l4.81-2.4a1 1 0 0 0 .54-.9V3.91a.75.75 0 0 0-1.09-.67l-4.26 2.13Z"/></svg>
+      </span>
       <span>即時地圖</span>
     </button>
     <button class="nav-item" id="nav-detail" onclick="switchTab('detail')">
-      <span class="nav-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="6" width="13" height="10" rx="1.5"/><path d="M15 9h4l3 3.5V16h-7V9Z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg></span>
+      <span class="nav-icon" aria-hidden="true">
+        <svg class="ico ico-outline" viewBox="0 0 24 24"><rect x="2" y="6" width="13" height="10" rx="1.5"/><path d="M15 9h4l3 3.5V16h-7V9Z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+        <svg class="ico ico-solid" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M3.5 5.25A2.25 2.25 0 0 0 1.25 7.5v8.25A1.75 1.75 0 0 0 3 17.5h1.26a3.01 3.01 0 0 1 5.48 0h5.52a3.01 3.01 0 0 1 5.48 0H21.5a1.25 1.25 0 0 0 1.25-1.25v-3.57c0-.46-.16-.9-.46-1.25l-2.88-3.36A2 2 0 0 0 17.9 7.5h-2.15v-.02A2.25 2.25 0 0 0 13.5 5.25h-10Zm12.25 3.75h2.15c.16 0 .31.07.42.19l2.14 2.51h-4.71V9ZM7 16.25a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5Zm11 0a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5Z"/></svg>
+      </span>
       <span>車輛詳情</span>
     </button>
   </div>
@@ -4259,6 +4325,7 @@
     sun: `<circle cx="12" cy="12" r="4.5"/><line x1="12" y1="2.5" x2="12" y2="4.5"/><line x1="12" y1="19.5" x2="12" y2="21.5"/><line x1="4.2" y1="4.2" x2="5.7" y2="5.7"/><line x1="18.3" y1="18.3" x2="19.8" y2="19.8"/><line x1="2.5" y1="12" x2="4.5" y2="12"/><line x1="19.5" y1="12" x2="21.5" y2="12"/><line x1="4.2" y1="19.8" x2="5.7" y2="18.3"/><line x1="18.3" y1="5.7" x2="19.8" y2="4.2"/>`,
     sunHot: `<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>`,
     cloudRain: `<path d="M17.5 15.5H8a4.5 4.5 0 1 1 .9-8.9A5.5 5.5 0 0 1 19.8 8.5a3.5 3.5 0 0 1-2.3 7Z"/><line x1="9" y1="18.5" x2="8" y2="21"/><line x1="13" y1="18.5" x2="12" y2="21"/><line x1="17" y1="18.5" x2="16" y2="21"/>`,
+    cloudMoon: `<path d="M13 18H7.5a3.8 3.8 0 1 1 .7-7.5A4.6 4.6 0 0 1 17 12.2a2.9 2.9 0 0 1-1.9 5.8H13Z"/><path d="M15.2 6.8a4.2 4.2 0 0 1 5.6 5.2 3.3 3.3 0 0 1-3.1-3.3c0-.7.2-1.4.6-1.9a4.2 4.2 0 0 0-3.1 0Z"/>`,
     thermometer: `<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0Z"/><circle cx="12" cy="17.5" r="1.4" fill="currentColor" stroke="none"/>`,
     list: `<line x1="8" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="20" y2="12"/><line x1="8" y1="18" x2="20" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"/>`,
     road: `<path d="M6 20 9 4"/><path d="M18 20 15 4"/><line x1="12" y1="6" x2="12" y2="9"/><line x1="12" y1="13" x2="12" y2="16"/>`,
@@ -7086,26 +7153,80 @@
     return `晚上${h - 12}時`;
   }
 
-  function renderWeatherSlotIcon(code, sizeClass = "ico-md") {
+  function getTaiwanHourNow() {
+    try {
+      const h = Number(new Intl.DateTimeFormat("en-US", {
+        timeZone: "Asia/Taipei",
+        hour: "2-digit",
+        hour12: false
+      }).format(new Date()));
+      if (Number.isFinite(h)) return h % 24;
+    } catch (e) {}
+    return new Date().getHours();
+  }
+
+  function isNightHour(hour) {
+    const h = ((Number(hour) % 24) + 24) % 24;
+    return h >= 18 || h < 6;
+  }
+
+  function resolveWeatherVisual(w) {
+    const raw = w || {};
+    const isDay = typeof raw.isDay === "boolean" ? raw.isDay : !isNightHour(getTaiwanHourNow());
+    const shortCond = String(raw.condition || "").replace(/[（(][^）)]*[）)]/g, "").replace(/^即時/, "").trim() || raw.condition || "";
+    const isRain = raw.tone === "rain" || raw.iconKey === "cloudRain";
+    const isCloudy = !isRain && (raw.iconKey === "cloud" || raw.iconKey === "cloudMoon");
+    if (!isDay) {
+      return {
+        isDay: false,
+        iconKey: isRain ? "cloudRain" : (isCloudy ? "cloudMoon" : "moon"),
+        tone: isRain ? "rain" : "night",
+        condition: isRain ? (shortCond || "降雨") : (isCloudy ? "多雲" : "晴朗")
+      };
+    }
+    return {
+      isDay: true,
+      iconKey: raw.iconKey || "sun",
+      tone: raw.tone || "",
+      condition: shortCond
+    };
+  }
+
+  function renderWeatherSlotIcon(code, sizeClass = "ico-md", isDay = true) {
     if (code === "cloudRain" || (typeof code === "number" && code >= 51)) {
       return ico("cloudRain", sizeClass);
     }
+    if (code === "cloudMoon") return ico("cloudMoon", sizeClass);
+    if (code === "moon") return ico("moon", sizeClass);
     if (code === "cloud" || (typeof code === "number" && code >= 2)) {
+      if (!isDay) return ico("cloudMoon", sizeClass);
       return `<svg class="ico ${sizeClass}" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 18H8a4.5 4.5 0 1 1 .9-8.9A5.5 5.5 0 0 1 19.8 11a3.5 3.5 0 0 1-2.3 7Z"/></svg>`;
     }
+    if (!isDay) return ico("moon", sizeClass);
     return ico(code === "sunHot" ? "sunHot" : "sun", sizeClass);
   }
 
   function buildFallbackHourly(w) {
-    const nowHour = new Date().getHours();
+    const nowHour = getTaiwanHourNow();
     const base = Number(w.outdoorTemp) || 25;
     const offsets = [0, 1, 1, 0, -1, -2];
     const baseKey = w.tone === "rain" ? "cloudRain" : (w.tone === "hot" ? "sunHot" : "cloud");
-    return offsets.map((diff, idx) => ({
-      hour: (nowHour + idx + 1) % 24,
-      temp: Math.round(base + diff),
-      code: idx < 2 ? (w.iconKey || baseKey) : baseKey
-    }));
+    return offsets.map((diff, idx) => {
+      const hour = (nowHour + idx + 1) % 24;
+      const isDay = !isNightHour(hour);
+      const rawCode = idx < 2 ? (w.iconKey || baseKey) : baseKey;
+      const code = (rawCode === "moon" || rawCode === "sun" || rawCode === "sunHot")
+        ? (isDay ? (w.tone === "hot" ? "sunHot" : "sun") : "moon")
+        : (rawCode === "cloudMoon" || rawCode === "cloud")
+          ? (isDay ? "cloud" : "cloudMoon")
+          : rawCode;
+      return {
+        hour,
+        temp: Math.round(base + diff),
+        code,
+        isDay
+      };
+    });
   }
 
   const WEATHER_COOLDOWN_MS = 1500;
@@ -7187,7 +7308,7 @@
     const seq = ++weatherReqSeq;
     weatherLastReqAt = Date.now();
     try {
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${state.userPos.lat}&longitude=${state.userPos.lng}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&forecast_days=2&timezone=Asia%2FTaipei`;
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${state.userPos.lat}&longitude=${state.userPos.lng}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,is_day&hourly=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min&forecast_days=2&timezone=Asia%2FTaipei`;
       const res = await fetch(url);
       if (seq !== weatherReqSeq) return;
       if (!res.ok) {
@@ -7199,7 +7320,8 @@
       const cur = data.current;
       if (!cur) return;
       const temp = Math.round(cur.temperature_2m), humidity = Math.round(cur.relative_humidity_2m);
-      const isRain = cur.weather_code >= 51, isCloudy = !isRain && cur.weather_code >= 2, isHot = !isRain && !isCloudy && temp >= 31;
+      const curIsDay = (cur.is_day === 0 || cur.is_day === 1) ? cur.is_day === 1 : !isNightHour(getTaiwanHourNow());
+      const isRain = cur.weather_code >= 51, isCloudy = !isRain && cur.weather_code >= 2, isHot = curIsDay && !isRain && !isCloudy && temp >= 31;
       const locLabel = getWeatherDistrictLabel();
       const highTemp = Array.isArray(data.daily?.temperature_2m_max) ? Math.round(data.daily.temperature_2m_max[0]) : temp + 2;
       const lowTemp = Array.isArray(data.daily?.temperature_2m_min) ? Math.round(data.daily.temperature_2m_min[0]) : temp - 4;
@@ -7208,23 +7330,29 @@
       const hTimes = data.hourly?.time || [];
       const hTemps = data.hourly?.temperature_2m || [];
       const hCodes = data.hourly?.weather_code || [];
+      const hIsDays = data.hourly?.is_day || [];
       const curPrefix = String(cur.time || "").slice(0, 13);
       let startIdx = hTimes.findIndex(t => String(t).slice(0, 13) > curPrefix);
       if (startIdx < 0) startIdx = 0;
       for (let i = 0; i < 6 && startIdx + i < hTimes.length; i++) {
         const ts = String(hTimes[startIdx + i]);
         const hr = Number(ts.slice(11, 13));
+        const slotHour = Number.isFinite(hr) ? hr : ((getTaiwanHourNow() + i + 1) % 24);
+        const rawSlotDay = hIsDays[startIdx + i];
+        const slotIsDay = (rawSlotDay === 0 || rawSlotDay === 1) ? rawSlotDay === 1 : !isNightHour(slotHour);
         hourly.push({
-          hour: Number.isFinite(hr) ? hr : ((new Date().getHours() + i + 1) % 24),
+          hour: slotHour,
           temp: Math.round(hTemps[startIdx + i]),
-          code: Number(hCodes[startIdx + i] || 0)
+          code: Number(hCodes[startIdx + i] || 0),
+          isDay: slotIsDay
         });
       }
 
       WEATHER_PRESETS[0] = {
-        iconKey: isRain ? "cloudRain" : (isCloudy ? "cloud" : (isHot ? "sunHot" : "sun")),
-        tone: isRain ? "rain" : (isHot ? "hot" : ""),
-        condition: isRain ? "降雨" : (isCloudy ? "多雲" : (isHot ? "晴朗高溫" : "晴時多雲")),
+        iconKey: isRain ? "cloudRain" : (isCloudy ? (curIsDay ? "cloud" : "cloudMoon") : (curIsDay ? (isHot ? "sunHot" : "sun") : "moon")),
+        tone: isRain ? "rain" : (!curIsDay ? "night" : (isHot ? "hot" : "")),
+        condition: isRain ? "降雨" : (isCloudy ? "多雲" : (!curIsDay ? "晴朗" : (isHot ? "晴朗高溫" : "晴時多雲"))),
+        isDay: curIsDay,
         outdoorTemp: temp, highTemp, lowTemp, humidity, rainProb: isRain ? 80 : 15,
         wind: `風速 ${Math.round(cur.wind_speed_10m)} km/h`,
         advice: isRain ? `偵測到${locLabel}降雨，自動微調行車節奏` : (isHot ? `偵測到${locLabel}高溫，加強車斗蓄熱監測` : `已即時同步${locLabel}室外氣溫與濕度`),
@@ -7296,27 +7424,28 @@
 
   function renderWeatherBanner() {
     const w = WEATHER_PRESETS[state.weatherIdx];
+    const vis = resolveWeatherVisual(w);
     const locLabel = getWeatherDistrictLabel();
-    const wIconKey = w.iconKey || "sun";
-    const shortCond = String(w.condition || "").replace(/[（(][^）)]*[）)]/g, "").replace(/^即時/, "").trim() || w.condition;
     const highTemp = typeof w.highTemp === "number" ? w.highTemp : Math.round(Number(w.outdoorTemp) + 2);
     const lowTemp = typeof w.lowTemp === "number" ? w.lowTemp : Math.round(Number(w.outdoorTemp) - 5);
     const hourlyList = Array.isArray(w.hourly) && w.hourly.length === 6 ? w.hourly : buildFallbackHourly(w);
     const bannerEl = document.getElementById("weatherBanner");
     if (bannerEl) {
-      bannerEl.classList.toggle("tone-hot", w.tone === "hot");
-      bannerEl.classList.toggle("tone-rain", w.tone === "rain");
+      bannerEl.classList.toggle("tone-hot", vis.tone === "hot");
+      bannerEl.classList.toggle("tone-rain", vis.tone === "rain");
+      bannerEl.classList.toggle("tone-night", vis.tone === "night");
       bannerEl.classList.toggle("expanded", Boolean(state.weatherExpanded));
       bannerEl.setAttribute("aria-expanded", state.weatherExpanded ? "true" : "false");
     }
     const hourlyHtml = hourlyList.map(slot => {
+      const slotIsDay = typeof slot.isDay === "boolean" ? slot.isDay : !isNightHour(slot.hour);
       const isSlotRain = slot.code === "cloudRain" || (typeof slot.code === "number" && slot.code >= 51);
-      const isSlotHot = slot.code === "sunHot";
-      const cls = isSlotRain ? "is-rain" : (isSlotHot ? "is-hot" : "");
+      const isSlotHot = slotIsDay && slot.code === "sunHot";
+      const cls = isSlotRain ? "is-rain" : (!slotIsDay ? "is-night" : (isSlotHot ? "is-hot" : ""));
       return `
         <div class="weather-hour-col">
           <span class="weather-hour-lbl">${formatTaiwanHourLabel(slot.hour)}</span>
-          <span class="weather-hour-ico ${cls}">${renderWeatherSlotIcon(slot.code, "ico-sm")}</span>
+          <span class="weather-hour-ico ${cls}">${renderWeatherSlotIcon(slot.code, "ico-sm", slotIsDay)}</span>
           <span class="weather-hour-temp">${slot.temp}°</span>
         </div>
       `;
@@ -7331,9 +7460,9 @@
           <div class="weather-temp">${w.outdoorTemp}°</div>
         </div>
         <div class="weather-right">
-          <div class="weather-sky-ico">${renderWeatherSlotIcon(wIconKey, "ico-md")}</div>
+          <div class="weather-sky-ico">${renderWeatherSlotIcon(vis.iconKey, "ico-md", vis.isDay)}</div>
           <div class="weather-right-info">
-            <div class="weather-cond">${shortCond}</div>
+            <div class="weather-cond">${vis.condition}</div>
             <div class="weather-hilo" style="margin-top:1px;">
               <span><span class="weather-hilo-lbl">高</span>${highTemp}°</span>
               <span><span class="weather-hilo-lbl">低</span>${lowTemp}°</span>
@@ -7347,7 +7476,7 @@
       </div>
     `;
     setHtmlIfChanged("weatherBanner", weatherHtml);
-    setHtmlIfChanged("mapWeatherPill", `${renderWeatherSlotIcon(wIconKey, "ico-xs")}<span>${locLabel} ${w.outdoorTemp}°</span>`);
+    setHtmlIfChanged("mapWeatherPill", `${renderWeatherSlotIcon(vis.iconKey, "ico-xs", vis.isDay)}<span>${locLabel} ${w.outdoorTemp}°</span>`);
   }
 
   function getShortUserPosLabel() {
@@ -7766,7 +7895,7 @@
         <div class="truck-visual">${buildVehicleIllustrationSvg(bus, fillColor, displayLoad)}</div>
         <div class="metrics-row">
           <div class="metric-box"><div class="metric-head">${ico("thermometer", "ico-xs")}<span>車斗溫度</span></div><div class="metric-val">${bus.temp.toFixed(1)}°C</div></div>
-          <div class="metric-box"><div class="metric-head">${ico(w.iconKey || "sun", "ico-xs")}<span>室外氣溫</span></div><div class="metric-val" style="color:var(--primary-dark);">${w.outdoorTemp}°C</div></div>
+          <div class="metric-box"><div class="metric-head">${renderWeatherSlotIcon(resolveWeatherVisual(w).iconKey, "ico-xs", resolveWeatherVisual(w).isDay)}<span>室外氣溫</span></div><div class="metric-val" style="color:var(--primary-dark);">${w.outdoorTemp}°C</div></div>
           <div class="metric-box"><div class="metric-head">${ico("clock", "ico-xs")}<span>首站發車</span></div><div class="metric-val">${t.departTimeStr}</div></div>
           <div class="metric-box"><div class="metric-head">${bus.waitingSignal ? ico("signal", "ico-xs", "color:#dc2626;") : ico("calendar", "ico-xs")}<span>${bus.waitingSignal ? "紅燈停等" : "排班狀態"}</span></div><div class="metric-val" style="${bus.waitingSignal ? "color:#dc2626;" : ""}">${t.offDutyToday ? "今日定休" : (bus.waitingSignal ? `剩 ${bus.waitingSignal.remainSec} 秒` : "通行順暢")}</div></div>
         </div>
