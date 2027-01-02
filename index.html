@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#f5f5f7" id="metaThemeColor" />
-  <title>智慧垃圾清理系統 - 第三組互動原型 v19.1</title>
+  <title>智慧垃圾清理系統 - 第三組互動原型 v19.2</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='9' width='13.5' height='10.5' rx='1.8'/%3E%3Cpath d='M18 12.5h4.5L26 16.5v3h-8v-7Z'/%3E%3Ccircle cx='9.5' cy='22' r='2.2'/%3E%3Ccircle cx='21.5' cy='22' r='2.2'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -241,7 +241,8 @@
       transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .topbar.scrolled .topbar-title {
+    .topbar.scrolled .topbar-title,
+    .topbar.flat-title .topbar-title {
       opacity: 1;
       transform: translateY(0);
     }
@@ -4106,7 +4107,7 @@
     <button class="btn-demo btn-demo-reset" id="btnResetDemo" onclick="resetDemoState()"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 5 20 10 15 10"/><path d="M19.5 10A8 8 0 1 0 19 16"/></svg><span>一鍵重置演示狀態</span></button>
     <div class="demo-sys-info" id="topbarSub">
       <span>智慧垃圾清理系統</span>
-      <span>v19.1｜OSRM慢速節流＋內建備援・輪值排班</span>
+      <span>v19.2｜OSRM慢速節流＋內建備援・輪值排班</span>
     </div>
   </div>
 
@@ -4169,8 +4170,9 @@
     </div>
 
     <div class="page" id="page-detail">
-      <div class="map-toolbar" id="detailToolbar">
-        <div class="map-toolbar-meta" id="detailToolbarMeta">離目前位置最近 4 台</div>
+      <div class="large-header" id="detailLargeHeader">
+        <h1 class="large-title" id="detailLargeTitle">車輛詳情</h1>
+        <div class="large-sub" id="detailToolbarMeta">離目前位置最近 4 台</div>
       </div>
       <div class="bus-pills" id="detailBusPills"></div>
       <div id="detailContainer"></div>
@@ -5795,26 +5797,32 @@
   function syncHeaderOnScroll() {
     const topbar = document.getElementById("topbar");
     const titleEl = document.getElementById("topbarTitle");
-    const largeHeader = document.getElementById("homeLargeHeader");
-    const largeTitle = document.getElementById("homeLargeTitle");
+    const homeLargeHeader = document.getElementById("homeLargeHeader");
+    const homeLargeTitle = document.getElementById("homeLargeTitle");
+    const detailLargeHeader = document.getElementById("detailLargeHeader");
     const contentEl = document.getElementById("mainContent") || document.querySelector(".content");
 
     const activeTitle = getActiveTopbarTitle();
     if (titleEl && titleEl.textContent !== activeTitle) titleEl.textContent = activeTitle;
-    if (largeTitle && largeTitle.textContent !== "班次搜尋") {
-      largeTitle.textContent = "班次搜尋";
+    if (homeLargeTitle && homeLargeTitle.textContent !== "班次搜尋") {
+      homeLargeTitle.textContent = "班次搜尋";
     }
 
-    if (state.tab !== "home") {
-      if (topbar) topbar.classList.add("scrolled");
+    if (state.tab === "map") {
+      if (topbar) {
+        topbar.classList.remove("scrolled");
+        topbar.classList.add("flat-title");
+      }
       return;
     }
 
+    if (topbar) topbar.classList.remove("flat-title");
+    const activeLargeHeader = state.tab === "detail" ? detailLargeHeader : homeLargeHeader;
     const scrollTop = contentEl ? (contentEl.scrollTop || 0) : 0;
     const collapseRatio = Math.min(1, Math.max(0, scrollTop / 46));
-    if (largeHeader) {
-      largeHeader.style.opacity = String((1 - collapseRatio).toFixed(3));
-      largeHeader.style.transform = `translateY(${(-collapseRatio * 4).toFixed(1)}px)`;
+    if (activeLargeHeader) {
+      activeLargeHeader.style.opacity = String((1 - collapseRatio).toFixed(3));
+      activeLargeHeader.style.transform = `translateY(${(-collapseRatio * 4).toFixed(1)}px)`;
     }
     if (topbar) {
       topbar.classList.toggle("scrolled", scrollTop >= 30);
@@ -7746,10 +7754,7 @@
       </div>
       <div class="card timeline-card"><div class="timeline-head"><div class="timeline-head-title">${ico("list", "ico-sm")}<span>各站動態預估時刻表</span></div>${activeTimelineIdx >= 0 ? `<button type="button" class="btn-locate-stop" onclick="locateCurrentStop()">${ico("locate", "ico-xs")}<span>定位目前站點</span></button>` : ""}</div><div class="timeline-list">${stopRows}</div></div>
     `);
-    if (pendingTimelineFocus) {
-      pendingTimelineFocus = false;
-      setTimeout(() => scrollTimelineToCurrent({ behavior: "smooth" }), 80);
-    }
+    pendingTimelineFocus = false;
   }
 
   function scrollTimelineToCurrent(options = {}) {
@@ -8916,7 +8921,6 @@
       if (now - sameTabRetapAt < 280) return;
       sameTabRetapAt = now;
       if (t === "detail") {
-        pendingTimelineFocus = true;
         renderDetail();
       }
       if (t === "map" && state.mapReadyAfterTransition) {
@@ -8933,7 +8937,6 @@
     const nextIdx = TAB_ORDER.indexOf(t);
     state.slideDir = nextIdx >= prevIdx ? "next" : "prev";
     state.tab = t;
-    if (t === "detail") pendingTimelineFocus = true;
     if (t === "map") state.watchExpanded = false;
 
     document.querySelectorAll(".page").forEach(p => {
@@ -8993,7 +8996,6 @@
     if (state.selectedBusId === id) return;
     const { nearestIds } = getDetailBusCandidates();
     state.selectedBusId = id;
-    pendingTimelineFocus = true;
     if (nearestIds.has(id)) {
       state.detailPinnedBusId = null;
     } else {
