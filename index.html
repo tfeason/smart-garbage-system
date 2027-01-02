@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="智慧清運" />
-  <title>智慧垃圾清理系統 - 第三組互動原型 v20.2</title>
+  <title>智慧垃圾清理系統 - 第三組互動原型 v20.3</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='9' width='13.5' height='10.5' rx='1.8'/%3E%3Cpath d='M18 12.5h4.5L26 16.5v3h-8v-7Z'/%3E%3Ccircle cx='9.5' cy='22' r='2.2'/%3E%3Ccircle cx='21.5' cy='22' r='2.2'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='9' width='13.5' height='10.5' rx='1.8'/%3E%3Cpath d='M18 12.5h4.5L26 16.5v3h-8v-7Z'/%3E%3Ccircle cx='9.5' cy='22' r='2.2'/%3E%3Ccircle cx='21.5' cy='22' r='2.2'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
@@ -901,6 +901,17 @@
 
     .demo-drawer::-webkit-scrollbar-thumb:hover {
       background: rgba(255, 255, 255, 0.42);
+    }
+
+    /* 捲動區邊緣柔和淡出（Soft Edge Feathering）：底緣常駐 18px、捲動後頂緣啟用 12px，不影響地圖頁 */
+    .content:not(.map-mode) {
+      -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 18px), transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 18px), transparent 100%);
+    }
+
+    .content:not(.map-mode).is-scrolled {
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12px, #000 calc(100% - 18px), transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0, #000 12px, #000 calc(100% - 18px), transparent 100%);
     }
 
     /* 地圖頁滿版視野模式：取消外層垂直捲動，由地圖撐滿高度與底部抽屜承載資訊 */
@@ -2269,11 +2280,7 @@
       width: 100%;
       height: 100%;
       z-index: 1;
-      background: #eceee9;
-    }
-
-    #realMap .leaflet-tile-pane {
-      filter: saturate(0.82) brightness(1.02) contrast(0.98);
+      background: #f2efe9;
     }
 
     /* 起點／終點輕量膠囊標記 */
@@ -3075,7 +3082,6 @@
     html.theme-switching .booked-watch-mini,
     html.theme-switching .map-wrap,
     html.theme-switching #realMap,
-    html.theme-switching #realMap .leaflet-tile-pane,
     html.theme-switching .map-ctrl-btn,
     html.theme-switching .map-mode-badge,
     html.theme-switching .map-weather-pill,
@@ -3174,10 +3180,9 @@
     html[data-theme="dark"] .timeline-node { border-color: #64748b; }
     html[data-theme="dark"] .timeline-row.passed .timeline-node { background: #475569; border-color: #475569; }
     html[data-theme="dark"] .pill-tag { background: rgba(255, 255, 255, 0.08); }
-    html[data-theme="dark"] .map-wrap { background: #161b22; }
-    html[data-theme="dark"] #realMap { background: #1a2027; }
-    html[data-theme="dark"] #realMap .leaflet-tile-pane { filter: invert(0.92) hue-rotate(180deg) brightness(0.86) contrast(0.88) saturate(0.55); }
-    html[data-theme="dark"] #realMap .leaflet-tooltip { background: #21262d; color: var(--text); border-color: var(--border-strong); box-shadow: var(--shadow-float); }
+    html[data-theme="dark"] .map-wrap { background: #0e0e10; }
+    html[data-theme="dark"] #realMap { background: #0e0e10; }
+    html[data-theme="dark"] #realMap .leaflet-tooltip { background: #2c2c2e; color: var(--text); border-color: var(--border-strong); box-shadow: var(--shadow-float); }
     html[data-theme="dark"] .map-ctrl-btn,
     html[data-theme="dark"] .map-mode-badge,
     html[data-theme="dark"] .map-weather-pill { background: rgba(22, 27, 34, 0.94); }
@@ -4404,7 +4409,7 @@
     <button class="btn-demo btn-demo-reset" id="btnResetDemo" onclick="resetDemoState()"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 5 20 10 15 10"/><path d="M19.5 10A8 8 0 1 0 19 16"/></svg><span>一鍵重置演示狀態</span></button>
     <div class="demo-sys-info" id="topbarSub">
       <span>智慧垃圾清理系統</span>
-      <span>v20.2｜OSRM慢速節流＋內建備援・輪值排班</span>
+      <span>v20.3｜OSRM慢速節流＋內建備援・輪值排班</span>
     </div>
   </div>
 
@@ -6127,6 +6132,7 @@
     }
 
     if (state.tab === "map") {
+      if (contentEl) contentEl.classList.remove("is-scrolled");
       if (topbar) {
         topbar.style.setProperty("--tb-p", "0");
         topbar.classList.remove("scrolled");
@@ -6138,6 +6144,7 @@
     if (topbar) topbar.classList.remove("flat-title");
     const activeLargeHeader = state.tab === "detail" ? detailLargeHeader : homeLargeHeader;
     const scrollTop = contentEl ? Math.max(0, contentEl.scrollTop || 0) : 0;
+    if (contentEl) contentEl.classList.toggle("is-scrolled", scrollTop > 4);
     const largeRatio = Math.min(1, scrollTop / 32);
     const barRatio = Math.min(1, Math.max(0, (scrollTop - 16) / 26));
     if (activeLargeHeader) {
@@ -6678,9 +6685,14 @@
       const b = document.getElementById(btnMap[k]);
       if (b) b.classList.toggle("on", themePreference === k);
     });
-    if (prev && prev !== resolved && typeof state !== "undefined" && state.tab === "map" && typeof leafletMap !== "undefined" && leafletMap) {
-      invalidateStaticMapLayers();
-      renderMapPage({ forceStatic: false });
+    if (prev && prev !== resolved) {
+      if (typeof mapTileLayer !== "undefined" && mapTileLayer && typeof getCartoTileUrl === "function") {
+        mapTileLayer.setUrl(getCartoTileUrl(resolved === "dark"));
+      }
+      if (typeof state !== "undefined" && state.tab === "map" && typeof leafletMap !== "undefined" && leafletMap) {
+        invalidateStaticMapLayers();
+        renderMapPage({ forceStatic: false });
+      }
     }
   }
 
@@ -8486,6 +8498,13 @@
     }
   }
 
+  let mapTileLayer = null;
+  function getCartoTileUrl(isDark) {
+    return isDark
+      ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+      : "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
+  }
+
   function initRealMap() {
     if (leafletMap || typeof L === "undefined") return;
     let initCenter = CITIES[state.currentCity].center;
@@ -8499,7 +8518,12 @@
       }
     }
     leafletMap = L.map("realMap", { zoomControl: false }).setView(initCenter, initZoom);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(leafletMap);
+    const isDarkMap = document.documentElement.dataset.theme === "dark";
+    mapTileLayer = L.tileLayer(getCartoTileUrl(isDarkMap), {
+      subdomains: "abcd",
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap contributors &copy; CARTO"
+    }).addTo(leafletMap);
     staticRouteLayerGroup = L.layerGroup().addTo(leafletMap);
     dynamicVehicleLayerGroup = L.layerGroup().addTo(leafletMap);
     vehicleMarkerLayerGroup = L.layerGroup().addTo(leafletMap);
