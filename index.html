@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#f5f5f7" id="metaThemeColor" />
-  <title>智慧垃圾清理系統 - 第三組互動原型 v18.9</title>
+  <title>智慧垃圾清理系統 - 第三組互動原型 v19.0</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='9' width='13.5' height='10.5' rx='1.8'/%3E%3Cpath d='M18 12.5h4.5L26 16.5v3h-8v-7Z'/%3E%3Ccircle cx='9.5' cy='22' r='2.2'/%3E%3Ccircle cx='21.5' cy='22' r='2.2'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -3944,7 +3944,7 @@
     <button class="btn-demo btn-demo-reset" id="btnResetDemo" onclick="resetDemoState()"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 5 20 10 15 10"/><path d="M19.5 10A8 8 0 1 0 19 16"/></svg><span>一鍵重置演示狀態</span></button>
     <div class="demo-sys-info" id="topbarSub">
       <span>智慧垃圾清理系統</span>
-      <span>v18.9｜OSRM慢速節流＋內建備援・輪值排班</span>
+      <span>v19.0｜OSRM慢速節流＋內建備援・輪值排班</span>
     </div>
   </div>
 
@@ -7665,11 +7665,39 @@
     const realMapEl = document.getElementById("realMap");
     const disableMarkerAnim = () => realMapEl?.classList.add("map-no-marker-anim");
     const enableMarkerAnim = () => realMapEl?.classList.remove("map-no-marker-anim");
-    leafletMap.on("zoomstart", disableMarkerAnim);
+    leafletMap.on("dragstart", () => { mapAutoFollow = false; });
+    leafletMap.on("zoomstart", () => {
+      disableMarkerAnim();
+      if (!mapProgrammaticMove) mapAutoFollow = false;
+    });
     leafletMap.on("movestart", disableMarkerAnim);
-    leafletMap.on("zoomend", enableMarkerAnim);
-    leafletMap.on("moveend", enableMarkerAnim);
+    leafletMap.on("zoomend", () => {
+      enableMarkerAnim();
+      mapProgrammaticMove = false;
+    });
+    leafletMap.on("moveend", () => {
+      enableMarkerAnim();
+      mapProgrammaticMove = false;
+    });
     leafletMap.on("zoomend", () => applyStopLOD());
+  }
+
+  let mapAutoFollow = true;
+  let mapProgrammaticMove = false;
+  let mapProgMoveTimer = null;
+
+  function markMapProgrammaticMove(ms = 480) {
+    mapProgrammaticMove = true;
+    if (mapProgMoveTimer) clearTimeout(mapProgMoveTimer);
+    if (ms <= 0) {
+      mapProgrammaticMove = false;
+      mapProgMoveTimer = null;
+      return;
+    }
+    mapProgMoveTimer = setTimeout(() => {
+      mapProgMoveTimer = null;
+      mapProgrammaticMove = false;
+    }, ms);
   }
 
   // 縮放層級漸進顯隱：zoom < 15 僅保留起點、終點、下一站與離我最近站
@@ -7787,6 +7815,7 @@
       vehicleMarkerHtml = markerHtml;
       vehicleMarkerStructSig = structSig;
     }
+    followSelectedBusIfNeeded(t.curLat, t.curLng);
   }
 
   function rebuildStaticMapLayers(selectedBus) {
@@ -8540,6 +8569,7 @@
     setTimeout(updateAllEdgeFades, 380);
 
     if (t === "map") {
+      mapAutoFollow = true;
       setMapSheetExpanded(false, { skipPan: true, instant: true });
       ensureValidMapSelection();
       state.mapReadyAfterTransition = false;
@@ -8592,6 +8622,7 @@
       state.showOffDutyOnMap = true;
     }
     state.selectedBusId = id;
+    mapAutoFollow = true;
     invalidateStaticMapLayers();
     if (state.tab === "map") {
       if (state.mapReadyAfterTransition) {
@@ -8608,6 +8639,7 @@
     switchTab("map");
   }
   function selectBusOnMap(id) {
+    mapAutoFollow = true;
     if (state.selectedBusId === id) {
       if (state.mapReadyAfterTransition) centerSelectedBus();
       scrollActiveMapPillIntoView();
@@ -8625,8 +8657,63 @@
     return window.innerWidth >= 768;
   }
 
+  function getVisibleBusCenter(lat, lng, targetZoom) {
+    let center = [lat, lng];
+    if (typeof L !== "undefined" && leafletMap && typeof leafletMap.project === "function" && typeof leafletMap.unproject === "function") {
+      const sheetEl = document.getElementById("mapSheet");
+      if (isMapSidebarMode()) {
+        const sideW = (sheetEl && sheetEl.offsetWidth > 0) ? sheetEl.offsetWidth : 340;
+        const shifted = leafletMap.project(L.latLng(center), targetZoom).add([-Math.round((sideW + 12) / 2), 0]);
+        center = leafletMap.unproject(shifted, targetZoom);
+      } else {
+        // 手機版無論資訊卡收合或展開，都將車標置中於資訊卡上方的可見地圖中央
+        const sheetH = (sheetEl && sheetEl.offsetHeight > 0) ? sheetEl.offsetHeight : (state.mapSheetExpanded ? 240 : 128);
+        const yOffset = Math.max(48, Math.min(165, Math.round(sheetH * 0.45)));
+        const shifted = leafletMap.project(L.latLng(center), targetZoom).add([0, yOffset]);
+        center = leafletMap.unproject(shifted, targetZoom);
+      }
+    }
+    return center;
+  }
+
+  function followSelectedBusIfNeeded(lat, lng) {
+    if (!mapAutoFollow || state.tab !== "map" || !state.mapReadyAfterTransition || !leafletMap) return;
+    if (!isValidCoordinate(lat, lng) || typeof leafletMap.latLngToContainerPoint !== "function") return;
+    const mapEl = document.getElementById("realMap");
+    if (!mapEl) return;
+    const mapW = mapEl.clientWidth || 0;
+    const mapH = mapEl.clientHeight || 0;
+    if (mapW < 80 || mapH < 80) return;
+
+    const sheetEl = document.getElementById("mapSheet");
+    let safeLeft = 28;
+    let safeRight = mapW - 28;
+    let safeTop = 48;
+    let safeBottom = mapH - 28;
+    if (isMapSidebarMode()) {
+      const sideW = (sheetEl && sheetEl.offsetWidth > 0) ? sheetEl.offsetWidth : 340;
+      safeLeft = Math.min(mapW - 80, sideW + 32);
+    } else {
+      const sheetH = (sheetEl && sheetEl.offsetHeight > 0) ? sheetEl.offsetHeight : (state.mapSheetExpanded ? 240 : 128);
+      safeBottom = Math.max(safeTop + 48, mapH - sheetH - 28);
+    }
+
+    const pt = leafletMap.latLngToContainerPoint([lat, lng]);
+    if (pt.x < safeLeft || pt.x > safeRight || pt.y < safeTop || pt.y > safeBottom) {
+      const curZoom = typeof leafletMap.getZoom === "function" ? leafletMap.getZoom() : 18;
+      const targetCenter = getVisibleBusCenter(lat, lng, curZoom);
+      markMapProgrammaticMove(520);
+      if (typeof leafletMap.panTo === "function") {
+        leafletMap.panTo(targetCenter, { animate: true, duration: 0.45 });
+      } else {
+        leafletMap.setView(targetCenter, curZoom, { animate: true });
+      }
+    }
+  }
+
   function centerSelectedBus(options = {}) {
     if (!leafletMap) return;
+    mapAutoFollow = true;
     leafletMap.invalidateSize(false);
     const targetZoom = typeof options.zoom === "number" ? options.zoom : 18;
     const animate = Boolean(options.animate);
@@ -8634,27 +8721,17 @@
     if (b) {
       const t = getBusTelemetry(b);
       if (isValidCoordinate(t.curLat, t.curLng)) {
-        let center = [t.curLat, t.curLng];
-        if (typeof L !== "undefined" && typeof leafletMap.project === "function" && typeof leafletMap.unproject === "function") {
-          const sheetEl = document.getElementById("mapSheet");
-          if (isMapSidebarMode()) {
-            const sideW = (sheetEl && sheetEl.offsetWidth > 0) ? sheetEl.offsetWidth : 340;
-            const shifted = leafletMap.project(L.latLng(center), targetZoom).add([-Math.round((sideW + 12) / 2), 0]);
-            center = leafletMap.unproject(shifted, targetZoom);
-          } else {
-            // 手機版無論資訊卡收合或展開，都將車標置中於資訊卡上方的可見地圖中央
-            const sheetH = (sheetEl && sheetEl.offsetHeight > 0) ? sheetEl.offsetHeight : (state.mapSheetExpanded ? 240 : 128);
-            const yOffset = Math.max(48, Math.min(165, Math.round(sheetH * 0.45)));
-            const shifted = leafletMap.project(L.latLng(center), targetZoom).add([0, yOffset]);
-            center = leafletMap.unproject(shifted, targetZoom);
-          }
-        }
+        const center = getVisibleBusCenter(t.curLat, t.curLng, targetZoom);
+        markMapProgrammaticMove(animate ? 520 : 120);
         leafletMap.setView(center, targetZoom, { animate });
+        if (!animate) markMapProgrammaticMove(0);
         return;
       }
     }
     if (CITIES[state.currentCity]) {
+      markMapProgrammaticMove(animate ? 520 : 120);
       leafletMap.setView(CITIES[state.currentCity].center, CITIES[state.currentCity].zoom, { animate });
+      if (!animate) markMapProgrammaticMove(0);
     }
   }
   function findNearestCityByCoords(lat, lng) {
@@ -9042,7 +9119,12 @@
       if (trafficSignalEngine.stepBus(bus)) return;
       const maxIdx = bus.stops.length - 1;
       const prevF = Math.floor(bus.progress);
-      bus.progress = Math.min(maxIdx, bus.progress + bus.speedPerSec * state.speedMultiplier);
+      const curSegIdx = Math.min(prevF, maxIdx - 1);
+      const segMeters = (curSegIdx >= 0 && bus.stops[curSegIdx + 1])
+        ? calcGeoMeters(bus.stops[curSegIdx].lat, bus.stops[curSegIdx].lng, bus.stops[curSegIdx + 1].lat, bus.stops[curSegIdx + 1].lng)
+        : 220;
+      const distScale = segMeters > 220 ? Math.max(0.08, 220 / segMeters) : 1;
+      bus.progress = Math.min(maxIdx, bus.progress + bus.speedPerSec * state.speedMultiplier * distScale);
       const curF = Math.floor(bus.progress);
       if (curF > prevF && curF > 0 && curF !== bus.lastCollectedStopIdx) { bus.progress = curF; bus.lastCollectedStopIdx = curF; bus.collectingCountdown = 3; return; }
       if (bus.progress >= maxIdx) {
