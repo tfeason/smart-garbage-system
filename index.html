@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#f5f5f7" id="metaThemeColor" />
-  <title>智慧垃圾清理系統 - 第三組互動原型 v19.3</title>
+  <title>智慧垃圾清理系統 - 第三組互動原型 v19.4</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='9' width='13.5' height='10.5' rx='1.8'/%3E%3Cpath d='M18 12.5h4.5L26 16.5v3h-8v-7Z'/%3E%3Ccircle cx='9.5' cy='22' r='2.2'/%3E%3Ccircle cx='21.5' cy='22' r='2.2'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -4118,7 +4118,7 @@
     <button class="btn-demo btn-demo-reset" id="btnResetDemo" onclick="resetDemoState()"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 5 20 10 15 10"/><path d="M19.5 10A8 8 0 1 0 19 16"/></svg><span>一鍵重置演示狀態</span></button>
     <div class="demo-sys-info" id="topbarSub">
       <span>智慧垃圾清理系統</span>
-      <span>v19.3｜OSRM慢速節流＋內建備援・輪值排班</span>
+      <span>v19.4｜OSRM慢速節流＋內建備援・輪值排班</span>
     </div>
   </div>
 
@@ -5805,6 +5805,44 @@
     return "班次搜尋";
   }
 
+  let lastContentScrollTop = 0;
+  let lastContentScrollDir = 0;
+  let lastContentScrollAt = 0;
+  let headerSnapTimer = null;
+  let contentTouching = false;
+
+  function scheduleHeaderSnap() {
+    if (headerSnapTimer) {
+      clearTimeout(headerSnapTimer);
+      headerSnapTimer = null;
+    }
+    if (state.tab !== "home" && state.tab !== "detail") return;
+    headerSnapTimer = setTimeout(() => {
+      headerSnapTimer = null;
+      if (contentTouching) return;
+      if (state.tab !== "home" && state.tab !== "detail") return;
+      const contentEl = document.getElementById("mainContent") || document.querySelector(".content");
+      if (!contentEl) return;
+      const st = contentEl.scrollTop || 0;
+      if (st <= 0 || st >= 46) return;
+      const maxScroll = Math.max(0, contentEl.scrollHeight - contentEl.clientHeight);
+      const shouldSnapTop = lastContentScrollDir < 0 || st < 26 || maxScroll < 46;
+      contentEl.scrollTo({ top: shouldSnapTop ? 0 : 46, behavior: "smooth" });
+    }, 140);
+  }
+
+  function onMainContentScroll() {
+    const contentEl = document.getElementById("mainContent") || document.querySelector(".content");
+    const st = contentEl ? (contentEl.scrollTop || 0) : 0;
+    if (st !== lastContentScrollTop) {
+      lastContentScrollDir = st > lastContentScrollTop ? 1 : -1;
+      lastContentScrollTop = st;
+    }
+    lastContentScrollAt = Date.now();
+    syncHeaderOnScroll();
+    scheduleHeaderSnap();
+  }
+
   function syncHeaderOnScroll() {
     const topbar = document.getElementById("topbar");
     const titleEl = document.getElementById("topbarTitle");
@@ -5820,6 +5858,10 @@
     }
 
     if (state.tab === "map") {
+      if (headerSnapTimer) {
+        clearTimeout(headerSnapTimer);
+        headerSnapTimer = null;
+      }
       if (topbar) {
         topbar.classList.remove("scrolled");
         topbar.classList.add("flat-title");
@@ -5830,7 +5872,7 @@
     if (topbar) topbar.classList.remove("flat-title");
     const activeLargeHeader = state.tab === "detail" ? detailLargeHeader : homeLargeHeader;
     const scrollTop = contentEl ? (contentEl.scrollTop || 0) : 0;
-    const collapseRatio = Math.min(1, Math.max(0, scrollTop / 46));
+    const collapseRatio = Math.min(1, Math.max(0, scrollTop / 30));
     if (activeLargeHeader) {
       activeLargeHeader.style.opacity = String((1 - collapseRatio).toFixed(3));
       activeLargeHeader.style.transform = `translateY(${(-collapseRatio * 4).toFixed(1)}px)`;
@@ -7679,7 +7721,22 @@
     setHtmlIfChanged("sideWidgets", summaryCardHtml);
   }
 
-  function renderDetail() {
+  let detailDeferredRenderTimer = null;
+  function renderDetail(options = {}) {
+    if (options.fromTick && Date.now() - lastContentScrollAt < 320) {
+      if (detailDeferredRenderTimer) clearTimeout(detailDeferredRenderTimer);
+      detailDeferredRenderTimer = setTimeout(() => {
+        detailDeferredRenderTimer = null;
+        if (state.tab === "detail" && Date.now() - lastContentScrollAt >= 280) {
+          renderDetail();
+        }
+      }, 340);
+      return;
+    }
+    if (detailDeferredRenderTimer) {
+      clearTimeout(detailDeferredRenderTimer);
+      detailDeferredRenderTimer = null;
+    }
     const { candidates, nearestIds, isFallbackOffDuty, hasPinnedExtra } = getDetailBusCandidates();
     if (candidates.length === 0) return;
 
@@ -9474,7 +9531,7 @@
     if (!options.force && state.speedMultiplier >= 4 && state.tickCount % 2 !== 0) return;
     renderGlobalWatch();
     if (state.tab === "home") renderHome();
-    if (state.tab === "detail") renderDetail();
+    if (state.tab === "detail") renderDetail({ fromTick: !options.force });
     if (state.tab === "map") renderMapPage(options);
     updateAllEdgeFades();
   }
@@ -9799,7 +9856,13 @@
 
   const mainContentEl = document.getElementById("mainContent") || document.querySelector(".content");
   if (mainContentEl) {
-    mainContentEl.addEventListener("scroll", syncHeaderOnScroll, { passive: true });
+    mainContentEl.addEventListener("scroll", onMainContentScroll, { passive: true });
+    mainContentEl.addEventListener("touchstart", () => { contentTouching = true; if (headerSnapTimer) { clearTimeout(headerSnapTimer); headerSnapTimer = null; } }, { passive: true });
+    mainContentEl.addEventListener("touchend", () => { contentTouching = false; scheduleHeaderSnap(); }, { passive: true });
+    mainContentEl.addEventListener("touchcancel", () => { contentTouching = false; scheduleHeaderSnap(); }, { passive: true });
+    mainContentEl.addEventListener("pointerdown", e => { if (e.pointerType !== "touch") { contentTouching = true; if (headerSnapTimer) { clearTimeout(headerSnapTimer); headerSnapTimer = null; } } }, { passive: true });
+    mainContentEl.addEventListener("pointerup", e => { if (e.pointerType !== "touch") { contentTouching = false; scheduleHeaderSnap(); } }, { passive: true });
+    mainContentEl.addEventListener("pointercancel", e => { if (e.pointerType !== "touch") { contentTouching = false; scheduleHeaderSnap(); } }, { passive: true });
     bindAutoHideScrollbar(mainContentEl);
   }
   bindAutoHideScrollbar(document.getElementById("demoDrawer"));
