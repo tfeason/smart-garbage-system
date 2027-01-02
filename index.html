@@ -4,8 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#f5f5f7" id="metaThemeColor" />
-  <title>智慧垃圾清理系統 - 第三組互動原型 v20.0</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="智慧清運" />
+  <title>智慧垃圾清理系統 - 第三組互動原型 v20.1</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='9' width='13.5' height='10.5' rx='1.8'/%3E%3Cpath d='M18 12.5h4.5L26 16.5v3h-8v-7Z'/%3E%3Ccircle cx='9.5' cy='22' r='2.2'/%3E%3Ccircle cx='21.5' cy='22' r='2.2'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='9' width='13.5' height='10.5' rx='1.8'/%3E%3Cpath d='M18 12.5h4.5L26 16.5v3h-8v-7Z'/%3E%3Ccircle cx='9.5' cy='22' r='2.2'/%3E%3Ccircle cx='21.5' cy='22' r='2.2'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
@@ -2352,8 +2356,80 @@
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      gap: 6px;
+      gap: 8px;
       z-index: 500;
+    }
+
+    .map-ctrl-group {
+      display: flex;
+      flex-direction: column;
+      border-radius: 12px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.78);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      backdrop-filter: saturate(180%) blur(20px);
+      border: 1px solid var(--border-strong);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), var(--shadow-float);
+    }
+
+    html[data-theme="dark"] .map-ctrl-group {
+      background: rgba(22, 27, 34, 0.78);
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), var(--shadow-float);
+    }
+
+    .map-ctrl-group-btn {
+      width: 38px;
+      height: 38px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .map-ctrl-group-btn:active {
+      background: rgba(15, 23, 42, 0.08);
+    }
+
+    html[data-theme="dark"] .map-ctrl-group-btn:active {
+      background: rgba(255, 255, 255, 0.10);
+    }
+
+    .map-ctrl-divider {
+      height: 0.5px;
+      background: var(--border);
+      margin: 0 6px;
+    }
+
+    /* Apple Maps 藍點脈衝（Blue Dot）定位標記 */
+    .user-blue-dot {
+      position: relative;
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: #007aff;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 122, 255, 0.45);
+    }
+
+    .user-blue-dot::before {
+      content: "";
+      position: absolute;
+      inset: -10px;
+      border-radius: 999px;
+      background: rgba(0, 122, 255, 0.28);
+      animation: blueDotPulse 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      pointer-events: none;
+    }
+
+    @keyframes blueDotPulse {
+      0% { transform: scale(0.45); opacity: 0.85; }
+      75% { transform: scale(1.15); opacity: 0; }
+      100% { transform: scale(1.15); opacity: 0; }
     }
 
     /* 行動端效能優先：全數以實色半透明底取代 backdrop-filter */
@@ -2595,7 +2671,7 @@
     /* 全局預約鎖定關注膠囊（跨首頁／即時地圖／車輛詳情） */
     .global-watch-bar {
       flex-shrink: 0;
-      padding: 4px 14px 0;
+      padding: 4px 14px 4px;
       background: transparent;
       position: relative;
       z-index: 1200;
@@ -2604,6 +2680,133 @@
     .global-watch-bar:empty {
       display: none;
       padding: 0;
+    }
+
+    .live-activity-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 5px 6px 5px 12px;
+      border-radius: 999px;
+      background: rgba(18, 24, 34, 0.86);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      backdrop-filter: saturate(180%) blur(20px);
+      border: 0.5px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 20px rgba(15, 23, 42, 0.16);
+      color: #f8fafc;
+    }
+
+    html[data-theme="dark"] .live-activity-pill {
+      background: rgba(24, 30, 40, 0.88);
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 22px rgba(0, 0, 0, 0.42);
+    }
+
+    .live-activity-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .live-activity-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      background: #2dd4bf;
+      box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.24);
+    }
+
+    .live-activity-dot.is-live {
+      animation: liveDotPulse 1.9s ease-in-out infinite;
+    }
+
+    .live-activity-dot.is-warn {
+      background: #fbbf24;
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.24);
+    }
+
+    .live-activity-dot.is-muted {
+      background: #94a3b8;
+      box-shadow: none;
+    }
+
+    @keyframes liveDotPulse {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.22); }
+      50% { box-shadow: 0 0 0 5px rgba(45, 212, 191, 0.08); }
+    }
+
+    .live-activity-id {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .live-activity-track {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .live-activity-fill {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #14b8a6, #5eead4);
+      transition: width 0.35s ease;
+    }
+
+    .live-activity-stop {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: rgba(241, 245, 249, 0.78);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .live-activity-eta {
+      font-size: 12px;
+      font-weight: 700;
+      color: #5eead4;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .live-activity-close {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: rgba(241, 245, 249, 0.85);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .live-activity-close:active {
+      transform: scale(0.92);
+      background: rgba(255, 255, 255, 0.22);
     }
 
     .global-watch-bar .booked-watch-pill {
@@ -4174,7 +4377,7 @@
     <button class="btn-demo btn-demo-reset" id="btnResetDemo" onclick="resetDemoState()"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 5 20 10 15 10"/><path d="M19.5 10A8 8 0 1 0 19 16"/></svg><span>一鍵重置演示狀態</span></button>
     <div class="demo-sys-info" id="topbarSub">
       <span>智慧垃圾清理系統</span>
-      <span>v20.0｜OSRM慢速節流＋內建備援・輪值排班</span>
+      <span>v20.1｜OSRM慢速節流＋內建備援・輪值排班</span>
     </div>
   </div>
 
@@ -4200,7 +4403,7 @@
             </div>
             <div class="search-input-wrap">
               <span class="search-input-ico" aria-hidden="true"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg></span>
-              <input type="text" class="search-input" id="areaSearchInput" placeholder="搜尋區名、地標、車號或站名" oninput="syncSearchClearButton()" onkeydown="if(event.key==='Enter') runAreaSearch()" />
+              <input type="text" class="search-input" id="areaSearchInput" placeholder="搜尋區名、車號或站名" oninput="syncSearchClearButton()" onkeydown="if(event.key==='Enter') runAreaSearch()" />
               <button type="button" class="btn-input-clear" id="btnSearchClear" aria-label="清除輸入" onclick="clearAreaSearch()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
             </div>
             <button class="btn-gps" onclick="useRealGPS()" title="重新定位我的位置" aria-label="重新定位我的位置"><svg class="ico ico-md" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg></button>
@@ -4261,7 +4464,11 @@
       <div class="map-wrap" id="mapWrap">
         <div class="map-mode-badge" id="mapModeLabel">內建道路模擬軌跡</div>
         <div class="map-controls">
-          <button class="map-ctrl-btn icon-only" onclick="centerSelectedBus({ animate: true })" title="對焦車輛" aria-label="對焦車輛"><svg class="ico ico-md" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg></button>
+          <div class="map-ctrl-group">
+            <button type="button" class="map-ctrl-group-btn" onclick="centerSelectedBus({ animate: true })" title="對焦車輛" aria-label="對焦車輛"><svg class="ico ico-md" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg></button>
+            <div class="map-ctrl-divider" aria-hidden="true"></div>
+            <button type="button" class="map-ctrl-group-btn" onclick="useRealGPS()" title="重新定位我的位置" aria-label="重新定位我的位置"><svg class="ico ico-md" viewBox="0 0 24 24" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg></button>
+          </div>
           <div class="map-weather-pill" id="mapWeatherPill"><span class="skeleton-bar" style="width:72px;"></span></div>
         </div>
         <div id="realMap"></div>
@@ -7499,7 +7706,68 @@
   }
 
   function renderGlobalWatch() {
-    setHtmlIfChanged("globalWatchBar", "");
+    if (!state.bookedBusId) {
+      setHtmlIfChanged("globalWatchBar", "");
+      return;
+    }
+    const bus = ROUTES.find(r => r.id === state.bookedBusId && !r.isRetired);
+    if (!bus) {
+      setHtmlIfChanged("globalWatchBar", "");
+      return;
+    }
+    const t = getBusTelemetry(bus);
+    const maxIdx = Math.max(1, bus.stops.length - 1);
+    const pct = (t.offDutyToday || t.isScheduled) ? 0 : Math.min(100, Math.max(5, Math.round((bus.progress / maxIdx) * 100)));
+    const stopName = parseStopDisplay(t.nearestStop.name).nameOnly;
+    let statusText = "";
+    let dotClass = "";
+    if (bus.incidentType) {
+      statusText = "異常處理中";
+      dotClass = " is-warn";
+    } else if (bus.isFullReturning) {
+      statusText = "滿載回廠";
+      dotClass = " is-warn";
+    } else if (t.offDutyToday) {
+      statusText = "今日定休";
+      dotClass = " is-muted";
+    } else if (t.isScheduled) {
+      statusText = "待發車";
+      dotClass = " is-muted";
+    } else if (bus.collectingCountdown > 0) {
+      statusText = "收運中";
+      dotClass = " is-live";
+    } else if (bus.waitingSignal) {
+      statusText = "紅燈停等";
+      dotClass = " is-warn";
+    } else if (t.isFinished) {
+      statusText = "已收運完畢";
+      dotClass = " is-muted";
+    } else if (t.hasPassedNearest) {
+      statusText = "已過最近站";
+      dotClass = " is-muted";
+    } else if (t.nearestRemainSec <= 0) {
+      statusText = "即將進站";
+      dotClass = " is-live";
+    } else {
+      statusText = formatRemainText(t.nearestRemainSec);
+      dotClass = " is-live";
+    }
+
+    const html = `
+      <div class="live-activity-pill" role="region" aria-label="已預約車輛即時動態">
+        <button type="button" class="live-activity-main" onclick="selectBusAndOpenMap('${bus.id}')" title="切換至即時地圖追蹤 ${bus.id}">
+          <span class="live-activity-dot${dotClass}" aria-hidden="true"></span>
+          <span class="live-activity-id num">${bus.id}</span>
+          <span class="live-activity-track" aria-hidden="true"><span class="live-activity-fill" style="width:${pct}%;"></span></span>
+          <span class="live-activity-stop">${stopName}</span>
+          <span class="live-activity-eta num">${statusText}</span>
+        </button>
+        <button type="button" class="live-activity-close" onclick="event.stopPropagation(); bookVehicleWithLoading('${bus.id}')" title="取消預約" aria-label="取消預約 ${bus.id}">
+          <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    `;
+    setHtmlIfChanged("globalWatchBar", html);
   }
 
   // 載量數字變動短促微跳動：僅在數值剛變動的 450ms 內加上 load-pop
@@ -8464,8 +8732,9 @@
       staticMapSignature = "";
       const userIcon = L.divIcon({
         className: "",
-        html: `<div style="background:#2563eb; color:#fff; border:2px solid #fff; border-radius:999px; padding:2px 8px; font-size:10px; font-weight:700; white-space:nowrap; display:inline-flex; align-items:center; gap:3px;">${ico("pin", "ico-xs")}<span>搜尋位置</span></div>`,
-        iconAnchor: [36, 12]
+        html: `<div class="user-blue-dot" aria-label="目前位置"></div>`,
+        iconSize: [14, 14],
+        iconAnchor: [7, 7]
       });
       L.marker([state.userPos.lat, state.userPos.lng], { icon: userIcon }).bindTooltip(state.userPos.name).addTo(dynamicVehicleLayerGroup);
       if (options.forceStatic) {
@@ -8535,8 +8804,9 @@
 
     const userIcon = L.divIcon({
       className: "",
-      html: `<div style="background:#2563eb; color:#fff; border:2px solid #fff; border-radius:999px; padding:2px 8px; font-size:10px; font-weight:700; white-space:nowrap; display:inline-flex; align-items:center; gap:3px;">${ico("pin", "ico-xs")}<span>搜尋位置</span></div>`,
-      iconAnchor: [36, 12]
+      html: `<div class="user-blue-dot" aria-label="目前位置"></div>`,
+      iconSize: [14, 14],
+      iconAnchor: [7, 7]
     });
     L.marker([state.userPos.lat, state.userPos.lng], { icon: userIcon }).bindTooltip(state.userPos.name).addTo(dynamicVehicleLayerGroup);
 
@@ -9069,6 +9339,12 @@
       const now = Date.now();
       if (now - sameTabRetapAt < 280) return;
       sameTabRetapAt = now;
+      if (t === "home" || t === "detail") {
+        const contentEl = document.getElementById("mainContent") || document.querySelector(".content");
+        if (contentEl && contentEl.scrollTop > 0) {
+          contentEl.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      }
       if (t === "detail") {
         renderDetail();
       }
